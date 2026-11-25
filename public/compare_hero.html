@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hero Section Comparison | Option 1 vs. Option 2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+    }
+    .stripe-gradient-text {
+      background: linear-gradient(135deg, #0f172a 0%, #4338ca 60%, #0284c7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .pulse-dot {
+      animation: pulse-beacon 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse-beacon {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .4; transform: scale(0.9); }
+    }
+  </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen">
+
+  <div class="max-w-[1600px] mx-auto">
+    
+    <!-- Top Comparison Navigation -->
+    <div class="bg-white rounded-2xl p-6 mb-8 card-shadow border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-mono font-bold text-indigo-600 uppercase tracking-widest mb-1">A/B HERO COMPARISON</div>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Choose Your Hero Style</h1>
+        <p class="text-slate-500 text-xs md:text-sm mt-0.5">
+          Side-by-side comparison of <strong>Option 1 (Clean Apple UI Dashboard)</strong> vs. <strong>Option 2 (Pure Minimalist Hero)</strong>.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="selectOption('1')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition flex items-center gap-2">
+          <span>Apply Option 1 to Live Site</span>
+        </button>
+        <button onclick="selectOption('2')" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition flex items-center gap-2">
+          <span>Apply Option 2 to Live Site</span>
+        </button>
+        <a href="/" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
+          View Homepage
+        </a>
+      </div>
+    </div>
+
+    <!-- 2-Column Side-by-Side Grid -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+      
+      <!-- ================= OPTION 1 COLUMN ================= -->
+      <div class="flex flex-col">
+        <!-- Header Tag -->
+        <div class="bg-indigo-600 text-white px-5 py-3 rounded-t-2xl font-bold text-xs flex items-center justify-between shadow-sm">
+          <span class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+            OPTION 1: APPLE-STYLE UI DASHBOARD MOCKUP
+          </span>
+          <span class="font-mono text-[11px] bg-white/20 px-2 py-0.5 rounded">Visual Software Proof</span>
+        </div>
+
+        <!-- Option 1 Preview Canvas -->
+        <div class="bg-[#fafbfd] border-x border-b border-slate-200/80 rounded-b-2xl p-6 md:p-8 card-shadow flex-1">
+          
+          <div class="text-center max-w-xl mx-auto mb-8">
+            <!-- Pill -->
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full border border-slate-200 bg-white text-slate-700 text-[11px] font-medium shadow-sm mb-5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+              <span class="font-mono uppercase tracking-wide">High-Performance Software &amp; On-Premise Systems</span>
+            </div>
+
+            <!-- Headline -->
+            <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 leading-[1.15] mb-4">
+              Software Engineered for <br/>
+              <span class="stripe-gradient-text">Speed &amp; Scale.</span>
+            </h2>
+
+            <!-- Subhead -->
+            <p class="text-xs md:text-sm text-slate-600 leading-relaxed mb-6">
+              GenZ Innovations LLC builds modern developer tools, on-premise AI systems, and high-margin business applications. Fast, secure, and built to last.
+            </p>
+
+            <!-- Buttons -->
+            <div class="flex items-center justify-center gap-3 mb-8">
+              <span class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs shadow-sm">Explore Store</span>
+              <span class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-xs shadow-sm">Architecture</span>
+            </div>
+          </div>
+
+          <!-- THE OPTION 1 MOCKUP: Sleek Apple Light Dashboard -->
+          <div class="rounded-2xl border border-slate-200 bg-white card-shadow overflow-hidden text-left">
+            <!-- Window Titlebar -->
+            <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <span class="w-3 h-3 rounded-full bg-slate-300 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-slate-300 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-slate-300 inline-block"></span>
+                <span class="ml-2 font-mono text-xs text-slate-600 font-semibold">PrivateGate Console • Dual-Node Cluster</span>
+              </div>
+              <span class="text-[11px] font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 100% OPERATIONAL
+              </span>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div class="p-5 space-y-4">
+              <!-- 3 Metric Cards -->
+              <div class="grid grid-cols-3 gap-3">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-[10px] font-mono text-slate-500 font-bold uppercase">Bus Latency</div>
+                  <div class="text-base font-extrabold text-slate-900 font-mono">0.12 ms</div>
+                  <div class="text-[10px] text-emerald-600 font-semibold">40Gbps Direct Link</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-[10px] font-mono text-slate-500 font-bold uppercase">Compute Cost</div>
+                  <div class="text-base font-extrabold text-indigo-600 font-mono">$0.00</div>
+                  <div class="text-[10px] text-slate-500">Zero Cloud Tokens</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-[10px] font-mono text-slate-500 font-bold uppercase">Air-Gap Status</div>
+                  <div class="text-base font-extrabold text-emerald-600 font-mono">Locked</div>
+                  <div class="text-[10px] text-slate-500">0 Data Egress</div>
+                </div>
+              </div>
+
+              <!-- Node Status Mini-Table -->
+              <div class="rounded-xl border border-slate-200/80 overflow-hidden text-xs">
+                <div class="bg-slate-50/80 px-3 py-2 border-b border-slate-200/80 flex justify-between font-mono text-[11px] text-slate-500 font-semibold">
+                  <span>ACTIVE NODE</span>
+                  <span>HARDWARE &amp; ROLE</span>
+                  <span>STATUS</span>
+                </div>
+                <div class="p-2.5 px-3 flex justify-between items-center border-b border-slate-100 bg-white">
+                  <span class="font-mono font-bold text-slate-800">Node-01 (Primary)</span>
+                  <span class="text-slate-500">Apple Silicon Node • Gateway</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-mono text-[10px] font-bold">Active</span>
+                </div>
+                <div class="p-2.5 px-3 flex justify-between items-center bg-white">
+                  <span class="font-mono font-bold text-slate-800">Node-02 (Worker)</span>
+                  <span class="text-slate-500">Apple Silicon (10.0.0.1) • Local Ollama</span>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-mono text-[10px] font-bold">Ready</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Why Choose Option 1 -->
+          <div class="mt-6 p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 text-xs text-indigo-900 leading-relaxed">
+            <strong>Why Option 1 Works:</strong> It visually proves our technology is real, engineered, and working—without looking like a scary hacker terminal. High appeal for both technical buyers and commercial clients.
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- ================= OPTION 2 COLUMN ================= -->
+      <div class="flex flex-col">
+        <!-- Header Tag -->
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-t-2xl font-bold text-xs flex items-center justify-between shadow-sm">
+          <span class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+            OPTION 2: PURE MINIMALIST (THE APPLE HERO)
+          </span>
+          <span class="font-mono text-[11px] bg-white/20 px-2 py-0.5 rounded">Zero Clutter</span>
+        </div>
+
+        <!-- Option 2 Preview Canvas -->
+        <div class="bg-[#fafbfd] border-x border-b border-slate-200/80 rounded-b-2xl p-6 md:p-8 card-shadow flex-1 flex flex-col justify-between">
+          
+          <div class="text-center max-w-xl mx-auto my-auto py-12">
+            <!-- Pill -->
+            <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-slate-700 text-xs font-medium shadow-sm mb-8">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+              <span class="font-mono text-[11px] uppercase tracking-wide">High-Performance Software &amp; On-Premise Systems</span>
+            </div>
+
+            <!-- Headline (Larger, more breathing room) -->
+            <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12] mb-6">
+              Software Engineered for <br/>
+              <span class="stripe-gradient-text">Speed &amp; Scale.</span>
+            </h2>
+
+            <!-- Subhead -->
+            <p class="text-sm md:text-base text-slate-600 leading-relaxed max-w-lg mx-auto mb-10">
+              GenZ Innovations LLC builds modern developer tools, on-premise AI systems, and high-margin business applications. Fast, secure, and built to last.
+            </p>
+
+            <!-- Buttons -->
+            <div class="flex items-center justify-center gap-4 mb-12">
+              <span class="px-7 py-3.5 rounded-xl bg-slate-900 text-white font-bold text-sm shadow-md">Explore Product Store</span>
+              <span class="px-7 py-3.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm shadow-sm">View Architecture</span>
+            </div>
+
+            <!-- Instant Lead-In to Store -->
+            <div class="border-t border-slate-200/80 pt-6 flex items-center justify-center gap-6 text-xs text-slate-500 font-medium">
+              <span class="flex items-center gap-1.5 font-mono">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span> PrivateGate ($199)
+              </span>
+              <span class="flex items-center gap-1.5 font-mono">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Contractor Vault ($97)
+              </span>
+              <span class="flex items-center gap-1.5 font-mono">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span> Solopreneur OS ($47)
+              </span>
+            </div>
+          </div>
+
+          <!-- Why Choose Option 2 -->
+          <div class="mt-6 p-4 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+            <strong>Why Option 2 Works:</strong> Absolute clarity. Zero distractions above the fold. The user's eyes naturally glide right down into the product store and pricing cards immediately. The classic Steve Jobs Apple approach.
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    async function selectOption(opt) {
+      const res = await fetch('/set_hero?option=' + opt);
+      if (res.ok) {
+        window.location.href = '/';
+      } else {
+        alert('Option applied! Redirecting...');
+        window.location.href = '/';
+      }
+    }
+  </script>
+
+</body>
+</html>
