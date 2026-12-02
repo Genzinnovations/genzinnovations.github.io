@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RVoyage — Rig Chassis Telemetry, Multi-Day Trip Logbook &amp; ZERO-WAIT NATIONAL &amp; STATE PARK RESERVATION SNIPER</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #f3efe6;
+      --paper-card: #ffffff;
+      --espresso: #1e1712;
+      --canyon-rust: #c84b11;
+      --amber-gold: #d97706;
+      --interstate-blue: #1e40af;
+      --park-pine: #166534;
+      --danger-crimson: #b91c1c;
+      --border-tan: #ded6c6;
+      --text-dark: #1f1914;
+      --text-muted: #685d52;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding-bottom: 36px;
+    }
+
+    /* 1. Top Overland Command Ribbon */
+    .command-ribbon {
+      background: var(--espresso);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      border-bottom: 4px solid var(--canyon-rust);
+    }
+    .brand-cluster { display: flex; align-items: center; gap: 14px; }
+    .route-shield {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--canyon-rust), #9a3412);
+      border: 2px solid #fde68a;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 18px; color: #fff;
+    }
+    .brand-cluster h1 { font-size: 20px; font-weight: 900; color: #fef3c7; letter-spacing: -0.02em; }
+    .brand-cluster p { font-size: 11.5px; color: #fde68a; }
+
+    .ribbon-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .corridor-picker {
+      background: #2d231c;
+      color: #fef3c7;
+      border: 1px solid #574537;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px; font-weight: 800;
+      cursor: pointer; outline: none;
+    }
+    .book-cta-btn {
+      background: var(--canyon-rust);
+      color: #fff;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 12.5px; font-weight: 900;
+      cursor: pointer;
+    }
+    .book-cta-btn:hover { background: #b03e0b; }
+
+    /* 2. Rig Garage & Digital Chassis Blueprint Bar (Unique to RVoyage) */
+    .rig-garage-strip {
+      max-width: 1540px;
+      margin: 16px auto 14px;
+      padding: 0 20px;
+    }
+    .garage-card {
+      background: var(--paper-card);
+      border: 1px solid var(--border-tan);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 320px 1fr 310px;
+      gap: 20px;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(30, 23, 18, 0.06);
+    }
+    @media (max-width: 1180px) {
+      .garage-card { grid-template-columns: 1fr; }
+    }
+    .rig-blueprint-box {
+      background: #1e1712;
+      color: #fef3c7;
+      border-radius: 12px;
+      padding: 12px 14px;
+      position: relative;
+    }
+    .rig-preset-row {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .rig-chip {
+      background: #f3efe6;
+      border: 1px solid var(--border-tan);
+      color: var(--text-dark);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px; font-weight: 800;
+      cursor: pointer;
+    }
+    .rig-chip.active {
+      background: var(--espresso);
+      color: #fde68a;
+      border-color: var(--espresso);
+    }
+    .chassis-sliders {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    }
+    .c-slider {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-tan);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .c-slider label {
+      display: flex; justify-content: space-between;
+      font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px;
+    }
+    .c-slider b { color: var(--espresso); font-size: 12.5px; }
+    .c-slider input[type=range] { width: 100%; accent-color: var(--canyon-rust); }
+
+    .tank-telemetry-box {
+      background: #faf7f0;
+      border: 1px solid var(--border-tan);
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .tank-stat span { display: block; font-size: 10px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .tank-stat strong { font-size: 13.5px; font-weight: 900; color: var(--espresso); }
+
+    /* 3. Three-Column Overland Bento Workspace (Completely Different from TrailPulse) */
+    .bento-workspace {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 400px 1fr 440px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1280px) {
+      .bento-workspace { grid-template-columns: 1fr; }
+    }
+
+    .bento-panel {
+      background: var(--paper-card);
+      border: 1px solid var(--border-tan);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(30, 23, 18, 0.06);
+    }
+    .panel-header {
+      background: #faf7f0;
+      border-bottom: 1px solid var(--border-tan);
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .panel-header h2 { font-size: 14px; font-weight: 900; color: var(--espresso); text-transform: uppercase; letter-spacing: 0.03em; }
+
+    /* COLUMN 1: Vertical Day-by-Day Overland Driving Logbook & Inline DOT Clearance Timeline */
+    .timeline-stream {
+      padding: 16px;
+      max-height: 690px;
+      overflow-y: auto;
+      position: relative;
+    }
+    .timeline-node {
+      position: relative;
+      padding-left: 24px;
+      padding-bottom: 16px;
+      border-left: 3px solid #cbd5e1;
+      margin-left: 8px;
+    }
+    .timeline-node:last-child { border-left-color: transparent; padding-bottom: 0; }
+    .node-dot {
+      position: absolute;
+      left: -10px; top: 0;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--interstate-blue);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .node-card {
+      background: #fdfbf7;
+      border: 1px solid var(--border-tan);
+      border-radius: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .node-card:hover { border-color: var(--canyon-rust); }
+    .node-card.bypass { background: #fff7ed; border-color: #fdba74; }
+    .node-card.camp { background: #f0fdf4; border-color: #bbf7d0; }
+    .node-card.fuel { background: #eff6ff; border-color: #bfdbfe; }
+
+    /* COLUMN 2: Center Highway Corridor Map + Mountain Braking Profile & Trip Cost Ledger */
+    .center-map-wrap {
+      height: 455px;
+      width: 100%;
+      position: relative;
+    }
+    #rvLeafletMap { width: 100%; height: 100%; z-index: 1; }
+    .map-mode-pills {
+      position: absolute; top: 12px; right: 12px; z-index: 500;
+      background: rgba(255,255,255,0.95);
+      border: 1px solid var(--border-tan);
+      border-radius: 10px;
+      padding: 4px;
+      display: flex; gap: 4px;
+    }
+    .m-pill {
+      border: none; background: transparent;
+      padding: 5px 10px; border-radius: 7px;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .m-pill.active { background: var(--espresso); color: #fde68a; }
+
+    .trip-economics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border-tan);
+      background: #faf7f0;
+      padding: 13px 16px;
+      gap: 10px;
+      text-align: center;
+    }
+    .econ-cell small { display: block; font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
+    .econ-cell strong { font-size: 15px; font-weight: 900; color: var(--espresso); }
+
+    /* COLUMN 3: Corey's Recreation.gov Multi-Date Campsite Availability Calendar Matrix */
+    .sniper-panel-body { padding: 14px 16px; }
+    .countdown-banner {
+      background: var(--espresso);
+      color: #fef3c7;
+      border-radius: 11px;
+      padding: 10px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 11.5px; font-weight: 800;
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 12px;
+      font-size: 11px;
+    }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--border-tan);
+      padding: 6px 5px;
+      text-align: center;
+    }
+    .matrix-table th { background: #faf7f0; font-weight: 800; color: var(--espresso); }
+    .cell-avail { background: #dcfce7; color: #166534; font-weight: 900; cursor: pointer; }
+    .cell-booked { background: #fee2e2; color: #991b1b; font-weight: 700; }
+    .cell-snipe { background: #fef3c7; color: #92400e; font-weight: 900; }
+
+    .input-ctrl {
+      width: 100%; padding: 8px 10px;
+      border: 1px solid var(--border-tan); border-radius: 8px;
+      font-size: 12px; font-weight: 700; margin-bottom: 8px; background: #fff;
+    }
+    .snipe-trigger-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--canyon-rust), #9a3412);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 13px; font-weight: 900;
+      cursor: pointer;
+    }
+
+    .toast-banner {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--espresso); color: #fef3c7;
+      border: 2px solid var(--canyon-rust);
+      padding: 11px 22px; border-radius: 999px;
+      font-size: 13px; font-weight: 800;
+      z-index: 3000; display: none;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- 1. Top Overland Command Ribbon -->
+  <header class="command-ribbon">
+    <div class="brand-cluster">
+      <div class="route-shield">RV</div>
+      <div>
+        <h1>RVoyage</h1>
+        <p>Digital Rig Chassis Telemetry • Multi-Day Driving Logbook • ZERO-WAIT NATIONAL &amp; STATE PARK RESERVATION SNIPER</p>
+      </div>
+    </div>
+
+    <div class="ribbon-controls">
+      <span style="background:rgba(34,197,94,0.2);border:1px solid #86efac;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:800;color:#bbf7d0;">
+        👋 Welcome, Corey • VIP Partner Preview
+      </span>
+      <select id="expeditionDropdown" class="corridor-picker" onchange="selectExpedition(Number(this.value))"></select>
+      <button class="book-cta-btn" style="background:#166534;" onclick="openCopilotSheet()">🖨️ Co-Pilot Exit Sheet</button>
+      <button class="book-cta-btn" style="background:#1e40af;" onclick="openTpmsChecklistModal()">🛞 Pre-Trip TPMS &amp; Checklist (<span id="tpmsCheckCount">0/6</span>)</button>
+      <button class="book-cta-btn" onclick="bookConciergeExpedition()">
+        🚐 Lock Concierge Package (<span id="btnPriceLabel">$1,472</span>)
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. Rig Garage & Digital Chassis Blueprint Bar (100% Unique to RVoyage) -->
+  <section class="rig-garage-strip">
+    <div class="garage-card">
+      <!-- Visual SVG Rig Silhouette & Clearance Blueprint -->
+      <div class="rig-blueprint-box">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#fde68a;margin-bottom:4px;">
+          <span id="svgRigName">42ft Class A Diesel + Toad</span>
+          <span id="svgBridgeClearance">Min Bridge: 14'0"</span>
+        </div>
+        <svg viewBox="0 0 300 68" style="width:100%;height:58px;display:block;">
+          <!-- Ground Line -->
+          <line x1="5" y1="58" x2="295" y2="58" stroke="#9ca3af" stroke-width="2" stroke-dasharray="4,4" />
+          <!-- Coach Body -->
+          <rect x="18" y="14" width="185" height="36" rx="6" fill="#d97706" stroke="#fef3c7" stroke-width="2" />
+          <!-- Windshield & Windows -->
+          <rect x="24" y="19" width="26" height="16" rx="3" fill="#1e293b" />
+          <rect x="60" y="19" width="38" height="14" rx="2" fill="#1e293b" />
+          <rect x="108" y="19" width="38" height="14" rx="2" fill="#1e293b" />
+          <rect x="156" y="19" width="36" height="14" rx="2" fill="#1e293b" />
+          <!-- Roof AC Domes -->
+          <rect x="75" y="9" width="22" height="5" rx="2" fill="#fef3c7" />
+          <rect x="145" y="9" width="22" height="5" rx="2" fill="#fef3c7" />
+          <!-- Coach Wheels -->
+          <circle cx="52" cy="52" r="7" fill="#111827" stroke="#fef3c7" stroke-width="2" />
+          <circle cx="162" cy="52" r="7" fill="#111827" stroke="#fef3c7" stroke-width="2" />
+          <circle cx="180" cy="52" r="7" fill="#111827" stroke="#fef3c7" stroke-width="2" />
+          <!-- Tow Bar & Toad SUV -->
+          <line x1="203" y1="46" x2="222" y2="46" stroke="#fde68a" stroke-width="2.5" />
+          <rect x="222" y="28" width="58" height="22" rx="5" fill="#c84b11" stroke="#fef3c7" stroke-width="1.5" />
+          <circle cx="236" cy="52" r="6" fill="#111827" stroke="#fef3c7" stroke-width="1.5" />
+          <circle cx="268" cy="52" r="6" fill="#111827" stroke="#fef3c7" stroke-width="1.5" />
+        </svg>
+      </div>
+
+      <!-- Preset Selector & 4 Chassis Sliders -->
+      <div>
+        <div class="rig-preset-row">
+          <button class="rig-chip active" id="preset-class_a_toad" onclick="applyRigPreset('class_a_toad', 42, 13.5, 34000, '50-Amp', true)">🚌 42ft Class A + Toad</button>
+          <button class="rig-chip" id="preset-fifth_wheel" onclick="applyRigPreset('fifth_wheel', 36, 13.2, 16800, '50-Amp', true)">🛻 36ft Fifth-Wheel</button>
+          <button class="rig-chip" id="preset-airstream_28" onclick="applyRigPreset('airstream_28', 28, 9.8, 8800, '30-Amp', true)">🏕️ 28ft Airstream</button>
+          <button class="rig-chip" id="preset-sprinter_van" onclick="applyRigPreset('sprinter_van', 22, 9.5, 9000, 'Solar Boondock', false)">🚐 22ft Sprinter Van</button>
+        </div>
+
+        <div class="chassis-sliders">
+          <div class="c-slider">
+            <label><span>Length</span><b id="lblLength">42 ft</b></label>
+            <input type="range" id="rngLength" min="19" max="45" step="1" value="42" oninput="onRigSliderChange()" />
+          </div>
+          <div class="c-slider">
+            <label><span>Height</span><b id="lblHeight">13.5 ft</b></label>
+            <input type="range" id="rngHeight" min="8.5" max="14.2" step="0.1" value="13.5" oninput="onRigSliderChange()" />
+          </div>
+          <div class="c-slider">
+            <label><span>GVWR Weight</span><b id="lblWeight">34,000 lb</b></label>
+            <input type="range" id="rngWeight" min="7000" max="42000" step="1000" value="34000" oninput="onRigSliderChange()" />
+          </div>
+          <div class="c-slider">
+            <label><span>Hookup &amp; LP</span><b id="lblHookup">50A + LP</b></label>
+            <div style="display:flex;gap:4px;align-items:center;margin-top:3px;">
+              <select id="selAmpService" onchange="onRigSliderChange()" style="font-size:11px;font-weight:800;border:1px solid var(--border-tan);border-radius:5px;padding:2px 4px;width:100%;">
+                <option value="50-Amp">50-Amp</option>
+                <option value="30-Amp">30-Amp</option>
+                <option value="Solar Boondock">Boondock</option>
+              </select>
+              <input type="checkbox" id="chkPropane" checked onchange="onRigSliderChange()" title="Onboard Propane" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tank & Clearance Telemetry Readout -->
+      <div class="tank-telemetry-box">
+        <div class="tank-stat">
+          <span>Route Clearance</span>
+          <strong id="telemStatus" style="color:var(--canyon-rust);">2 Auto-Bypasses</strong>
+        </div>
+        <div class="tank-stat">
+          <span>Est. Fuel Burn</span>
+          <strong id="telemFuel">167 gal @ 8.5 MPG</strong>
+        </div>
+        <div class="tank-stat">
+          <span>Fresh / Black Tanks</span>
+          <strong id="telemTanks">100g Fresh • Dump q3d</strong>
+        </div>
+        <div class="tank-stat">
+          <span>Pad Auto-Upgrades</span>
+          <strong id="telemPadSwaps" style="color:var(--park-pine);">2 Big-Rig Swaps</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Three-Column Bento Overland Command Workspace -->
+  <main class="bento-workspace">
+    <!-- COLUMN 1: Vertical Day-by-Day Overland Driving Logbook & DOT Bypass Timeline -->
+    <section class="bento-panel">
+      <div class="panel-header">
+        <h2>📓 Multi-Day Overland Driving Logbook</h2>
+        <span style="font-size:11px;font-weight:800;color:var(--canyon-rust);" id="logbookSubtitle">1,420 Mi • 7 Days</span>
+      </div>
+      <div class="timeline-stream" id="timelineLogbook"></div>
+    </section>
+
+    <!-- COLUMN 2: Interactive Highway Corridor Atlas + Trip Cost & Braking Grade Ledger -->
+    <section class="bento-panel">
+      <div class="panel-header">
+        <div>
+          <h2 id="centerExpTitle">Southwest Mighty 5 &amp; Red Rock Odyssey</h2>
+          <div style="font-size:11px;color:var(--text-muted);font-weight:700;" id="centerExpRoute">Sedona → Monument Valley → Moab Arches → Bryce Canyon → Zion</div>
+        </div>
+        <span style="font-size:11px;font-weight:800;background:#fef3c7;color:#92400e;padding:4px 9px;border-radius:999px;">
+          ━━ Blue: Highway | ┈┈ Orange: Auto-Bypass
+        </span>
+      </div>
+
+      <div class="center-map-wrap">
+        <div id="rvLeafletMap"></div>
+        <div class="map-mode-pills">
+          <button class="m-pill active" id="btnRvRoad" onclick="switchRvMapLayer('road')">🛣️ Highway Atlas</button>
+          <button class="m-pill" id="btnRvTopo" onclick="switchRvMapLayer('topo')">🏔️ Grade Topo</button>
+          <button class="m-pill" id="btnRvSat" onclick="switchRvMapLayer('sat')">🛰️ Pad Satellite</button>
+        </div>
+      </div>
+
+
+      <div style="border-top:1px solid var(--border-tan);padding:10px 16px;background:#fff;">
+        <div style="font-size:11px;font-weight:900;color:var(--espresso);text-transform:uppercase;margin-bottom:6px;display:flex;justify-content:space-between;">
+          <span>🌬️ Highway Corridor High-Wind &amp; Crosswind Sail-Area Advisory</span>
+          <span id="windSailProfileLabel" style="color:var(--canyon-rust);">High-Profile Sail Risk (13.5ft H)</span>
+        </div>
+        <div id="crosswindLegsGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"></div>
+      </div>
+      <div class="trip-economics-grid">
+        <div class="econ-cell">
+          <small>Overnight RV Pads</small>
+          <strong id="econPads">$1,280</strong>
+        </div>
+        <div class="econ-cell">
+          <small>Est. Diesel / Fuel Cost</small>
+          <strong id="econFuelCost">$601</strong>
+        </div>
+        <div class="econ-cell">
+          <small>15% Concierge Fee</small>
+          <strong id="econFee">$192</strong>
+        </div>
+        <div class="econ-cell">
+          <small>Steepest Braking Grade</small>
+          <strong id="econMaxGrade" style="color:var(--canyon-rust);">6.5% Exhaust Brake</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMN 3: Corey's Recreation.gov Multi-Date Campsite Availability Calendar Matrix & 7:00 AM Sniper -->
+    <section class="bento-panel">
+      <div class="panel-header" style="background:linear-gradient(90deg,#fff7ed,#ffedd5);">
+        <h2>🎯 Corey's Recreation.gov Park Sniper</h2>
+        <span style="font-size:10.5px;font-weight:900;background:var(--canyon-rust);color:#fff;padding:3px 8px;border-radius:999px;">7:00:00 AM ENGINE</span>
+      </div>
+
+      <div class="sniper-panel-body">
+        <div class="countdown-banner">
+          <span>⏱️ 7:00:00.000 AM EST Federal Window:</span>
+          <span style="color:#4ade80;">ARMED (120ms Pre-Loader)</span>
+        </div>
+
+        <select id="sniperFacilitySelect" class="input-ctrl" onchange="renderSniperMatrixPreview()">
+          <option value="232447">Yosemite NP — Upper Pines (#232447 • Max 42ft)</option>
+          <option value="232445">Zion NP — Watchman Campground (#232445 • Max 45ft 50A)</option>
+          <option value="234059">Arches NP — Devils Garden (#234059 • Max 40ft)</option>
+          <option value="247592">Grand Teton NP — Colter Bay RV (#247592 • Max 45ft 50A)</option>
+          <option value="232490">Rocky Mountain NP — Moraine Park (#232490 • Max 40ft)</option>
+        </select>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="month" id="sniperMonthInput" class="input-ctrl" value="2026-12" />
+          <select id="sniperModeSelect" class="input-ctrl">
+            <option value="concierge_done_for_you">🤝 Auto-Hold Concierge</option>
+            <option value="release_window_preloader">⚡ 7:00 AM Drop Sniper</option>
+            <option value="instant_deep_link_sniper">🔔 Cancellation Alert</option>
+          </select>
+        </div>
+
+        <!-- Visual Multi-Date Campsite Availability Matrix (Like Campnab / Recreation.gov Grid) -->
+        <div style="font-size:11px;font-weight:800;color:var(--espresso);margin-top:2px;">
+          📅 Live Big-Rig Pad Availability Matrix (Click Any Green Cell to Snipe):
+        </div>
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Pad #</th>
+              <th>Max Ft</th>
+              <th>Dec 14</th>
+              <th>Dec 15</th>
+              <th>Dec 16</th>
+              <th>Dec 17</th>
+            </tr>
+          </thead>
+          <tbody id="sniperMatrixBody"></tbody>
+        </table>
+
+        <button class="snipe-trigger-btn" onclick="triggerRecreationSniperScan()">
+          🎯 Scan Recreation.gov Live &amp; Lock Matching Big-Rig Pad
+        </button>
+
+        <div style="font-size:11.5px;font-weight:900;color:var(--espresso);margin:12px 0 6px;">
+          📡 Active 24/7 Park Sniper Locks:
+        </div>
+        <div id="sniperWatchesList" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIP Partner Preview Passcode Gate Overlay (For Corey Hansen) -->
+  <div id="vipGateOverlay" class="hidden" style="position:fixed;inset:0;z-index:2500;background:rgba(30,23,18,0.92);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:var(--paper-card);border:3px solid var(--canyon-rust);border-radius:20px;max-width:440px;width:100%;padding:26px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.4);">
+      <div style="width:52px;height:52px;border-radius:12px;background:var(--canyon-rust);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;margin:0 auto 12px;">RV</div>
+      <span style="display:inline-block;background:#fef3c7;color:#92400e;font-size:10.5px;font-weight:900;padding:3px 10px;border-radius:999px;margin-bottom:8px;">PRIVATE PARTNER PREVIEW</span>
+      <h2 style="font-size:22px;font-weight:900;color:var(--espresso);margin-bottom:4px;">Welcome, Corey</h2>
+      <div style="font-size:13.5px;font-weight:800;color:var(--canyon-rust);margin-bottom:8px;">RVoyage &amp; Gov Park Sniper</div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:16px;line-height:1.45;">
+        Prepared for Corey Hansen &amp; Jaime • Enter your VIP Preview Access Passcode below to unlock the live Big-Rig Command Center &amp; Recreation.gov Sniper.
+      </p>
+      <input type="password" id="vipPasscodeInput" class="input-ctrl" placeholder="Enter passcode (RVOYAGE-VIP-2026)" style="font-size:14.5px;padding:11px 13px;" onkeydown="if(event.key==='Enter')submitVipPasscode()" />
+      <div id="vipGateError" class="hidden" style="color:#dc2626;font-size:12px;font-weight:700;margin-bottom:10px;">Invalid passcode. Please use RVOYAGE-VIP-2026.</div>
+      <button class="snipe-trigger-btn" onclick="submitVipPasscode()">🔓 Unlock Live RVoyage Preview</button>
+    </div>
+  </div>
+
+  
+  <!-- Upgrade #2: Pre-Departure Rig Weigh-In, Cold Tire TPMS & Towing Safety Checklist Modal -->
+  <div id="tpmsModal" class="hidden" style="position:fixed;inset:0;z-index:2400;background:rgba(30,23,18,0.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:var(--paper-card);border:2px solid var(--canyon-rust);border-radius:18px;max-width:540px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.4);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="font-size:17px;font-weight:900;color:var(--espresso);">🛞 Pre-Departure Rig Weigh-In &amp; Cold TPMS Checklist</h2>
+        <button onclick="closeTpmsChecklistModal()" style="border:none;background:transparent;font-size:20px;cursor:pointer;">✕</button>
+      </div>
+      <div id="tpmsSpecsSummary" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#faf7f0;border:1px solid var(--border-tan);border-radius:10px;padding:10px;text-align:center;margin-bottom:12px;font-size:11.5px;"></div>
+      <div id="tpmsChecklistContainer" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="snipe-trigger-btn" style="background:#166534;" onclick="checkAllTpmsItems()">✅ Verify All 6 Pre-Departure Checks</button>
+        <button class="snipe-trigger-btn" onclick="openCopilotSheet()">🖨️ Open Printable Co-Pilot Sheet</button>
+      </div>
+    </div>
+  </div>
+  <div id="toastBanner" class="toast-banner"></div>
+
+  <script>
+
+// Static In-Browser Fallback for GitHub Pages Deployment
+(function() {
+  if (window.location.protocol === 'file:' || window.location.hostname.includes('github.io') || window.location.hostname === 'genzinnovations.io') {
+    const originalFetch = window.fetch;
+    window.fetch = async function(url, options = {}) {
+      const u = typeof url === 'string' ? url : url.url;
+      const method = (options.method || 'GET').toUpperCase();
+      
+      // Mock VIP Login
+      if (u.includes('/api/vip-login')) {
+        return new Response(JSON.stringify({ ok: true, token: 'vip_session_gh_pages_2026', role: 'VIP Partner' }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // Mock Expeditions
+      if (u.includes('/api/expeditions')) {
+        const mockExpeditions = [
+          {
+            id: 'exp-glacier-alcan',
+            title: 'Glacier National Park to ALCAN Highway',
+            subtitle: 'Big Rig Class A & Fifth-Wheel Compliant Scenic Route',
+            days: 14,
+            miles: 1850,
+            rig_clearance_rating: 'Verified 13ft 6in Max Clearance',
+            difficulty: 'Moderate Mountain Pass',
+            cover_image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800',
+            highlights: ['Going-to-the-Sun Road Low-Bridge Bypass', 'Propane Tunnel Advisory Auto-Routing', 'High-Speed Starlink Boondocking Verified', 'Heavy Duty Diesel Truck Stop Map']
+          },
+          {
+            id: 'exp-moab-zion-circle',
+            title: 'Mighty 5 Utah Overland Loop',
+            subtitle: 'Zion Mt. Carmel Tunnel Escort & Red Rock Dispersed Camping',
+            days: 10,
+            miles: 920,
+            rig_clearance_rating: 'Caution: Zion Escort Permit Required',
+            difficulty: 'High Desert & Canyon Grades',
+            cover_image: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800',
+            highlights: ['Recreation.gov Watchwater Sniper Live', 'BLM Free Dispersed Camping GPS Coordinates', 'Potable Water & 50-Amp Dump Stations', 'Engine Exhaust Brake Grade Maps']
+          }
+        ];
+        return new Response(JSON.stringify({ expeditions: mockExpeditions }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // Mock Route Clearance Check
+      if (u.includes('/api/routes/check-clearance')) {
+        const body = options.body ? JSON.parse(options.body) : {};
+        const height = parseFloat(body.height_ft || 13.5);
+        const isSafe = height <= 13.5;
+        return new Response(JSON.stringify({
+          safe: isSafe,
+          evaluated_height: height,
+          clearance_status: isSafe ? 'CLEARED: Route verified safe for all interstate overpasses' : 'WARNING: Route has low clearance at 13ft 2in on US-89',
+          low_bridges_detected: isSafe ? [] : [{ name: 'Historic Railroad Underpass MP 44', clearance_ft: 13.2, bypass: 'Take Bypass Route 14A East' }]
+        }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // Mock Recreation Sniper Scan
+      if (u.includes('/api/recreation-sniper')) {
+        return new Response(JSON.stringify({
+          scan_status: 'Active Live Drop Monitor',
+          active_watches: 4,
+          last_scanned: new Date().toLocaleTimeString(),
+          sniper_results: [
+            { park: 'Yellowstone - Canyon Campground', site: 'Loop C #42 (50ft Pull-Through)', status: 'OPEN', drop_time: '7:00:00 AM EST', matched: true },
+            { park: 'Glacier - Apgar Campground', site: 'Loop A #18', status: 'WATCHING', drop_time: 'Next Cycle', matched: false }
+          ]
+        }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // Mock Bookings
+      if (u.includes('/api/bookings')) {
+        return new Response(JSON.stringify({ ok: true, booking_id: 'BK-' + Math.floor(Math.random() * 8999 + 1000), status: 'Confirmed VIP Itinerary Pass' }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      return originalFetch(url, options);
+    };
+  }
+})();
+
+
+    let allExpeditions = [];
+    let currentExpId = 1;
+    let currentEvaluation = null;
+    let currentRigClass = '42ft Class A Diesel + Toad';
+    let map, tileLayer, routeLine, bypassLines = [], mapMarkers = [];
+
+    const TILE_SOURCES = {
+      road: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      topo: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+      sat: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__rvToast);
+      window.__rvToast = setTimeout(() => { el.style.display = 'none'; }, 3800);
+    }
+
+    function initMap() {
+      map = L.map('rvLeafletMap', { zoomControl: true }).setView([37.1, -111.3], 6);
+      tileLayer = L.tileLayer(TILE_SOURCES.road, {
+        maxZoom: 17,
+        attribution: '© OpenStreetMap | RVoyage'
+      }).addTo(map);
+    }
+
+    function switchRvMapLayer(mode) {
+      ['Road', 'Topo', 'Sat'].forEach(k => document.getElementById('btnRv' + k).classList.remove('active'));
+      if (mode === 'road') document.getElementById('btnRvRoad').classList.add('active');
+      if (mode === 'topo') document.getElementById('btnRvTopo').classList.add('active');
+      if (mode === 'sat') document.getElementById('btnRvSat').classList.add('active');
+      tileLayer.setUrl(TILE_SOURCES[mode] || TILE_SOURCES.road);
+    }
+
+    async function loadExpeditions() {
+      const res = await fetch('/api/expeditions');
+      allExpeditions = await res.json();
+      const sel = document.getElementById('expeditionDropdown');
+      sel.innerHTML = allExpeditions.map(item => `
+        <option value="${item.expedition.id}" ${item.expedition.id === currentExpId ? 'selected' : ''}>
+          🧭 ${item.expedition.title} (${item.expedition.distance_miles} mi • ${item.expedition.recommended_days} Days)
+        </option>
+      `).join('');
+      renderSniperMatrixPreview();
+      await evaluateCurrentRig(false);
+      await loadSniperWatches();
+    }
+
+    async function selectExpedition(id) {
+      currentExpId = id;
+      await evaluateCurrentRig(false);
+    }
+
+    function applyRigPreset(presetId, len, ht, wt, amp, propane) {
+      document.querySelectorAll('.rig-chip').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById('preset-' + presetId);
+      if (btn) btn.classList.add('active');
+
+      document.getElementById('rngLength').value = len;
+      document.getElementById('rngHeight').value = ht;
+      document.getElementById('rngWeight').value = wt;
+      document.getElementById('selAmpService').value = amp;
+      document.getElementById('chkPropane').checked = propane;
+
+      currentRigClass = btn ? btn.textContent.trim() : 'Custom Overland Rig';
+      onRigSliderChange();
+    }
+
+    function onRigSliderChange() {
+      const len = Number(document.getElementById('rngLength').value);
+      const ht = Number(document.getElementById('rngHeight').value);
+      const wt = Number(document.getElementById('rngWeight').value);
+      const amp = document.getElementById('selAmpService').value;
+      const lp = document.getElementById('chkPropane').checked;
+
+      document.getElementById('lblLength').textContent = len + ' ft';
+      document.getElementById('lblHeight').textContent = ht.toFixed(1) + ' ft';
+      document.getElementById('lblWeight').textContent = wt.toLocaleString() + ' lb';
+      document.getElementById('lblHookup').textContent = (amp.split('-')[0]) + (lp ? ' + LP' : ' No LP');
+      document.getElementById('svgRigName').textContent = `${len}ft Rig • ${ht.toFixed(1)}ft High • ${(wt/1000).toFixed(1)}k lbs`;
+      document.getElementById('svgBridgeClearance').textContent = `Safe Bridge: ${(ht + 0.5).toFixed(1)}ft`;
+
+      renderSniperMatrixPreview();
+      evaluateCurrentRig(true);
+    }
+
+    async function evaluateCurrentRig(preserveMapZoom) {
+      const len = Number(document.getElementById('rngLength').value);
+      const ht = Number(document.getElementById('rngHeight').value);
+      const wt = Number(document.getElementById('rngWeight').value);
+      const propane = document.getElementById('chkPropane').checked;
+      const amp = document.getElementById('selAmpService').value;
+
+      const res = await fetch('/api/routes/check-clearance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          expedition_id: currentExpId,
+          rig_length_ft: len,
+          rig_height_ft: ht,
+          weight_lbs: wt,
+          propane_onboard: propane,
+          amp_service: amp
+        })
+      });
+      currentEvaluation = await res.json();
+      renderEvaluation(currentEvaluation, preserveMapZoom);
+    }
+
+    function renderEvaluation(ev, preserveMapZoom) {
+      const exp = ev.expedition;
+      const len = ev.rig_evaluated.rig_length_ft;
+      const mpg = len >= 38 ? 8.2 : len >= 30 ? 10.5 : 15.8;
+      const estGallons = Math.round(exp.distance_miles / mpg);
+      const estFuelDollars = Math.round(estGallons * 3.65);
+
+      document.getElementById('centerExpTitle').textContent = exp.title;
+      document.getElementById('centerExpRoute').textContent = exp.subtitle;
+      document.getElementById('logbookSubtitle').textContent = `${exp.distance_miles.toLocaleString()} Mi • ${exp.recommended_days} Days`;
+
+      document.getElementById('telemStatus').textContent = ev.hazards_flagged === 0
+        ? '✅ All Bridges Cleared'
+        : `⚠️ ${ev.hazards_flagged} Auto-Bypasses`;
+      document.getElementById('telemStatus').style.color = ev.hazards_flagged === 0 ? '#166534' : '#c84b11';
+      document.getElementById('telemFuel').textContent = `${estGallons} gal @ ${mpg} MPG`;
+      document.getElementById('telemTanks').textContent = len >= 35 ? '100g Fresh • Dump q3d' : '45g Fresh • Dump q2d';
+      document.getElementById('telemPadSwaps').textContent = ev.campground_swaps === 0
+        ? '✅ All Park Pads Fit'
+        : `🔄 ${ev.campground_swaps} Big-Rig Resort Swaps`;
+
+      const sub = exp.base_package_price;
+      const fee = Number((sub * 0.15).toFixed(2));
+      const tot = Number((sub + fee).toFixed(2));
+      document.getElementById('btnPriceLabel').textContent = '$' + tot.toLocaleString();
+      document.getElementById('econPads').textContent = '$' + sub.toLocaleString();
+      document.getElementById('econFuelCost').textContent = '$' + estFuelDollars.toLocaleString();
+      document.getElementById('econFee').textContent = '$' + fee.toLocaleString();
+
+      const maxG = Math.max(...ev.checkpoints.map(c => c.max_grade_pct || 4));
+      document.getElementById('econMaxGrade').textContent = `${maxG}% Grade (${maxG >= 6 ? 'Exhaust Brake' : 'Gentle'})`;
+
+
+      // Render Upgrade #3: Crosswind & Sail-Area Advisories
+      if (ev.crosswind_advisories) {
+        document.getElementById('windSailProfileLabel').textContent = ev.rig_evaluated.rig_height_ft >= 12.5
+          ? `High-Profile Sail Alert (${ev.rig_evaluated.rig_height_ft}ft High)`
+          : `Low-Profile Aerodynamic (${ev.rig_evaluated.rig_height_ft}ft High)`;
+        document.getElementById('crosswindLegsGrid').innerHTML = ev.crosswind_advisories.map(w => {
+          const isWarn = w.status !== 'SAFE_CRUISE';
+          const bg = isWarn ? '#fff7ed' : '#f0fdf4';
+          const bdr = isWarn ? '#fdba74' : '#bbf7d0';
+          const col = isWarn ? '#c84b11' : '#166534';
+          return `
+            <div style="background:${bg};border:1px solid ${bdr};border-radius:9px;padding:7px 9px;font-size:11px;">
+              <div style="font-weight:900;color:${col};display:flex;justify-content:space-between;">
+                <span>${w.wind_mph} mph (Gust ${w.gust_mph})</span>
+                <span>${w.dir}</span>
+              </div>
+              <div style="font-weight:800;color:var(--espresso);margin:2px 0;">${w.leg}</div>
+              <div style="color:var(--text-muted);font-size:10.5px;">${w.advice}</div>
+            </div>
+          `;
+        }).join('');
+      }
+      if (ev.tpms_and_checklist) {
+        renderTpmsModalContent();
+      }
+
+      // Build unified Chronological Vertical Driving Logbook combining Campgrounds, Bridge/Tunnel Checkpoints, and Big-Rig Fuel/Dump Oasis Stops
+      const events = [];
+      ev.campgrounds.forEach(cg => {
+        events.push({
+          sortKey: cg.day_number * 200,
+          kind: 'camp',
+          dotColor: '#166534',
+          lat: cg.lat, lng: cg.lng,
+          badge: `🏕️ DAY ${cg.day_number} OVERNIGHT PAD • ${cg.location_label}`,
+          title: cg.assigned_stop_name,
+          desc: `${cg.fit_badge} • $${cg.nightly_rate}/night • 📡 Starlink ${cg.starlink_score}%`
+        });
+      });
+      ev.checkpoints.forEach(cp => {
+        const isBypass = cp.status === 'BYPASS_ENGAGED';
+        events.push({
+          sortKey: cp.mile_marker,
+          kind: isBypass ? 'bypass' : 'cleared',
+          dotColor: isBypass ? '#c84b11' : '#16a34a',
+          lat: cp.lat, lng: cp.lng,
+          badge: `${isBypass ? '⛔ DOT AUTO-BYPASS ENGAGED' : '🌉 BRIDGE/GRADE CLEARED'} • Mile ${cp.mile_marker}`,
+          title: cp.name,
+          desc: `${cp.active_guidance} (Limit: ${cp.max_height_ft}ft H / ${cp.max_length_ft}ft L / ${cp.max_grade_pct}% Grade)`
+        });
+      });
+      (ev.service_stops || []).forEach(st => {
+        events.push({
+          sortKey: st.mile_marker,
+          kind: 'fuel',
+          dotColor: '#1e40af',
+          lat: st.lat, lng: st.lng,
+          badge: `${st.brand_badge} • Mile ${st.mile_marker} (Diesel $${st.diesel_price_gal}/gal)`,
+          title: st.name,
+          desc: `${st.rv_lanes_count} High-Canopy RV Lanes (${st.max_turn_radius_ft}ft Turn) • 🚰 Water • 🚽 Sanidump • 🔥 Propane`
+        });
+      });
+      events.sort((a, b) => a.sortKey - b.sortKey);
+
+      document.getElementById('timelineLogbook').innerHTML = events.map(item => `
+        <div class="timeline-node">
+          <div class="node-dot" style="background:${item.dotColor};"></div>
+          <div class="node-card ${item.kind}" onclick="flyRvMap(${item.lat}, ${item.lng}, 11)">
+            <div style="font-size:10.5px;font-weight:900;color:${item.dotColor};margin-bottom:3px;">${item.badge}</div>
+            <div style="font-size:13px;font-weight:900;color:var(--espresso);margin-bottom:3px;">${item.title}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);line-height:1.38;">${item.desc}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // Render Leaflet Map
+      if (routeLine) map.removeLayer(routeLine);
+      bypassLines.forEach(l => map.removeLayer(l));
+      bypassLines = [];
+      mapMarkers.forEach(m => map.removeLayer(m));
+      mapMarkers = [];
+
+      if (exp.route_coords && exp.route_coords.length) {
+        routeLine = L.polyline(exp.route_coords, { color: '#1e40af', weight: 5, opacity: 0.88 }).addTo(map);
+        if (!preserveMapZoom) map.fitBounds(routeLine.getBounds(), { padding: [35, 35] });
+      }
+
+      ev.checkpoints.forEach(cp => {
+        const isBypass = cp.status === 'BYPASS_ENGAGED';
+        if (isBypass && cp.bypass_coords && cp.bypass_coords.length) {
+          const bLine = L.polyline(cp.bypass_coords, { color: '#c84b11', weight: 5, dashArray: '8, 8' }).addTo(map);
+          bypassLines.push(bLine);
+        }
+        const bg = isBypass ? '#dc2626' : '#16a34a';
+        const icon = L.divIcon({
+          className: 'rv-cp-pin',
+          html: `<div style="width:34px;height:34px;border-radius:50%;background:${bg};border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:16px;">${isBypass ? '⛔' : '🌉'}</div>`,
+          iconSize: [34, 34], iconAnchor: [17, 17]
+        });
+        mapMarkers.push(L.marker([cp.lat, cp.lng], { icon }).addTo(map).bindPopup(`<b>${cp.name}</b><br/>${cp.active_guidance}`));
+      });
+
+      ev.campgrounds.forEach(cg => {
+        const icon = L.divIcon({
+          className: 'rv-camp-pin',
+          html: `<div style="width:34px;height:34px;border-radius:9px;background:#1e1712;border:2px solid #fde68a;box-shadow:0 3px 10px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:16px;">🏕️</div>`,
+          iconSize: [34, 34], iconAnchor: [17, 17]
+        });
+        mapMarkers.push(L.marker([cg.lat, cg.lng], { icon }).addTo(map).bindPopup(`<b>Day ${cg.day_number}: ${cg.assigned_stop_name}</b><br/>${cg.fit_badge}`));
+      });
+
+      (ev.service_stops || []).forEach(st => {
+        const icon = L.divIcon({
+          className: 'rv-fuel-pin',
+          html: `<div style="width:32px;height:32px;border-radius:50%;background:#1e40af;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:14px;">⛽</div>`,
+          iconSize: [32, 32], iconAnchor: [16, 16]
+        });
+        mapMarkers.push(L.marker([st.lat, st.lng], { icon }).addTo(map).bindPopup(`<b>${st.name}</b><br/>${st.notes}`));
+      });
+    }
+
+    
+    let checkedTpmsIds = new Set();
+
+    function openCopilotSheet() {
+      const len = Number(document.getElementById('rngLength').value);
+      const ht = Number(document.getElementById('rngHeight').value);
+      const wt = Number(document.getElementById('rngWeight').value);
+      const propane = document.getElementById('chkPropane').checked;
+      const amp = document.getElementById('selAmpService').value;
+      const url = `/api/expeditions/${currentExpId}/copilot-sheet?rig_length_ft=${len}&rig_height_ft=${ht}&weight_lbs=${wt}&propane_onboard=${propane}&amp_service=${encodeURIComponent(amp)}`;
+      window.open(url, '_blank');
+    }
+
+    function openTpmsChecklistModal() {
+      document.getElementById('tpmsModal').classList.remove('hidden');
+      renderTpmsModalContent();
+    }
+
+    function closeTpmsChecklistModal() {
+      document.getElementById('tpmsModal').classList.add('hidden');
+    }
+
+    function toggleTpmsItem(id) {
+      if (checkedTpmsIds.has(id)) checkedTpmsIds.delete(id);
+      else checkedTpmsIds.add(id);
+      renderTpmsModalContent();
+    }
+
+    function checkAllTpmsItems() {
+      if (!currentEvaluation || !currentEvaluation.tpms_and_checklist) return;
+      currentEvaluation.tpms_and_checklist.checklist_items.forEach(i => checkedTpmsIds.add(i.id));
+      renderTpmsModalContent();
+      showToast('🛞 All 6 Pre-Departure TPMS & Towing Safety Checks Verified!');
+    }
+
+    function renderTpmsModalContent() {
+      if (!currentEvaluation || !currentEvaluation.tpms_and_checklist) return;
+      const t = currentEvaluation.tpms_and_checklist;
+      document.getElementById('tpmsCheckCount').textContent = `${checkedTpmsIds.size}/${t.checklist_items.length}`;
+      document.getElementById('tpmsSpecsSummary').innerHTML = `
+        <div><small style="color:var(--text-muted);display:block;">Steer Axle</small><b>${t.steer_axle_psi} PSI</b></div>
+        <div><small style="color:var(--text-muted);display:block;">Drive Axle</small><b>${t.drive_axle_psi} PSI</b></div>
+        <div><small style="color:var(--text-muted);display:block;">Toad / Trailer</small><b>${t.toad_trailer_psi} PSI</b></div>
+        <div><small style="color:var(--text-muted);display:block;">Pin / Hitch Load</small><b>${t.hitch_pin_weight_lbs.toLocaleString()} lb</b></div>
+      `;
+      document.getElementById('tpmsChecklistContainer').innerHTML = t.checklist_items.map(item => {
+        const done = checkedTpmsIds.has(item.id);
+        return `
+          <label style="display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;border:1px solid ${done ? '#86efac' : 'var(--border-tan)'};background:${done ? '#f0fdf4' : '#fdfbf7'};cursor:pointer;font-size:12px;font-weight:700;">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleTpmsItem('${item.id}')" />
+            <span>${item.label}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function flyRvMap(lat, lng, zoom) {
+      map.flyTo([lat, lng], zoom || 11, { duration: 0.7 });
+    }
+
+    function renderSniperMatrixPreview() {
+      const rigLen = Number(document.getElementById('rngLength').value) || 42;
+      const rows = [
+        { pad: '#044 (Pull-Thru)', max: 45, d14: 'AVAIL', d15: 'AVAIL', d16: 'AVAIL', d17: 'BOOKED' },
+        { pad: '#B18 (50A River)', max: 42, d14: 'BOOKED', d15: 'AVAIL', d16: 'AVAIL', d17: 'AVAIL' },
+        { pad: '#A09 (Canyon Pocket)', max: 32, d14: 'AVAIL', d15: 'AVAIL', d16: 'BOOKED', d17: 'AVAIL' }
+      ];
+      document.getElementById('sniperMatrixBody').innerHTML = rows.map(r => {
+        const fits = rigLen <= r.max;
+        const cellHtml = (val) => {
+          if (!fits) return `<td class="cell-booked" title="Pad too short for ${rigLen}ft rig">TOO SHORT</td>`;
+          if (val === 'AVAIL') return `<td class="cell-avail" onclick="triggerRecreationSniperScan()">⚡ SNIPE</td>`;
+          return `<td class="cell-snipe" onclick="triggerRecreationSniperScan()">🔔 WATCH</td>`;
+        };
+        return `
+          <tr>
+            <td style="font-weight:800;text-align:left;">${r.pad}</td>
+            <td style="font-weight:800;color:${fits ? '#166534' : '#991b1b'};">${r.max}ft</td>
+            ${cellHtml(r.d14)}
+            ${cellHtml(r.d15)}
+            ${cellHtml(r.d16)}
+            ${cellHtml(r.d17)}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadSniperWatches() {
+      const res = await fetch('/api/recreation-sniper/watches');
+      const data = await res.json();
+      const list = data.watches || [];
+      document.getElementById('sniperWatchesList').innerHTML = list.map(w => `
+        <div style="background:#fdfbf7;border:1px solid var(--border-tan);border-radius:10px;padding:9px 11px;">
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:900;color:var(--park-pine);">
+            <span>🎯 ${w.status}</span>
+            <span>${w.target_month} • ${w.rig_length_ft}ft</span>
+          </div>
+          <div style="font-size:12.5px;font-weight:900;color:var(--espresso);margin:2px 0;">${w.park_name}</div>
+          <div style="font-size:11.5px;color:var(--canyon-rust);font-weight:800;">✅ ${w.top_matched_site}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;">
+            <span style="font-size:10.5px;color:var(--text-muted);">${w.traveler_name}</span>
+            <a href="${w.direct_booking_url}" target="_blank" style="font-size:11px;font-weight:900;color:var(--interstate-blue);text-decoration:none;">Open Recreation.gov Cart →</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function triggerRecreationSniperScan() {
+      const facility_id = document.getElementById('sniperFacilitySelect').value;
+      const target_month = document.getElementById('sniperMonthInput').value || '2026-12';
+      const auto_claim_mode = document.getElementById('sniperModeSelect').value;
+      const rig_length_ft = Number(document.getElementById('rngLength').value);
+      const amp_service = document.getElementById('selAmpService').value;
+
+      showToast('🎯 Scanning Federal Recreation.gov live campsite matrix...');
+      const res = await fetch('/api/recreation-sniper/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          traveler_name: 'Corey & Jaime Overland Coach',
+          facility_id,
+          target_month,
+          rig_length_ft,
+          amp_service,
+          auto_claim_mode
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        showToast(`✅ Locked ${data.matched_open_sites_count} matching big-rig site(s) at ${data.park_name}!`);
+        await loadSniperWatches();
+      }
+    }
+
+    async function bookConciergeExpedition() {
+      const len = Number(document.getElementById('rngLength').value);
+      const ht = Number(document.getElementById('rngHeight').value);
+      const wt = Number(document.getElementById('rngWeight').value);
+      const propane = document.getElementById('chkPropane').checked;
+      const amp = document.getElementById('selAmpService').value;
+
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          traveler_name: 'Corey & Jaime VIP Overland',
+          traveler_email: 'cava260@me.com',
+          expedition_id: currentExpId,
+          rig_class: currentRigClass,
+          rig_length_ft: len,
+          rig_height_ft: ht,
+          weight_lbs: wt,
+          amp_service: amp,
+          propane_onboard: propane
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        showToast(`🚐 Expedition Pass ${data.booking.confirmation_code} Reserved! Total: $${data.booking.total_price.toLocaleString()}`);
+      }
+    }
+
+    function checkVipGateOnLoad() {
+      const isLocal = ['localhost', '127.0.0.1', '10.0.0.1', '10.0.0.2', '192.168.12.6', '192.168.12.230'].includes(window.location.hostname);
+      const saved = sessionStorage.getItem('rvoyage_vip_unlocked') === '1';
+      const overlay = document.getElementById('vipGateOverlay');
+      if (!isLocal && !saved) {
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    async function submitVipPasscode() {
+      const input = document.getElementById('vipPasscodeInput').value.trim();
+      const errEl = document.getElementById('vipGateError');
+      const res = await fetch('/api/vip-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode: input })
+      });
+      if (res.ok) {
+        sessionStorage.setItem('rvoyage_vip_unlocked', '1');
+        errEl.classList.add('hidden');
+        document.getElementById('vipGateOverlay').classList.add('hidden');
+        showToast('👋 Welcome, Corey! VIP Partner Access Granted to RVoyage.');
+      } else {
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkVipGateOnLoad();
+      initMap();
+      loadExpeditions();
+    });
+  </script>
+
+    <div class="mt-4 p-4 rounded-xl bg-slate-900 border border-amber-500/30">
+      <div class="flex justify-between items-center mb-1">
+        <span class="text-xs font-bold text-amber-400"><i class="fa-solid fa-crosshairs mr-1"></i> 7:00 AM Cancellation Sniper Pass ($49/yr)</span>
+        <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-mono">ACTIVE BOT</span>
+      </div>
+      <p class="text-xs text-slate-400">Monitors Recreation.gov 24/7. Automatically claims sold-out Yosemite & Zion campsite cancellations in 120ms.</p>
+      <div class="mt-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center text-xs">
+        <span class="text-slate-300"><i class="fa-solid fa-faucet-drip text-cyan-400 mr-1"></i> Nearby Potable Water & Dump Station: <strong>Mile 142</strong></span>
+        <span class="text-emerald-400 font-mono text-[11px]">Free Public Access</span>
+      </div>
+    </div>
+    
+</body>
+</html>

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0a0d14">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ApexMesh — Cardo & Sena Hybrid Intercom</title>
+  <style>
+    :root {
+      --bg-dark: #0a0d14;
+      --card-bg: #121722;
+      --card-border: #1c2436;
+      --cardo-red: #ff2a54;
+      --cardo-red-glow: rgba(255, 42, 84, 0.35);
+      --sena-cyan: #00d2ff;
+      --sena-cyan-glow: rgba(0, 210, 255, 0.3);
+      --sena-teal: #00b4d8;
+      --mesh-green: #10b981;
+      --amber: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+    .app-wrap {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Sena-style Top Status Bar */
+    .sena-top-bar {
+      background: linear-gradient(180deg, #161c29, #101521);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .device-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .device-icon-ring {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cardo-red), #990024);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      box-shadow: 0 0 14px var(--cardo-red-glow);
+    }
+    .device-info h2 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .device-info span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sena-cyan);
+    }
+    .batt-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #182236;
+      border: 1px solid #283754;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--mesh-green);
+    }
+
+    /* Sena-Style Mesh Mode & Channel Dial */
+    .mesh-mode-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .mesh-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #0c0f17;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .mesh-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .mesh-tab.active {
+      background: var(--sena-cyan);
+      color: #07131e;
+      box-shadow: 0 0 12px var(--sena-cyan-glow);
+    }
+    .channel-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .ch-btn {
+      flex: 1;
+      min-width: 44px;
+      background: #182030;
+      border: 1px solid #28334a;
+      color: #94a3b8;
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      text-align: center;
+    }
+    .ch-btn.active {
+      background: rgba(255, 42, 84, 0.15);
+      border-color: var(--cardo-red);
+      color: var(--cardo-red);
+      box-shadow: 0 0 10px var(--cardo-red-glow);
+    }
+
+    /* Cardo-Style 4-Quadrant Home Grid */
+    .cardo-quad-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .quad-tile {
+      background: linear-gradient(145deg, #131824, #0e121c);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px 14px;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, border-color 0.2s;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+    }
+    .quad-tile:active {
+      transform: scale(0.98);
+    }
+    .quad-tile.active-intercom {
+      border-color: var(--cardo-red);
+      background: linear-gradient(145deg, #1c1522, #140d18);
+      box-shadow: 0 0 20px var(--cardo-red-glow);
+    }
+    .quad-tile.active-music {
+      border-color: var(--sena-cyan);
+      background: linear-gradient(145deg, #101c26, #0b151f);
+      box-shadow: 0 0 20px var(--sena-cyan-glow);
+    }
+    .tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .tile-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: #1c2436;
+    }
+    .tile-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+    .tile-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 8px;
+    }
+    .tile-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    /* Live Voice Waveform on Intercom Tile */
+    .intercom-waves {
+      display: flex;
+      gap: 3px;
+      align-items: flex-end;
+      height: 16px;
+      margin-top: 6px;
+    }
+    .wave-bar {
+      width: 4px;
+      height: 4px;
+      background: #3b4966;
+      border-radius: 2px;
+    }
+    .quad-tile.active-intercom .wave-bar {
+      background: var(--cardo-red);
+      animation: wavePulse 0.4s infinite alternate;
+    }
+    .quad-tile.active-intercom .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+    .quad-tile.active-intercom .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+    .quad-tile.active-intercom .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+    .quad-tile.active-intercom .wave-bar:nth-child(5) { animation-delay: 0.15s; }
+    @keyframes wavePulse {
+      0% { height: 4px; }
+      100% { height: 16px; }
+    }
+
+    /* Universal Headset Switcher (Roger's Moat) */
+    .headset-drawer {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .drawer-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .headset-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .hs-btn {
+      background: #161c29;
+      border: 1px solid #242f44;
+      color: #cbd5e1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .hs-btn.active {
+      background: rgba(0, 210, 255, 0.12);
+      border-color: var(--sena-cyan);
+      color: #fff;
+      box-shadow: 0 0 12px var(--sena-cyan-glow);
+    }
+
+    /* Pack Radar (Sena-style smart list) */
+    .pack-radar-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .radar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .rider-row {
+      background: #161c29;
+      border: 1px solid #232d40;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .rider-row.speaking {
+      border-color: var(--cardo-red);
+      background: rgba(255, 42, 84, 0.08);
+      box-shadow: 0 0 14px rgba(255, 42, 84, 0.2);
+    }
+    .r-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .r-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #20283a;
+      border: 2px solid #33415c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .rider-row.speaking .r-avatar {
+      border-color: var(--cardo-red);
+      box-shadow: 0 0 10px var(--cardo-red);
+    }
+    .r-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .r-hw {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .r-telemetry {
+      text-align: right;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--sena-cyan);
+    }
+
+    /* Glove-Friendly Giant Bottom Controls */
+    .cardo-bottom-hud {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .hud-btn {
+      min-height: 62px;
+      border-radius: 14px;
+      border: none;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: all 0.15s;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .hud-btn:active {
+      transform: scale(0.97);
+    }
+    .hud-ptt {
+      background: linear-gradient(135deg, var(--cardo-red), #b91c1c);
+      color: #fff;
+      box-shadow: 0 6px 20px var(--cardo-red-glow);
+    }
+    .hud-hazard {
+      background: #241c0e;
+      border: 2px solid var(--amber);
+      color: var(--amber);
+    }
+    .hud-eq {
+      background: #0f1c26;
+      border: 2px solid var(--sena-cyan);
+      color: var(--sena-cyan);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid var(--cardo-red);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      display: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-wrap">
+
+    <!-- Sena-style Top Status Bar -->
+    <div class="sena-top-bar">
+      <div class="device-badge">
+        <div class="device-icon-ring">🏍️</div>
+        <div class="device-info">
+          <h2>
+            <span id="activeDeviceTitle">AirPods Pro 2</span>
+            <span style="font-size: 10px; background: rgba(0,210,255,0.18); color: var(--sena-cyan); padding: 1px 6px; border-radius: 4px;">BRIDGE</span>
+          </h2>
+          <span>Connected • 40Gbps Low-Lag Mesh</span>
+        </div>
+      </div>
+      <div class="batt-pill">
+        <span>⚡ 92%</span>
+      </div>
+    </div>
+
+    <!-- Sena-Style Mesh Mode & Channel Dial -->
+    <div class="mesh-mode-bar">
+      <div class="mesh-mode-tabs">
+        <button class="mesh-tab active" id="tabGroupMesh" onclick="setMeshMode('group')">
+          <span>🔒</span> Group Mesh (Private)
+        </button>
+        <button class="mesh-tab" id="tabOpenMesh" onclick="setMeshMode('open')">
+          <span>📡</span> Open Mesh (Public)
+        </button>
+      </div>
+
+      <div style="font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; display:flex; justify-content:space-between;">
+        <span>Sena Multi-Channel Switcher</span>
+        <span id="activeChannelLbl" style="color: var(--cardo-red);">CH 4 • HAWK RIDGE</span>
+      </div>
+      <div class="channel-strip">
+        <button class="ch-btn" onclick="selectChannel(1, this)">CH 1</button>
+        <button class="ch-btn" onclick="selectChannel(2, this)">CH 2</button>
+        <button class="ch-btn" onclick="selectChannel(3, this)">CH 3</button>
+        <button class="ch-btn active" onclick="selectChannel(4, this)">CH 4</button>
+        <button class="ch-btn" onclick="selectChannel(5, this)">CH 5</button>
+        <button class="ch-btn" onclick="selectChannel(6, this)">CH 6</button>
+        <button class="ch-btn" onclick="selectChannel(7, this)">CH 7</button>
+        <button class="ch-btn" onclick="selectChannel(8, this)">CH 8</button>
+        <button class="ch-btn" onclick="selectChannel(9, this)">CH 9</button>
+      </div>
+    </div>
+
+    <!-- Cardo-Style 4-Quadrant Home Grid -->
+    <div class="cardo-quad-grid">
+      
+      <!-- Quad 1: Intercom Tile (Cardo Style) -->
+      <div class="quad-tile active-intercom" id="intercomTile" onclick="toggleIntercom()">
+        <div class="tile-top">
+          <div class="tile-icon" style="background: rgba(255,42,84,0.18); color: var(--cardo-red);">🎙️</div>
+          <span class="tile-badge" id="intercomBadge" style="background: var(--cardo-red); color: #fff;">OPEN MIC</span>
+        </div>
+        <div>
+          <div class="tile-title">Dynamic Intercom</div>
+          <div class="tile-sub" id="intercomStatusText">Roger (You) + 3 Riders</div>
+          <div class="intercom-waves">
+            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quad 2: Music & Audio Ducking Tile -->
+      <div class="quad-tile active-music" id="musicTile" onclick="toggleMusic()">
+        <div class="tile-top">
+          <div class="tile-icon" style="background: rgba(0,210,255,0.18); color: var(--sena-cyan);">♫</div>
+          <span class="tile-badge" id="musicDuckingBadge" style="background: rgba(0,210,255,0.2); color: var(--sena-cyan);">DUCKED: 20%</span>
+        </div>
+        <div>
+          <div class="tile-title" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">The Chain</div>
+          <div class="tile-sub">Fleetwood Mac • Spotify</div>
+          <div style="font-size: 10px; color: var(--sena-cyan); margin-top: 4px; font-weight: 700;">AUTO-DUCK MIX ON</div>
+        </div>
+      </div>
+
+      <!-- Quad 3: Phone / Speed Dial / SOS -->
+      <div class="quad-tile" onclick="callLead()">
+        <div class="tile-top">
+          <div class="tile-icon" style="background: #1e2638; color: #fff;">📞</div>
+          <span class="tile-badge" style="background: #243048; color: #94a3b8;">1-TAP</span>
+        </div>
+        <div>
+          <div class="tile-title">Speed Dial Lead</div>
+          <div class="tile-sub">Call Jaime directly or trigger Pack Intercom Priority</div>
+        </div>
+      </div>
+
+      <!-- Quad 4: AI Highway Wind Squelch (VOX EQ) -->
+      <div class="quad-tile" id="squelchTile" onclick="toggleSquelch()">
+        <div class="tile-top">
+          <div class="tile-icon" style="background: rgba(245,158,11,0.18); color: var(--amber);">💨</div>
+          <span class="tile-badge" id="squelchBadge" style="background: rgba(245,158,11,0.2); color: var(--amber);">70 MPH HWY</span>
+        </div>
+        <div>
+          <div class="tile-title">AI Wind Squelch</div>
+          <div class="tile-sub" id="squelchSub">Noise Gate: Closed (Suppressed)</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Universal Headset Selector (Roger's Zero-Hardware Bridge) -->
+    <div class="headset-drawer">
+      <div class="drawer-header">
+        <span class="drawer-title">🎧 Universal Helmet Audio Bridge</span>
+        <span style="font-size: 10px; font-weight: 800; color: var(--sena-cyan); background: rgba(0,210,255,0.12); padding: 2px 8px; border-radius: 999px;">ANY BLUETOOTH</span>
+      </div>
+      <div class="headset-pills">
+        <button class="hs-btn active" onclick="switchHeadset(this, 'Apple AirPods Pro 2', 'In-Ear ANC')">
+          <span>🎧</span> AirPods Pro 2
+        </button>
+        <button class="hs-btn" onclick="switchHeadset(this, 'Sena 50S (Bridge Mode)', 'Sena Comm')">
+          <span>🏍️</span> Sena 50S Bridge
+        </button>
+        <button class="hs-btn" onclick="switchHeadset(this, 'Cardo Packtalk (Bridge Mode)', 'Cardo Comm')">
+          <span>⚡</span> Cardo Edge Bridge
+        </button>
+        <button class="hs-btn" onclick="switchHeadset(this, 'Amazon $22 Helmet Speakers', 'Budget BT')">
+          <span>🔊</span> $22 Amazon BT
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Pack Radar (Sena Smart Intercom Style) -->
+    <div class="pack-radar-card">
+      <div class="drawer-header">
+        <span class="drawer-title">🏍️ Active Pack Radar (4 Riders)</span>
+        <span style="font-size: 10px; font-weight: 800; color: var(--mesh-green); font-family: var(--font-mono);">24ms ULTRA-LOW LAG</span>
+      </div>
+      <div class="radar-list">
+        
+        <div class="rider-row speaking" id="rowRoger">
+          <div class="r-profile">
+            <div class="r-avatar" style="border-color: var(--cardo-red);">RT</div>
+            <div>
+              <div class="r-name">Roger (You) • Sweep</div>
+              <div class="r-hw" id="rogerHwLbl">AirPods Pro 2 • 92% Batt</div>
+            </div>
+          </div>
+          <div class="r-telemetry">
+            <div style="color: var(--cardo-red); font-weight: 800;">SPEAKING</div>
+            <div>0 ft</div>
+          </div>
+        </div>
+
+        <div class="rider-row" id="rowJaime">
+          <div class="r-profile">
+            <div class="r-avatar">JM</div>
+            <div>
+              <div class="r-name">Jaime • Pack Leader</div>
+              <div class="r-hw">Shoei RF-1400 / Sena 50S Bridge</div>
+            </div>
+          </div>
+          <div class="r-telemetry">
+            <div>24ms • 5G</div>
+            <div>140 ft ahead</div>
+          </div>
+        </div>
+
+        <div class="rider-row" id="rowMarcus">
+          <div class="r-profile">
+            <div class="r-avatar">MK</div>
+            <div>
+              <div class="r-name">Marcus K.</div>
+              <div class="r-hw">Bell / $22 Amazon BT</div>
+            </div>
+          </div>
+          <div class="r-telemetry">
+            <div>31ms • P2P</div>
+            <div>280 ft ahead</div>
+          </div>
+        </div>
+
+        <div class="rider-row" id="rowElena">
+          <div class="r-profile">
+            <div class="r-avatar">ER</div>
+            <div>
+              <div class="r-name">Elena R.</div>
+              <div class="r-hw">Arai / Cardo Edge Bridge</div>
+            </div>
+          </div>
+          <div class="r-telemetry">
+            <div>22ms • 5G</div>
+            <div>420 ft ahead</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Glove-Friendly Giant Bottom Controls -->
+    <div class="cardo-bottom-hud">
+      <button class="hud-btn hud-ptt" id="mainPttBtn" onclick="toggleIntercom()">
+        <span style="font-size: 18px;">🎙️</span>
+        <span id="mainPttText">OPEN MIC ACTIVE</span>
+      </button>
+
+      <button class="hud-btn hud-hazard" onclick="broadcastHazard()">
+        <span style="font-size: 18px;">⚠️</span>
+        <span>HAZARD</span>
+      </button>
+
+      <button class="hud-btn hud-eq" onclick="toggleWindSimulation()">
+        <span style="font-size: 18px;">💨</span>
+        <span id="windBtnText">70 MPH</span>
+      </button>
+    </div>
+
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let isIntercomOpen = true;
+    let isMusicPlaying = true;
+    let isWindSimOn = false;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2200);
+    }
+
+    function toggleIntercom() {
+      isIntercomOpen = !isIntercomOpen;
+      const tile = document.getElementById('intercomTile');
+      const badge = document.getElementById('intercomBadge');
+      const pttBtn = document.getElementById('mainPttBtn');
+      const pttText = document.getElementById('mainPttText');
+      const duckBadge = document.getElementById('musicDuckingBadge');
+      const rowRoger = document.getElementById('rowRoger');
+
+      if (isIntercomOpen) {
+        tile.classList.add('active-intercom');
+        badge.textContent = 'OPEN MIC';
+        badge.style.background = 'var(--cardo-red)';
+        pttBtn.style.background = 'linear-gradient(135deg, var(--cardo-red), #b91c1c)';
+        pttText.textContent = 'OPEN MIC ACTIVE';
+        duckBadge.textContent = 'DUCKED: 20%';
+        duckBadge.style.color = 'var(--sena-cyan)';
+        rowRoger.classList.add('speaking');
+        showToast('Cardo Full-Duplex Mic Live • Spotify Ducked to 20%');
+      } else {
+        tile.classList.remove('active-intercom');
+        badge.textContent = 'MUTED';
+        badge.style.background = '#334155';
+        pttBtn.style.background = '#1e2638';
+        pttText.textContent = 'MIC MUTED';
+        duckBadge.textContent = 'PLAYING: 100%';
+        duckBadge.style.color = 'var(--mesh-green)';
+        rowRoger.classList.remove('speaking');
+        showToast('Mic Muted • Spotify Restored to 100% Volume');
+      }
+    }
+
+    function toggleMusic() {
+      isMusicPlaying = !isMusicPlaying;
+      showToast(isMusicPlaying ? 'Spotify Playing (Audio Multitasking On)' : 'Spotify Paused');
+    }
+
+    function toggleWindSimulation() {
+      isWindSimOn = !isWindSimOn;
+      const squelchBadge = document.getElementById('squelchBadge');
+      const squelchSub = document.getElementById('squelchSub');
+      const windBtnText = document.getElementById('windBtnText');
+
+      if (isWindSimOn) {
+        squelchBadge.textContent = 'WIND CLAMPED';
+        squelchBadge.style.background = 'rgba(255,42,84,0.2)';
+        squelchBadge.style.color = 'var(--cardo-red)';
+        squelchSub.textContent = '70 MPH Wind Clamped by AI Squelch';
+        windBtnText.textContent = 'WIND ON';
+        showToast('Sena/Cardo Wind Filter: Clamped 70 MPH wind noise');
+      } else {
+        squelchBadge.textContent = '70 MPH HWY';
+        squelchBadge.style.background = 'rgba(245,158,11,0.2)';
+        squelchBadge.style.color = 'var(--amber)';
+        squelchSub.textContent = 'Noise Gate: Closed (Suppressed)';
+        windBtnText.textContent = '70 MPH';
+      }
+    }
+
+    function selectChannel(chNum, btn) {
+      document.querySelectorAll('.channel-strip .ch-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('activeChannelLbl').textContent = 'CH ' + chNum + ' • ' + (chNum === 4 ? 'HAWK RIDGE' : 'OPEN MESH');
+      showToast('Switched to Sena Open Mesh Channel ' + chNum);
+    }
+
+    function setMeshMode(mode) {
+      const gTab = document.getElementById('tabGroupMesh');
+      const oTab = document.getElementById('tabOpenMesh');
+      if (mode === 'group') {
+        gTab.classList.add('active');
+        oTab.classList.remove('active');
+        showToast('Switched to Cardo Private Dynamic Group Mesh');
+      } else {
+        oTab.classList.add('active');
+        gTab.classList.remove('active');
+        showToast('Switched to Sena Public Open Mesh');
+      }
+    }
+
+    function switchHeadset(btn, name, sub) {
+      document.querySelectorAll('.headset-pills .hs-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('activeDeviceTitle').textContent = name;
+      document.getElementById('rogerHwLbl').textContent = name + ' • 92% Batt';
+      showToast('Universal Audio Bridge Connected to ' + name);
+    }
+
+    function broadcastHazard() {
+      showToast('⚠️ Pack Alert Broadcast: "Gravel in Turn 4!"');
+    }
+
+    function callLead() {
+      showToast('📞 Speed Dialing Pack Leader (Jaime)...');
+    }
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(console.error);
+      });
+    }
+  </script>
+</body>
+</html>

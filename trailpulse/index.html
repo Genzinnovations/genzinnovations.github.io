@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrailPulse — Explore Trails, Live Waze Crowd Alerts &amp; Topographic Maps</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --stone-bg: #f6f5f0;
+      --card-white: #ffffff;
+      --forest-deep: #14281d;
+      --forest-mid: #2c5e3b;
+      --alltrails-green: #428a13;
+      --waze-orange: #ff6b00;
+      --hazard-red: #dc2626;
+      --wildlife-amber: #d97706;
+      --water-blue: #0284c7;
+      --text-main: #1b241e;
+      --text-sub: #5c665f;
+      --border-stone: #e3e1d8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", Roboto, sans-serif;
+      background: var(--stone-bg);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* AllTrails Daylight Top Navigation Bar */
+    .top-nav {
+      height: 62px;
+      background: var(--card-white);
+      border-bottom: 1px solid var(--border-stone);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(20, 40, 29, 0.05);
+      gap: 12px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 14px; }
+    .logo-mark {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 900; font-size: 20px; color: var(--forest-deep);
+      letter-spacing: -0.03em;
+    }
+    .logo-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--alltrails-green);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .search-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--stone-bg);
+      border: 1px solid var(--border-stone);
+      border-radius: 999px;
+      padding: 6px 14px;
+      min-width: 280px;
+    }
+    .search-pill select {
+      border: none; background: transparent;
+      font-size: 13px; font-weight: 700; color: var(--forest-deep);
+      width: 100%; outline: none; cursor: pointer;
+    }
+    .filter-pills { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .filter-pill {
+      background: var(--stone-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-stone);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .filter-pill:hover, .filter-pill.active {
+      background: var(--forest-deep);
+      color: #fff;
+      border-color: var(--forest-deep);
+    }
+    .hike-sim-btn {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.3);
+    }
+
+    /* Full-Viewport App Split */
+    .app-viewport {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 455px 1fr;
+      height: calc(100vh - 62px);
+      overflow: hidden;
+    }
+    @media (max-width: 960px) {
+      .app-viewport { grid-template-columns: 1fr; }
+    }
+
+    /* Left Drawer */
+    .trail-drawer {
+      background: var(--card-white);
+      border-right: 1px solid var(--border-stone);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-photo-wrap {
+      position: relative;
+      height: 205px;
+      width: 100%;
+      overflow: hidden;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .hero-photo-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(12,26,18,0.85) 100%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 16px 18px; color: #fff;
+    }
+    .diff-badge {
+      display: inline-block;
+      background: #d97706; color: #fff;
+      font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 6px;
+    }
+    .hero-title { font-size: 19px; font-weight: 800; line-height: 1.2; margin: 5px 0 3px; }
+    .hero-meta { font-size: 12px; color: #e2e8f0; }
+
+    /* Specs Bar */
+    .specs-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border-stone);
+      padding: 12px 14px;
+      background: #faf9f5;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .spec-item span { display: block; font-size: 10.5px; color: var(--text-sub); font-weight: 600; }
+    .spec-item strong { font-size: 14px; font-weight: 800; color: var(--forest-deep); }
+
+    /* UPGRADE A: Sunset / Turnaround Clock & Live Daylight Countdown Card */
+    .turnaround-card {
+      margin: 12px 16px 6px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 12px;
+    }
+    .turnaround-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; color: #92400e; margin-bottom: 5px;
+    }
+    .turnaround-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: rgba(255,255,255,0.75); border-radius: 8px; padding: 7px 9px;
+      text-align: center;
+    }
+    .turnaround-grid small { display: block; font-size: 10px; color: #78350f; }
+    .turnaround-grid b { font-size: 12px; color: #92400e; }
+
+    /* UPGRADE C: Offline GPX Download & Emergency SOS Family Check-In Toolbar */
+    .action-toolbar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      margin: 6px 16px;
+    }
+    .tool-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 10px; border-radius: 10px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer;
+      text-decoration: none; border: 1px solid var(--border-stone);
+      background: var(--stone-bg); color: var(--forest-deep);
+      transition: all 0.15s;
+    }
+    .tool-btn:hover { background: #e2e8f0; }
+    .tool-btn.sos {
+      background: #fef2f2; border-color: #fecaca; color: #b91c1c;
+    }
+    .tool-btn.sos:hover { background: #fee2e2; }
+
+    /* UPGRADE D: Trailhead Parking & Best-Time-to-Arrive Crowd Forecast Bar Chart */
+    .crowd-card {
+      margin: 6px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border-stone);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .crowd-title {
+      font-size: 11.5px; font-weight: 800; color: var(--forest-deep);
+      display: flex; justify-content: space-between; margin-bottom: 8px;
+    }
+    .crowd-bars {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+      align-items: end; height: 56px; padding-top: 8px;
+    }
+    .crowd-col {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .crowd-bar-fill {
+      width: 100%; border-radius: 4px 4px 0 0; min-height: 6px;
+    }
+    .crowd-col span { font-size: 9.5px; font-weight: 700; color: var(--text-sub); }
+
+    /* Weather & AI Pack-Gear Advisory Card */
+    .condition-banner {
+      margin: 6px 16px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .condition-banner strong { color: #166534; display: block; margin-bottom: 3px; }
+
+    /* Feed Section Header */
+    .feed-header {
+      padding: 10px 16px 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .feed-header h3 { font-size: 14px; font-weight: 800; color: var(--forest-deep); }
+
+    /* Waypoint Cards */
+    .waypoint-list { padding: 0 16px 26px; display: flex; flex-direction: column; gap: 12px; }
+    .wp-card {
+      background: var(--card-white);
+      border: 1px solid var(--border-stone);
+      border-radius: 13px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(20, 40, 29, 0.05);
+      cursor: pointer;
+    }
+    .wp-card:hover { border-color: var(--alltrails-green); }
+    .wp-photo { height: 125px; width: 100%; object-fit: cover; display: block; }
+    .wp-body { padding: 11px 13px; }
+    .wp-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 5px; font-size: 11px; font-weight: 700;
+    }
+    .tag-pill { padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 10.5px; }
+    .tag-hazard { background: #fee2e2; color: #b91c1c; }
+    .tag-wildlife { background: #fef3c7; color: #b45309; }
+    .tag-sighting { background: #dcfce7; color: #15803d; }
+    .tag-water_parking { background: #e0f2fe; color: #0369a1; }
+    .wp-title { font-size: 13.5px; font-weight: 800; color: var(--text-main); margin-bottom: 3px; }
+    .wp-desc { font-size: 12px; color: var(--text-sub); line-height: 1.4; margin-bottom: 8px; }
+    .wp-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid #f1f0ea; padding-top: 8px; font-size: 11px; color: var(--text-sub);
+    }
+    .waze-vote-btn {
+      background: var(--stone-bg);
+      border: 1px solid var(--border-stone);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px; font-weight: 800;
+      cursor: pointer; color: var(--forest-deep);
+    }
+
+    /* Map Stage */
+    .map-stage {
+      position: relative;
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+    }
+    #leafletMap { flex: 1; width: 100%; z-index: 1; }
+
+    /* UPGRADE B: OnX Slope-Angle Legend Pill on Map */
+    .slope-legend-pill {
+      position: absolute; top: 14px; left: 56px; z-index: 500;
+      background: rgba(255,255,255,0.95);
+      border: 1px solid var(--border-stone);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 11.5px; font-weight: 800;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .slope-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+    /* UPGRADE E: Live Hike Navigation Heads-Up Proximity Alert Banner */
+    .hike-hud-banner {
+      position: absolute; top: 58px; left: 56px; z-index: 550;
+      background: #14281d; color: #fff;
+      border: 2px solid #84cc16;
+      border-radius: 14px;
+      padding: 11px 16px;
+      max-width: 440px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+    }
+
+    /* Layer Switcher */
+    .map-layer-toggle {
+      position: absolute; top: 14px; right: 14px; z-index: 500;
+      background: rgba(255,255,255,0.95);
+      border: 1px solid var(--border-stone);
+      border-radius: 12px;
+      padding: 5px;
+      display: flex; gap: 5px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.14);
+    }
+    .layer-btn {
+      border: none; background: transparent;
+      padding: 6px 11px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer;
+      color: var(--text-main);
+    }
+    .layer-btn.active { background: var(--forest-deep); color: #fff; }
+
+    /* Waze FAB */
+    .waze-fab {
+      position: absolute; bottom: 160px; right: 22px; z-index: 600;
+      background: linear-gradient(135deg, #ff7b00, #ea580c);
+      color: #fff;
+      border: 3px solid #fff;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: 14px; font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(234, 88, 12, 0.45);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Bottom Interactive Elevation Profile Scrubber Bar */
+    .elevation-dock {
+      height: 140px;
+      background: rgba(255, 255, 255, 0.97);
+      border-top: 1px solid var(--border-stone);
+      padding: 9px 20px 12px;
+      z-index: 500;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .elev-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; font-weight: 800; color: var(--forest-deep);
+    }
+
+    /* Modals */
+    .waze-modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(20, 40, 29, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .waze-sheet {
+      background: var(--card-white);
+      border-radius: 20px;
+      max-width: 480px; width: 100%;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+    }
+    .waze-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .waze-icon-btn {
+      background: var(--stone-bg);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .waze-icon-btn.active, .waze-icon-btn:hover {
+      border-color: var(--waze-orange);
+      background: #fff7ed;
+    }
+    .waze-icon-circle {
+      width: 40px; height: 40px; border-radius: 50%;
+      margin: 0 auto 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; background: #fff;
+    }
+    .waze-icon-btn span { font-size: 11px; font-weight: 800; display: block; }
+    .input-field {
+      width: 100%; padding: 9px 11px;
+      border: 1px solid var(--border-stone); border-radius: 9px;
+      font-size: 13px; margin-bottom: 9px; background: var(--stone-bg);
+    }
+    .submit-waze-btn {
+      width: 100%; background: var(--alltrails-green); color: #fff;
+      border: none; border-radius: 999px; padding: 11px;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .toast-banner {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--forest-deep); color: #fff;
+      padding: 10px 20px; border-radius: 999px;
+      font-size: 13px; font-weight: 700;
+      z-index: 3000; display: none;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Top AllTrails Daylight Navbar -->
+  <nav class="top-nav">
+    <div class="nav-left">
+      <div class="logo-mark">
+        <div class="logo-icon">▲</div>
+        <span>TrailPulse</span>
+      </div>
+      <div class="search-pill">
+        <span>🔍</span>
+        <select id="trailSelectDropdown" onchange="selectTrail(Number(this.value))"></select>
+      </div>
+    </div>
+
+          <div style="background:#f0fdf4;border:1px solid #86efac;padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:800;color:#166534;display:flex;align-items:center;gap:6px;">
+        <span>👋 Welcome, Corey</span>
+        <span style="color:#15803d;font-weight:600;">• VIP Partner Preview</span>
+      </div>
+    <div class="filter-pills">
+      <button class="filter-pill active" id="flt-all" onclick="setCategoryFilter('all')">All Pins</button>
+      <button class="filter-pill" id="flt-hazard" onclick="setCategoryFilter('hazard')">⚠️ Hazards</button>
+      <button class="filter-pill" id="flt-sighting" onclick="setCategoryFilter('sighting')">📸 Photo Spots</button>
+      <button class="filter-pill" id="flt-wildlife" onclick="setCategoryFilter('wildlife')">🐻 Wildlife</button>
+      <button class="filter-pill" id="flt-water_parking" onclick="setCategoryFilter('water_parking')">🅿️ Parking</button>
+      <!-- UPGRADE E: Live Hike Navigation Simulator Button -->
+      <button class="hike-sim-btn" id="btnHikeSim" onclick="toggleHikeSimulation()">🥾 Start Live Hike Nav</button>
+    </div>
+  </nav>
+
+  <!-- Main Split Viewport -->
+  <div class="app-viewport">
+    <!-- Left AllTrails + FarOut Guide Drawer -->
+    <aside class="trail-drawer">
+      <div class="hero-photo-wrap">
+        <img id="heroTrailImg" src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=900&q=80" alt="Trail Hero" />
+        <div class="hero-overlay">
+          <div>
+            <span class="diff-badge" id="heroDifficulty">Hard</span>
+            <span style="font-size:11.5px;font-weight:700;margin-left:8px;">★ <b id="heroRating">4.9</b> (<span id="heroReviews">14,820</span> reviews)</span>
+          </div>
+          <h1 class="hero-title" id="heroTrailName">Angels Landing via West Rim</h1>
+          <div class="hero-meta" id="heroParkRegion">Zion National Park • Springdale, Utah</div>
+        </div>
+      </div>
+
+      <div class="specs-row">
+        <div class="spec-item"><span>Length</span><strong id="specLength">5.4 mi</strong></div>
+        <div class="spec-item"><span>Elev. Gain</span><strong id="specGain">+1,488 ft</strong></div>
+        <div class="spec-item"><span>Est. Time</span><strong id="specTime">3h 45m</strong></div>
+        <div class="spec-item"><span>Trail Safety</span><strong id="specSafety" style="color:var(--alltrails-green);">88/100</strong></div>
+      </div>
+
+      <!-- UPGRADE A: Sunset / Turnaround Clock & Live Daylight Countdown -->
+      <div class="turnaround-card">
+        <div class="turnaround-header">
+          <span>🌅 Sunset &amp; Summit Turnaround Clock</span>
+          <span id="turnaroundAdjustedTime">Adj: 4h 03m (+18m hazard delay)</span>
+        </div>
+        <div class="turnaround-grid">
+          <div><small>Golden Hour</small><b id="turnGoldenHour">4:45 PM</b></div>
+          <div><small>Hard Turnaround</small><b id="turnCutoff" style="color:#b91c1c;">2:45 PM</b></div>
+          <div><small>Canyon Sunset</small><b id="turnSunset">5:28 PM</b></div>
+        </div>
+      </div>
+
+      <!-- UPGRADE C: 1-Tap Offline GPX Pack & Emergency SOS Family Check-In -->
+      <div class="action-toolbar">
+        <a id="btnDownloadGpx" href="/api/trails/1/gpx" download class="tool-btn">
+          <span>📥</span>
+          <span>Offline GPX &amp; Topo Pack</span>
+        </a>
+        <button class="tool-btn sos" onclick="openSosModal()">
+          <span>🆘</span>
+          <span>SOS Trailhead Check-In (<span id="sosCheckinCount">0</span>)</span>
+        </button>
+      </div>
+
+      <!-- UPGRADE D: Live Trailhead Crowding & Best-Time-to-Arrive Heatmap -->
+      <div class="crowd-card">
+        <div class="crowd-title">
+          <span>📊 Trailhead Parking &amp; Crowd Forecast</span>
+          <span id="crowdBestWindow" style="color:var(--alltrails-green);">Best: 6 AM (22% Full)</span>
+        </div>
+        <div class="crowd-bars" id="crowdForecastBars"></div>
+      </div>
+
+      <div class="condition-banner">
+        <strong id="bannerWeather">☀️ 58°F • Clear Canyon Sun • Parking Lot 92% Full (64 Hikers Active)</strong>
+        <div style="color:#15803d;">🎒 <b>Pack Gear Advisory:</b> <span id="bannerGear">Microspikes, 2.5L Water</span></div>
+      </div>
+
+      <div class="feed-header">
+        <h3>📡 Live Waze Trail Feed (<span id="pinCountLabel">0</span> Active Reports)</h3>
+        <span style="font-size:11px;color:var(--text-sub);">Click card to fly to GPS pin</span>
+      </div>
+
+      <div class="waypoint-list" id="waypointCardsList"></div>
+    </aside>
+
+    <!-- Right Full-Screen Topographic Map -->
+    <main class="map-stage">
+      <div id="leafletMap"></div>
+
+      <!-- UPGRADE B: OnX Slope-Angle Color-Coded Trail Segments Legend -->
+      <div class="slope-legend-pill">
+        <span>📐 OnX Slope Grade:</span>
+        <span><i class="slope-dot" style="background:#16a34a;"></i>&lt;10% Cruise</span>
+        <span><i class="slope-dot" style="background:#d97706;"></i>10–19% Climb</span>
+        <span><i class="slope-dot" style="background:#dc2626;"></i>20%+ Steep Scramble / Chains</span>
+      </div>
+
+      <!-- UPGRADE E: Live Hike Mode Proximity Alert Heads-Up Banner -->
+      <div id="hikeHudBanner" class="hike-hud-banner hidden">
+        <div style="font-size:11px;font-weight:800;color:#84cc16;text-transform:uppercase;">🥾 Live GPS Hike Navigation Active</div>
+        <div id="hikeHudTitle" style="font-size:14px;font-weight:900;margin:2px 0;">Mile 0.0 • Grotto Trailhead (4,296 ft)</div>
+        <div id="hikeHudAlert" style="font-size:12px;color:#fde68a;">Scanning ahead for crowd-verified trail hazards...</div>
+      </div>
+
+      <!-- OnX / AllTrails Map Layer Toggle -->
+      <div class="map-layer-toggle">
+        <button class="layer-btn active" id="btnLayerTopo" onclick="switchMapTiles('topo')">🏔️ USGS Topo Contour</button>
+        <button class="layer-btn" id="btnLayerOutdoors" onclick="switchMapTiles('street')">🌲 Trail &amp; Terrain</button>
+        <button class="layer-btn" id="btnLayerSat" onclick="switchMapTiles('sat')">🛰️ 3D Satellite</button>
+      </div>
+
+      <!-- Waze Floating Report Button -->
+      <button class="waze-fab" onclick="openWazeModal()">
+        <span style="font-size:18px;">📍</span>
+        <span>Drop Live Trail Alert / Photo</span>
+      </button>
+
+      <!-- AllTrails Interactive Elevation Profile Scrubber -->
+      <div class="elevation-dock">
+        <div class="elev-top">
+          <span>⛰️ Interactive Elevation &amp; OnX Slope-Angle Profile (Hover Any Point to Scrub Map)</span>
+          <span id="elevHoverReadout" style="color:var(--alltrails-green);">Base 4,296 ft → Summit 5,784 ft</span>
+        </div>
+        <svg id="elevProfileSvg" viewBox="0 0 900 92" style="width:100%;height:86px;display:block;cursor:crosshair;"></svg>
+      </div>
+    </main>
+  </div>
+
+  <!-- Waze 2x3 Circular Hazard & Scenic Photo Reporter Modal -->
+  <div id="wazeModal" class="waze-modal-backdrop hidden">
+    <div class="waze-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="font-size:17px;font-weight:900;color:var(--forest-deep);">📍 What's on the Trail Right Now?</h2>
+        <button onclick="closeWazeModal()" style="border:none;background:transparent;font-size:19px;cursor:pointer;">✕</button>
+      </div>
+      <div class="waze-icon-grid">
+        <div class="waze-icon-btn active" onclick="pickWazePreset('hazard', '⚠️ Trail Blocked / Flood', 'Flash-flood water or fallen tree blocking singletrack', 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80')">
+          <div class="waze-icon-circle">⚠️</div><span>Hazard / Flood</span>
+        </div>
+        <div class="waze-icon-btn" onclick="pickWazePreset('hazard', '🧊 Black Ice / Mud', 'Slick ice or deep mud on switchbacks — microspikes needed', 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=700&q=80')">
+          <div class="waze-icon-circle">🧊</div><span>Ice / Steep Mud</span>
+        </div>
+        <div class="waze-icon-btn" onclick="pickWazePreset('wildlife', '🐻 Bear / Wildlife', 'Black bear or moose spotted near trail corridor — give space', 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=700&q=80')">
+          <div class="waze-icon-circle">🐻</div><span>Bear / Wildlife</span>
+        </div>
+        <div class="waze-icon-btn" onclick="pickWazePreset('sighting', '📸 Epic View / Waterfall', 'Peak waterfall cascade & crystal clear golden hour vista!', 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=700&q=80')">
+          <div class="waze-icon-circle">📸</div><span>Epic Photo Spot</span>
+        </div>
+        <div class="waze-icon-btn" onclick="pickWazePreset('sighting', '🌸 Wildflower Superbloom', 'Massive wildflower bloom carpet right off the overlook!', 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=700&q=80')">
+          <div class="waze-icon-circle">🌸</div><span>Wildflowers</span>
+        </div>
+        <div class="waze-icon-btn" onclick="pickWazePreset('water_parking', '🅿️ Trailhead Lot Full', 'Main trailhead parking lot 100% full — use overflow shuttle stop', 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=700&q=80')">
+          <div class="waze-icon-circle">🅿️</div><span>Parking / Water</span>
+        </div>
+      </div>
+
+      <label style="font-size:11.5px;font-weight:800;color:var(--forest-deep);display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span>Trail Mile Marker</span><b id="modalMileLabel">Mile 1.8</b>
+      </label>
+      <input type="range" id="modalMileSlider" min="0.1" max="5.4" step="0.1" value="1.8" style="width:100%;accent-color:var(--alltrails-green);margin-bottom:10px;" oninput="document.getElementById('modalMileLabel').textContent='Mile '+this.value" />
+      <input type="text" id="modalTitle" class="input-field" value="Flash-flood water or fallen tree blocking singletrack" />
+      <input type="text" id="modalPhotoUrl" class="input-field" value="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80" />
+      <input type="text" id="modalHandle" class="input-field" value="@JaimeTrailExplorer" />
+      <button class="submit-waze-btn" onclick="submitWazePin()">📡 Drop Pin on Live Topographic Map</button>
+    </div>
+  </div>
+
+  <!-- UPGRADE C2: Emergency SOS Trailhead Check-In & Family Share Pass Modal -->
+  <div id="sosModal" class="waze-modal-backdrop hidden">
+    <div class="waze-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2 style="font-size:17px;font-weight:900;color:#b91c1c;">🆘 Emergency Trailhead SOS Check-In</h2>
+        <button onclick="closeSosModal()" style="border:none;background:transparent;font-size:19px;cursor:pointer;">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-sub);margin-bottom:12px;">
+        Entering a canyon dead zone? Register your hike start time, pack gear, and turnaround cutoff to generate a shareable Family Safety Pass.
+      </p>
+      <input type="text" id="sosHikerName" class="input-field" placeholder="Hiker / Group Leader Name" value="Jaime & Trail Crew" />
+      <input type="text" id="sosEmergencyContact" class="input-field" placeholder="Emergency Contact (Name / SMS / Telegram)" value="Family Safety Contact (@Dorian3bot Alert)" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input type="text" id="sosStartTime" class="input-field" placeholder="Start Time" value="7:30 AM" />
+        <input type="number" id="sosPartySize" class="input-field" placeholder="Party Size" value="2" min="1" max="20" />
+      </div>
+      <button class="submit-waze-btn" style="background:#dc2626;" onclick="submitSosCheckin()">
+        🆘 Activate Dead-Zone SOS Safety Pass
+      </button>
+      <div id="sosPassReceipt" class="hidden" style="margin-top:12px;padding:12px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;font-size:12px;color:#7f1d1d;"></div>
+    </div>
+  </div>
+
+  
+  <!-- VIP Partner Preview Passcode Gate Overlay (For Corey Hansen) -->
+  <div id="vipGateOverlay" class="waze-modal-backdrop hidden" style="z-index:2500;background:rgba(20,40,29,0.88);backdrop-filter:blur(10px);">
+    <div class="waze-sheet" style="max-width:430px;text-align:center;border:2px solid var(--alltrails-green);">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--alltrails-green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;margin:0 auto 12px;box-shadow:0 6px 18px rgba(66,138,19,0.35);">▲</div>
+      <span style="display:inline-block;background:#dcfce7;color:#166534;font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:8px;">PRIVATE PARTNER PREVIEW</span>
+      <h2 style="font-size:22px;font-weight:900;color:var(--forest-deep);margin-bottom:4px;">Welcome, Corey</h2>
+      <div style="font-size:13.5px;font-weight:800;color:var(--alltrails-green);margin-bottom:8px;">TrailPulse — Waze for Hiking &amp; Topographic Radar</div>
+      <p style="font-size:12.5px;color:var(--text-sub);margin-bottom:18px;line-height:1.45;">
+        Prepared for Corey Hansen &amp; Jaime • Enter your VIP Preview Access Passcode below to unlock the live interactive topographic map &amp; crowd hazard feed.
+      </p>
+      <div style="text-align:left;margin-bottom:12px;">
+        <label style="font-size:11.5px;font-weight:800;color:var(--forest-deep);display:block;margin-bottom:4px;">VIP Access Passcode</label>
+        <input type="password" id="vipPasscodeInput" class="input-field" placeholder="Enter passcode (TRAIL-VIP-2026)" style="font-size:14.5px;padding:11px 13px;margin-bottom:0;" onkeydown="if(event.key==='Enter')submitVipPasscode()" />
+      </div>
+      <div id="vipGateError" class="hidden" style="color:#dc2626;font-size:12px;font-weight:700;margin-bottom:10px;">Invalid passcode. Please use TRAIL-VIP-2026.</div>
+      <button class="submit-waze-btn" onclick="submitVipPasscode()">
+        🔓 Unlock Live TrailPulse Preview
+      </button>
+      <div style="margin-top:12px;font-size:11px;color:var(--text-sub);">Protected by GenZInnovationsLLC Secure Preview Gate</div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="toast-banner"></div>
+
+  <script>
+
+// Static In-Browser Fallback for GitHub Pages Deployment
+(function() {
+  if (window.location.protocol === 'file:' || window.location.hostname.includes('github.io') || window.location.hostname === 'genzinnovations.io') {
+    const originalFetch = window.fetch;
+    window.fetch = async function(url, options = {}) {
+      const u = typeof url === 'string' ? url : url.url;
+      const method = (options.method || 'GET').toUpperCase();
+      
+      // Mock VIP Login
+      if (u.includes('/api/vip-login')) {
+        return new Response(JSON.stringify({ ok: true, token: 'vip_session_trail_2026', role: 'VIP Hiker' }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // Mock Trails
+      if (u.includes('/api/trails')) {
+        const mockTrails = [
+          {
+            id: 'trail-mt-mitchell-crest',
+            name: 'Mount Mitchell High Crest Traverse',
+            difficulty: 'Challenging',
+            miles: 11.4,
+            elevation_gain_ft: 3650,
+            estimated_hours: 6.5,
+            parking_status: '68% Full (6 Spots Remaining)',
+            sunset_turnaround_time: '3:45 PM',
+            active_hazards: 2,
+            cover_image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800',
+            elevation_profile: [3200, 3600, 4200, 5100, 6100, 6684, 6200, 5800, 4900, 3800, 3200]
+          },
+          {
+            id: 'trail-angels-landing',
+            name: 'Angels Landing & West Rim Trail',
+            difficulty: 'Technical Scramble',
+            miles: 5.4,
+            elevation_gain_ft: 1520,
+            estimated_hours: 4.0,
+            parking_status: 'Shuttle Pass Active (Wait ~10m)',
+            sunset_turnaround_time: '4:15 PM',
+            active_hazards: 1,
+            cover_image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800',
+            elevation_profile: [4200, 4500, 4800, 5200, 5788, 5200, 4500, 4200]
+          }
+        ];
+        return new Response(JSON.stringify({ trails: mockTrails }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // Mock Pins (Waze Hazard Alerts)
+      if (u.includes('/api/pins')) {
+        const mockPins = [
+          { id: 'pin-1', trail_id: 'trail-mt-mitchell-crest', type: 'fallen_tree', title: 'Large Fallen Hemlock across trail at Mile 4.2', upvotes: 14, downvotes: 1, timestamp: '35m ago' },
+          { id: 'pin-2', trail_id: 'trail-mt-mitchell-crest', type: 'wildlife', title: 'Black bear sighting near stream crossing', upvotes: 26, downvotes: 0, timestamp: '1h ago' }
+        ];
+        return new Response(JSON.stringify({ pins: mockPins }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      return originalFetch(url, options);
+    };
+  }
+})();
+
+
+    let allTrails = [];
+    let currentTrailId = 1;
+    let currentFilter = 'all';
+    let map, tileLayer, slopePolylines = [], pinMarkers = [], scrubMarker = null, hikeSimTimer = null, hikeSimIndex = 0;
+    let selectedWazeCat = 'hazard';
+    let selectedWazeType = '⚠️ Trail Blocked / Flood';
+
+    const TILE_SOURCES = {
+      topo: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+      street: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      sat: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => { el.style.display = 'none'; }, 3800);
+    }
+
+    function initMap() {
+      map = L.map('leafletMap', { zoomControl: true }).setView([37.2645, -112.9495], 15);
+      tileLayer = L.tileLayer(TILE_SOURCES.topo, {
+        maxZoom: 17,
+        attribution: 'Map data: © OpenStreetMap, SRTM | Map style: © OpenTopoMap'
+      }).addTo(map);
+    }
+
+    function switchMapTiles(mode) {
+      ['Topo', 'Outdoors', 'Sat'].forEach(k => document.getElementById('btnLayer' + k).classList.remove('active'));
+      if (mode === 'topo') document.getElementById('btnLayerTopo').classList.add('active');
+      if (mode === 'street') document.getElementById('btnLayerOutdoors').classList.add('active');
+      if (mode === 'sat') document.getElementById('btnLayerSat').classList.add('active');
+      tileLayer.setUrl(TILE_SOURCES[mode] || TILE_SOURCES.topo);
+    }
+
+    async function loadTrails(preserveView = false) {
+      const res = await fetch('/api/trails');
+      allTrails = await res.json();
+
+      const sel = document.getElementById('trailSelectDropdown');
+      sel.innerHTML = allTrails.map(t => `
+        <option value="${t.id}" ${t.id === currentTrailId ? 'selected' : ''}>
+          ${t.name} (${t.park_region.split('•')[0].trim()} • ★ ${t.rating})
+        </option>
+      `).join('');
+
+      renderCurrentTrail(preserveView);
+    }
+
+    function selectTrail(id) {
+      currentTrailId = id;
+      stopHikeSimulation();
+      renderCurrentTrail(false);
+    }
+
+    function setCategoryFilter(cat) {
+      currentFilter = cat;
+      ['all', 'hazard', 'sighting', 'wildlife', 'water_parking'].forEach(c => {
+        const el = document.getElementById('flt-' + c);
+        if (el) el.classList.toggle('active', c === cat);
+      });
+      renderCurrentTrail(true);
+    }
+
+    function renderCurrentTrail(preserveView) {
+      const t = allTrails.find(x => x.id === currentTrailId) || allTrails[0];
+      if (!t) return;
+
+      document.getElementById('heroTrailImg').src = t.hero_photo_url;
+      document.getElementById('heroDifficulty').textContent = t.difficulty;
+      document.getElementById('heroRating').textContent = t.rating;
+      document.getElementById('heroReviews').textContent = t.reviews_count.toLocaleString();
+      document.getElementById('heroTrailName').textContent = t.name;
+      document.getElementById('heroParkRegion').textContent = t.park_region;
+
+      document.getElementById('specLength').textContent = t.distance_miles + ' mi';
+      document.getElementById('specGain').textContent = '+' + t.elevation_gain_ft.toLocaleString() + ' ft';
+      document.getElementById('specTime').textContent = t.estimated_time;
+      document.getElementById('specSafety').textContent = t.safety_score + '/100';
+
+      // UPGRADE A: Turnaround & Sunset Clock
+      if (t.turnaround_advisory) {
+        document.getElementById('turnaroundAdjustedTime').textContent = 'Adj: ' + t.turnaround_advisory.adjusted_time_label;
+        document.getElementById('turnGoldenHour').textContent = t.turnaround_advisory.golden_hour_time;
+        document.getElementById('turnCutoff').textContent = t.turnaround_advisory.summit_turnaround_cutoff.replace(' Hard Turnaround', '');
+        document.getElementById('turnSunset').textContent = t.turnaround_advisory.sunset_time;
+      }
+
+      // UPGRADE C: Offline GPX link & SOS count
+      document.getElementById('btnDownloadGpx').href = `/api/trails/${t.id}/gpx`;
+      document.getElementById('sosCheckinCount').textContent = t.active_sos_checkins || 0;
+
+      // UPGRADE D: Hourly Crowd & Parking Forecast Chart
+      const cf = t.crowd_forecast || [];
+      if (cf.length) {
+        const best = [...cf].sort((a, b) => a.pct - b.pct)[0];
+        document.getElementById('crowdBestWindow').textContent = `Best: ${best.hour} (${best.pct}% Full)`;
+        document.getElementById('crowdForecastBars').innerHTML = cf.map(c => {
+          const barCol = c.pct >= 90 ? '#dc2626' : c.pct >= 65 ? '#d97706' : '#16a34a';
+          const h = Math.max(8, Math.round((c.pct / 100) * 40));
+          return `
+            <div class="crowd-col" title="${c.hour}: ${c.pct}% Full — ${c.status}">
+              <span style="font-size:9px;color:${barCol};">${c.pct}%</span>
+              <div class="crowd-bar-fill" style="height:${h}px;background:${barCol};"></div>
+              <span>${c.hour}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('bannerWeather').textContent = `☀️ ${t.weather_summary} • Parking Lot ${t.parking_fill_pct}% Full (${t.active_hikers} Hikers on Trail)`;
+      document.getElementById('bannerGear').textContent = (t.ai_gear_advisory || []).join(' • ');
+      document.getElementById('modalMileSlider').max = t.distance_miles;
+
+      const pins = currentFilter === 'all' ? t.pins : t.pins.filter(p => p.category === currentFilter);
+      document.getElementById('pinCountLabel').textContent = pins.length;
+
+      document.getElementById('waypointCardsList').innerHTML = pins.map(p => `
+        <div class="wp-card" onclick="flyToPin(${p.lat}, ${p.lng})">
+          <img class="wp-photo" src="${p.photo_url}" alt="${p.title}" />
+          <div class="wp-body">
+            <div class="wp-top">
+              <span class="tag-pill tag-${p.category}">${p.pin_type} • Mile ${p.mile_marker}</span>
+              <span style="color:var(--text-sub);">${p.elevation_ft.toLocaleString()} ft • ${p.reported_ago}</span>
+            </div>
+            <div class="wp-title">${p.title}</div>
+            <div class="wp-desc">${p.description}</div>
+            <div class="wp-footer" onclick="event.stopPropagation()">
+              <span>${p.reporter_avatar} <b>${p.reporter_handle}</b> • ${p.confidence_score}% conf</span>
+              <div style="display:flex;gap:6px;">
+                <button class="waze-vote-btn" onclick="votePin(${p.id}, 'confirm')">👍 Still There (${p.confirm_count})</button>
+                <button class="waze-vote-btn" style="color:#b91c1c;" onclick="votePin(${p.id}, 'resolve')">👎 Gone</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // UPGRADE B: Render OnX Slope-Angle Color-Coded Trail Segments on the Map
+      slopePolylines.forEach(l => map.removeLayer(l));
+      slopePolylines = [];
+      pinMarkers.forEach(m => map.removeLayer(m));
+      pinMarkers = [];
+
+      const segments = t.slope_segments || [];
+      if (segments.length) {
+        segments.forEach(seg => {
+          const line = L.polyline(seg.coords, {
+            color: seg.color,
+            weight: 6,
+            opacity: 0.92
+          }).addTo(map);
+          line.bindTooltip(`📐 ${seg.from_label} → ${seg.to_label}: ${seg.grade_pct}% Grade (${seg.difficulty_label})`);
+          slopePolylines.push(line);
+        });
+      } else {
+        const line = L.polyline(t.route_coords, { color: '#16a34a', weight: 5 }).addTo(map);
+        slopePolylines.push(line);
+      }
+
+      if (!preserveView && t.route_coords.length) {
+        const bounds = L.latLngBounds(t.route_coords);
+        map.fitBounds(bounds, { padding: [45, 45] });
+      }
+
+      pins.forEach(p => {
+        const bg = p.category === 'hazard' ? '#dc2626' : p.category === 'wildlife' ? '#d97706' : p.category === 'sighting' ? '#16a34a' : '#0284c7';
+        const emoji = p.pin_type.split(' ')[0] || '📍';
+        const icon = L.divIcon({
+          className: 'custom-waze-pin',
+          html: `<div style="width:38px;height:38px;border-radius:50%;background:${bg};border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;">${emoji}</div>`,
+          iconSize: [38, 38],
+          iconAnchor: [19, 19]
+        });
+
+        const marker = L.marker([p.lat, p.lng], { icon }).addTo(map);
+        marker.bindPopup(`
+          <div style="width:230px;font-family:sans-serif;">
+            <img src="${p.photo_url}" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:6px;" />
+            <div style="font-size:11px;font-weight:800;color:${bg};">${p.pin_type} • Mile ${p.mile_marker} (${p.elevation_ft} ft)</div>
+            <div style="font-weight:800;font-size:13.5px;margin:3px 0;">${p.title}</div>
+            <div style="font-size:12px;color:#475569;margin-bottom:6px;">${p.description}</div>
+            <div style="font-size:11px;color:#64748b;">Reported by <b>${p.reporter_handle}</b> (${p.confirm_count} confirmations)</div>
+          </div>
+        `);
+        pinMarkers.push(marker);
+      });
+
+      renderElevationProfile(t, pins);
+    }
+
+    function flyToPin(lat, lng) {
+      map.flyTo([lat, lng], 16, { duration: 0.7 });
+    }
+
+    function renderElevationProfile(t, pins) {
+      const prof = t.elevation_profile || [];
+      if (!prof.length) return;
+      const minE = t.base_elevation_ft;
+      const maxE = Math.max(t.summit_elevation_ft, minE + 200);
+
+      const pts = prof.map(pt => {
+        const x = Math.round(45 + (pt.mile / t.distance_miles) * 820);
+        const y = Math.round(78 - ((pt.elev - minE) / (maxE - minE)) * 58);
+        return `${x},${y}`;
+      }).join(' ');
+
+      // Color-coded slope segments on the elevation profile itself
+      let segLines = '';
+      for (let i = 0; i < prof.length - 1; i++) {
+        const a = prof[i];
+        const b = prof[i + 1];
+        const x1 = Math.round(45 + (a.mile / t.distance_miles) * 820);
+        const y1 = Math.round(78 - ((a.elev - minE) / (maxE - minE)) * 58);
+        const x2 = Math.round(45 + (b.mile / t.distance_miles) * 820);
+        const y2 = Math.round(78 - ((b.elev - minE) / (maxE - minE)) * 58);
+        const g = Math.max(a.grade || 0, b.grade || 0);
+        const col = g >= 20 ? '#dc2626' : g >= 10 ? '#d97706' : '#16a34a';
+        segLines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="4" stroke-linecap="round" />`;
+      }
+
+      const pinDots = pins.map(p => {
+        const x = Math.round(45 + (p.mile_marker / t.distance_miles) * 820);
+        const y = Math.round(78 - ((p.elevation_ft - minE) / (maxE - minE)) * 58);
+        const col = p.category === 'hazard' ? '#dc2626' : p.category === 'wildlife' ? '#d97706' : '#16a34a';
+        return `
+          <line x1="${x}" y1="${y}" x2="${x}" y2="82" stroke="${col}" stroke-width="1.5" stroke-dasharray="2,2" />
+          <circle cx="${x}" cy="${y}" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.5" />
+          <text x="${x}" y="${Math.max(12, y - 8)}" text-anchor="middle" fill="${col}" font-size="10" font-weight="800">Mi ${p.mile_marker}</text>
+        `;
+      }).join('');
+
+      const stepZones = prof.map(pt => {
+        const x = Math.round(45 + (pt.mile / t.distance_miles) * 820);
+        const y = Math.round(78 - ((pt.elev - minE) / (maxE - minE)) * 58);
+        return `<circle cx="${x}" cy="${y}" r="8" fill="transparent" style="cursor:pointer;" onmouseenter="scrubToWaypoint(${pt.lat}, ${pt.lng}, '${pt.label.replace(/'/g, '')}', ${pt.mile}, ${pt.elev}, ${pt.grade})" />`;
+      }).join('');
+
+      document.getElementById('elevProfileSvg').innerHTML = `
+        <polyline points="45,82 ${pts} 865,82" fill="rgba(66, 138, 19, 0.14)" stroke="none" />
+        ${segLines}
+        ${pinDots}
+        ${stepZones}
+      `;
+    }
+
+    function scrubToWaypoint(lat, lng, label, mile, elev, grade) {
+      const gradeTag = grade >= 20 ? '🔴 Steep Scramble' : grade >= 10 ? '🟠 Moderate Climb' : '🟢 Easy Cruise';
+      document.getElementById('elevHoverReadout').textContent = `📍 ${label} • Mile ${mile} • ${elev.toLocaleString()} ft • Grade ${grade}% (${gradeTag})`;
+      if (scrubMarker) map.removeLayer(scrubMarker);
+      scrubMarker = L.circleMarker([lat, lng], {
+        radius: 10, color: '#14281d', fillColor: '#84cc16', fillOpacity: 1, weight: 3
+      }).addTo(map);
+    }
+
+    // UPGRADE E: Live GPS Hike Navigation & Waze Proximity Hazard Alert Simulator
+    function toggleHikeSimulation() {
+      if (hikeSimTimer) {
+        stopHikeSimulation();
+        return;
+      }
+      const t = allTrails.find(x => x.id === currentTrailId) || allTrails[0];
+      if (!t || !t.elevation_profile.length) return;
+
+      document.getElementById('btnHikeSim').textContent = '⏹️ Stop Hike Nav';
+      document.getElementById('hikeHudBanner').classList.remove('hidden');
+      hikeSimIndex = 0;
+
+      const stepHike = () => {
+        const wp = t.elevation_profile[hikeSimIndex];
+        scrubToWaypoint(wp.lat, wp.lng, wp.label, wp.mile, wp.elev, wp.grade);
+        map.panTo([wp.lat, wp.lng], { animate: true });
+        document.getElementById('hikeHudTitle').textContent = `🥾 Mile ${wp.mile} • ${wp.label} (${wp.elev.toLocaleString()} ft • ${wp.grade}% Grade)`;
+
+        // Check for nearby pins within 0.45 miles ahead
+        const nearbyPin = (t.pins || []).find(p => Math.abs(p.mile_marker - wp.mile) <= 0.45);
+        if (nearbyPin) {
+          document.getElementById('hikeHudAlert').innerHTML = `⚠️ <b>WAZE TRAIL ALERT AHEAD (Mile ${nearbyPin.mile_marker}):</b> ${nearbyPin.pin_type} — ${nearbyPin.title} (Confirmed by ${nearbyPin.confirm_count} hikers)`;
+          showToast(`📡 Proximity Alert: ${nearbyPin.pin_type} at Mile ${nearbyPin.mile_marker}!`);
+        } else {
+          document.getElementById('hikeHudAlert').textContent = '✅ Trail corridor clear for next 0.5 miles — enjoy the climb!';
+        }
+
+        hikeSimIndex = (hikeSimIndex + 1) % t.elevation_profile.length;
+      };
+
+      stepHike();
+      hikeSimTimer = setInterval(stepHike, 2800);
+    }
+
+    function stopHikeSimulation() {
+      if (hikeSimTimer) {
+        clearInterval(hikeSimTimer);
+        hikeSimTimer = null;
+      }
+      document.getElementById('btnHikeSim').textContent = '🥾 Start Live Hike Nav';
+      document.getElementById('hikeHudBanner').classList.add('hidden');
+    }
+
+    function openWazeModal() { document.getElementById('wazeModal').classList.remove('hidden'); }
+    function closeWazeModal() { document.getElementById('wazeModal').classList.add('hidden'); }
+
+    function openSosModal() {
+      document.getElementById('sosPassReceipt').classList.add('hidden');
+      document.getElementById('sosModal').classList.remove('hidden');
+    }
+    function closeSosModal() { document.getElementById('sosModal').classList.add('hidden'); }
+
+    async function submitSosCheckin() {
+      const res = await fetch(`/api/trails/${currentTrailId}/checkin`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          hiker_name: document.getElementById('sosHikerName').value,
+          emergency_contact: document.getElementById('sosEmergencyContact').value,
+          start_time: document.getElementById('sosStartTime').value,
+          party_size: Number(document.getElementById('sosPartySize').value)
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const box = document.getElementById('sosPassReceipt');
+        box.classList.remove('hidden');
+        box.innerHTML = `
+          <b>✅ Dead-Zone SOS Pass Active (${data.checkin.share_code})</b><br/>
+          • <b>Hiker Group:</b> ${data.checkin.hiker_name} (Party of ${data.checkin.party_size})<br/>
+          • <b>Hard Return Cutoff:</b> ${data.checkin.expected_return_time}<br/>
+          • <b>Verified Gear:</b> ${data.checkin.gear_verified}
+        `;
+        showToast(`🆘 SOS Safety Pass ${data.checkin.share_code} Registered!`);
+        await loadTrails(true);
+      }
+    }
+
+    function pickWazePreset(cat, pinType, defaultTitle, photoUrl) {
+      selectedWazeCat = cat;
+      selectedWazeType = pinType;
+      document.querySelectorAll('.waze-icon-btn').forEach(b => b.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      document.getElementById('modalTitle').value = defaultTitle;
+      document.getElementById('modalPhotoUrl').value = photoUrl;
+    }
+
+    async function submitWazePin() {
+      const title = document.getElementById('modalTitle').value.trim();
+      if (!title) return showToast('Please enter a short description!');
+
+      const res = await fetch('/api/pins', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trail_id: currentTrailId,
+          category: selectedWazeCat,
+          pin_type: selectedWazeType,
+          title,
+          description: title,
+          mile_marker: Number(document.getElementById('modalMileSlider').value),
+          photo_url: document.getElementById('modalPhotoUrl').value,
+          reporter_handle: document.getElementById('modalHandle').value
+        })
+      });
+
+      if (res.ok) {
+        closeWazeModal();
+        showToast('📡 Live Waze Trail Alert dropped onto the topographic map!');
+        await loadTrails(true);
+      }
+    }
+
+    async function votePin(id, vote) {
+      const res = await fetch('/api/pins/' + id + '/vote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vote })
+      });
+      if (res.ok) {
+        showToast(vote === 'confirm' ? '👍 Confirmed Still There (+1 Confidence)!' : '👎 Marked Gone from trail!');
+        await loadTrails(true);
+      }
+    }
+
+    
+    function checkVipGateOnLoad() {
+      const isLocal = ['localhost', '127.0.0.1', '10.0.0.1', '10.0.0.2', '192.168.12.6', '192.168.12.230'].includes(window.location.hostname);
+      const saved = sessionStorage.getItem('trailpulse_vip_unlocked') === '1';
+      const overlay = document.getElementById('vipGateOverlay');
+      if (!isLocal && !saved) {
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    async function submitVipPasscode() {
+      const input = document.getElementById('vipPasscodeInput').value.trim();
+      const errEl = document.getElementById('vipGateError');
+      const res = await fetch('/api/vip-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode: input })
+      });
+      if (res.ok) {
+        sessionStorage.setItem('trailpulse_vip_unlocked', '1');
+        errEl.classList.add('hidden');
+        document.getElementById('vipGateOverlay').classList.add('hidden');
+        showToast('👋 Welcome, Corey! VIP Partner Access Granted to TrailPulse.');
+      } else {
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkVipGateOnLoad();
+      initMap();
+      loadTrails(false);
+    });
+  </script>
+
+    <div class="mt-4 p-4 rounded-xl bg-slate-900/90 border border-emerald-500/30">
+      <div class="flex justify-between items-center mb-1">
+        <span class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-cloud-arrow-down mr-1"></i> Offline Topo Pack (50-Mile Cache)</span>
+        <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-mono">CACHED LOCALLY</span>
+      </div>
+      <p class="text-xs text-slate-400">All 3D contour lines and GPS coordinates available without cellular service.</p>
+      <div class="mt-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center text-xs">
+        <span class="text-slate-300"><i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> Ice Reported: <strong>Black Diamond Peak</strong></span>
+        <a href="#" onclick="alert('Affiliate: Directing to REI / Amazon (3-5% affiliate comm)')" class="text-cyan-400 underline font-medium">Buy Microspikes ($39) ➔</a>
+      </div>
+    </div>
+    
+</body>
+</html>

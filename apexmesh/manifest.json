@@ -1,0 +1,17 @@
+{
+  "name": "ApexMesh Intercom",
+  "short_name": "ApexMesh",
+  "description": "Universal Zero-Hardware Helmet Intercom & Rider Audio Mesh",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0d14",
+  "theme_color": "#0a0d14",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%230a0d14' stroke='%2300d2ff' stroke-width='4'/><path d='M30 65 L50 25 L70 65 Z' fill='%2300d2ff'/></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
