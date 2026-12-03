@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CareClear — Simple Medicare & Medicaid Navigator for Seniors</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --navy: #0f2744;
+      --navy-light: #1e3a8a;
+      --teal: #0d9488;
+      --teal-light: #ccfbf1;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --border: #cbd5e1;
+      --font-scale: 1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: #1e293b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: calc(18px * var(--font-scale));
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 20px 18px;
+    }
+
+    /* Accessibility Bar */
+    .top-a11y {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .a11y-brand {
+      font-size: calc(20px * var(--font-scale));
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #f8fafc;
+    }
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .font-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .font-btn:hover { background: rgba(255,255,255,0.3); }
+
+    /* Hero / Voice Banner */
+    .voice-hero {
+      background: linear-gradient(135deg, #1e3a8a, #0f2744);
+      color: #fff;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(15, 39, 68, 0.15);
+    }
+    .voice-hero h1 {
+      font-size: calc(26px * var(--font-scale));
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+    .voice-hero p {
+      font-size: calc(16px * var(--font-scale));
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+    .big-mic-btn {
+      background: linear-gradient(135deg, #0d9488, #059669);
+      color: #fff;
+      border: 3px solid #5eead4;
+      border-radius: 999px;
+      padding: 16px 32px;
+      font-size: calc(20px * var(--font-scale));
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(13, 148, 136, 0.4);
+      transition: all 0.2s;
+    }
+    .big-mic-btn:hover { transform: scale(1.03); }
+    .big-mic-btn.listening {
+      background: #dc2626 !important;
+      border-color: #fca5a5 !important;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+      70% { box-shadow: 0 0 0 16px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    /* Search Input */
+    .search-box {
+      margin-bottom: 24px;
+    }
+    .search-label {
+      display: block;
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: calc(18px * var(--font-scale));
+      font-weight: 700;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      color: #0f172a;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--navy-light); }
+
+    /* Section Cards */
+    .section-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .section-title {
+      font-size: calc(22px * var(--font-scale));
+      font-weight: 900;
+      color: var(--navy);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Covered Item Cards */
+    .covered-item {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-left: 6px solid var(--navy-light);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .covered-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .covered-name {
+      font-size: calc(19px * var(--font-scale));
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .badge-covered {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid #86efac;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: calc(14px * var(--font-scale));
+      font-weight: 800;
+    }
+    .badge-not {
+      background: #fee2e2;
+      color: var(--red);
+      border: 1px solid #fca5a5;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: calc(14px * var(--font-scale));
+      font-weight: 800;
+    }
+    .badge-check {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid #fde68a;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: calc(14px * var(--font-scale));
+      font-weight: 800;
+    }
+    .listen-btn {
+      background: var(--navy-light);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: calc(14px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Savings Finder (4-Questions) */
+    .savings-box {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .question-row {
+      margin-bottom: 16px;
+    }
+    .question-text {
+      font-size: calc(17px * var(--font-scale));
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .choice-group {
+      display: flex;
+      gap: 10px;
+    }
+    .choice-btn {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #bfdbfe;
+      background: #fff;
+      border-radius: 10px;
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 800;
+      color: #1e3a8a;
+      cursor: pointer;
+    }
+    .choice-btn.selected {
+      background: #1e3a8a;
+      color: #fff;
+      border-color: #1e3a8a;
+    }
+    .savings-result {
+      display: none;
+      background: #dcfce7;
+      border: 2px solid #86efac;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+      color: #14532d;
+    }
+
+    /* Medicare 1-Sentence Cheat Sheet */
+    .parts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .part-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .part-letter {
+      font-size: calc(17px * var(--font-scale));
+      font-weight: 900;
+      color: var(--navy-light);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Accessibility Top Bar -->
+    <div class="top-a11y">
+      <div class="a11y-brand">
+        <span>💙 CareClear</span>
+        <span style="font-size:12px; font-weight:700; background:rgba(255,255,255,0.2); padding:3px 8px; border-radius:999px;">Senior Navigator</span>
+      </div>
+      <div class="font-controls">
+        <span style="font-size:13px; font-weight:700;">Text Size:</span>
+        <button class="font-btn" onclick="adjustFont(0.9)">A-</button>
+        <button class="font-btn" onclick="adjustFont(1.0)">Normal</button>
+        <button class="font-btn" onclick="adjustFont(1.2)">A+</button>
+        <button class="font-btn" onclick="adjustFont(1.4)">A++</button>
+      </div>
+    </div>
+
+    <!-- Voice Hero -->
+    <div class="voice-hero">
+      <h1>Confused by Medicare? Just Ask by Voice.</h1>
+      <p>No complicated government jargon. We explain what you are covered for in plain English.</p>
+      <button id="bigMicBtn" class="big-mic-btn" onclick="startSeniorVoice()">
+        <span id="micIcon">🎙️</span> <span id="micText">Tap Here &amp; Speak Your Question</span>
+      </button>
+    </div>
+
+    <!-- Quick Search Box -->
+    <div class="search-box">
+      <label class="search-label" for="seniorSearch">Or Type a Procedure, Doctor Visit, or Medication:</label>
+      <input type="text" id="seniorSearch" class="search-input" placeholder="e.g. Cataract surgery, Hearing aids, Dental, Insulin, Walker..." oninput="filterCoveredItems()" />
+    </div>
+
+    <!-- Section 1: Is This Covered? -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>🔍 Common Procedures: What Medicare Pays</span>
+      </div>
+      <div id="coveredItemsContainer"></div>
+    </div>
+
+    <!-- Section 2: Am I Missing Out on Money? -->
+    <div class="savings-box">
+      <div style="font-size:calc(20px * var(--font-scale)); font-weight:900; color:var(--navy); margin-bottom:8px;">
+        💰 Savings Check: Are You Missing Out on Medicaid Money?
+      </div>
+      <p style="font-size:calc(15px * var(--font-scale)); color:#334155; margin-bottom:14px;">
+        Millions of seniors pay <strong>$174.70 every month</strong> for Medicare Part B when the government would pay it for them through a Medicare Savings Program.
+      </p>
+
+      <div class="question-row">
+        <div class="question-text">1. Are you single or married?</div>
+        <div class="choice-group">
+          <button class="choice-btn selected" id="btnSingle" onclick="selectStatus('single')">Single</button>
+          <button class="choice-btn" id="btnMarried" onclick="selectStatus('married')">Married</button>
+        </div>
+      </div>
+
+      <div class="question-row">
+        <div class="question-text" id="incomeQuestionText">2. Is your monthly income below ~$1,715?</div>
+        <div class="choice-group">
+          <button class="choice-btn" onclick="checkSavings(true, this)">Yes, it is below</button>
+          <button class="choice-btn" onclick="checkSavings(false, this)">No, it is higher</button>
+        </div>
+      </div>
+
+      <div id="savingsResultBox" class="savings-result"></div>
+    </div>
+
+    <!-- Section 3: Medicare in 1 Sentence -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>📋 Medicare Explained in 1 Simple Sentence</span>
+      </div>
+      <div class="parts-grid">
+        <div class="part-box">
+          <div class="part-letter">🏥 Part A = Hospital Insurance</div>
+          <div style="font-size:calc(15px * var(--font-scale)); color:#334155;">Covers overnight hospital stays and nursing facility care. 99% of seniors pay <strong>$0/month</strong> for this.</div>
+        </div>
+        <div class="part-box">
+          <div class="part-letter">🩺 Part B = Medical &amp; Doctors</div>
+          <div style="font-size:calc(15px * var(--font-scale)); color:#334155;">Covers doctor appointments, blood tests, and outpatient surgery. Costs <strong>$174.70/month</strong> (deducted from Social Security).</div>
+        </div>
+        <div class="part-box">
+          <div class="part-letter">🌟 Part C = Medicare Advantage</div>
+          <div style="font-size:calc(15px * var(--font-scale)); color:#334155;">An all-in-one private plan that replaces Original Medicare. Often includes dental/vision, but restricts you to a local doctor network.</div>
+        </div>
+        <div class="part-box">
+          <div class="part-letter">💊 Part D = Prescription Drugs</div>
+          <div style="font-size:calc(15px * var(--font-scale)); color:#334155;">Helps pay for your daily medications at the pharmacy. Insulin is capped at <strong>$35/month</strong> by law.</div>
+        </div>
+        <div class="part-box">
+          <div class="part-letter">🛡️ Medigap = Supplemental Insurance</div>
+          <div style="font-size:calc(15px * var(--font-scale)); color:#334155;">A private add-on policy that pays the 20% coinsurance that Original Medicare leaves behind. Let you see ANY doctor in America.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Official Help Banner -->
+    <div style="background:#f1f5f9; border:2px dashed #94a3b8; border-radius:14px; padding:16px; text-align:center;">
+      <div style="font-size:calc(16px * var(--font-scale)); font-weight:800; color:#334155;">Need to speak with an official human counselor?</div>
+      <div style="font-size:calc(14px * var(--font-scale)); color:#64748b; margin:4px 0 10px;">The official State Health Insurance Assistance Program (SHIP) is 100% free and unbiased.</div>
+      <a href="tel:18006334227" style="background:var(--navy); color:#fff; text-decoration:none; padding:10px 20px; border-radius:8px; font-weight:800; display:inline-block; font-size:calc(15px * var(--font-scale));">📞 Call Official Medicare (1-800-633-4227)</a>
+    </div>
+  </div>
+
+  <script>
+    const COVERED_DATA = [
+      {
+        name: "👁️ Cataract Surgery",
+        status: "covered",
+        badge: "✅ 80% Covered by Part B",
+        explanation: "Medicare Part B covers 80% of standard cataract surgery after your annual deductible ($240) is met. Medicare also pays for one standard pair of eyeglasses or contact lenses after surgery."
+      },
+      {
+        name: "🦻 Hearing Aids & Exams",
+        status: "not",
+        badge: "❌ Not Covered (Original Medicare)",
+        explanation: "Original Medicare Part B does NOT pay for hearing aids or routine hearing tests. HOWEVER, most Medicare Advantage (Part C) plans offer partial hearing aid allowances ($500–$1,500)."
+      },
+      {
+        name: "🦷 Routine Dental & Dentures",
+        status: "not",
+        badge: "❌ Not Covered (Original Medicare)",
+        explanation: "Original Medicare does NOT cover routine teeth cleanings, fillings, or dentures. You must have a Medicare Advantage plan or a stand-alone dental policy."
+      },
+      {
+        name: "🚶 Walkers, Canes & Wheelchairs",
+        status: "covered",
+        badge: "✅ 80% Covered by Part B",
+        explanation: "Classified as Durable Medical Equipment (DME). As long as your doctor writes an official prescription and orders from an enrolled Medicare supplier, Part B pays 80%."
+      },
+      {
+        name: "💊 Insulin Medications",
+        status: "covered",
+        badge: "✅ Capped at $35 / Month",
+        explanation: "Thanks to the federal Inflation Reduction Act, all Medicare Part D and Advantage drug plans are legally forbidden from charging you more than $35 for a 30-day supply of covered insulin."
+      },
+      {
+        name: "🏥 Skilled Nursing Rehab (After Hospital)",
+        status: "covered",
+        badge: "✅ 100% for Days 1–20",
+        explanation: "Medicare Part A pays 100% of the cost for days 1 through 20 in a skilled nursing facility, provided you were admitted as a formal inpatient in the hospital for at least 3 consecutive days."
+      },
+      {
+        name: "🚑 Emergency Ambulance Ride",
+        status: "check",
+        badge: "⚠️ 80% for True Emergencies Only",
+        explanation: "Part B covers emergency ground ambulance transport to the nearest hospital when your health would be in serious danger without it. Non-emergency transport requires prior approval."
+      }
+    ];
+
+    let currentFontScale = 1.0;
+    let maritalStatus = 'single';
+
+    function adjustFont(scale) {
+      currentFontScale = scale;
+      document.documentElement.style.setProperty('--font-scale', scale);
+    }
+
+    function renderCoveredItems(items) {
+      const container = document.getElementById('coveredItemsContainer');
+      if (!items.length) {
+        container.innerHTML = '<div style="text-align:center; padding:20px; color:#64748b;">No matching item found. Tap the microphone above to ask out loud!</div>';
+        return;
+      }
+      container.innerHTML = items.map(item => {
+        let badgeClass = item.status === 'covered' ? 'badge-covered' : (item.status === 'not' ? 'badge-not' : 'badge-check');
+        return `
+          <div class="covered-item">
+            <div class="covered-header">
+              <span class="covered-name">${item.name}</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="${badgeClass}">${item.badge}</span>
+                <button class="listen-btn" onclick="speakExplanation('${item.name}', '${item.badge}', '${item.explanation}')">
+                  🔊 Read to Me
+                </button>
+              </div>
+            </div>
+            <div style="font-size:calc(15px * var(--font-scale)); color:#334155; line-height:1.5;">
+              ${item.explanation}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterCoveredItems() {
+      const query = document.getElementById('seniorSearch').value.toLowerCase().trim();
+      const filtered = COVERED_DATA.filter(item => 
+        item.name.toLowerCase().includes(query) || 
+        item.explanation.toLowerCase().includes(query) ||
+        item.badge.toLowerCase().includes(query)
+      );
+      renderCoveredItems(filtered);
+    }
+
+    /* Voice Readout */
+    function speakExplanation(name, badge, explanation) {
+      if (!window.speechSynthesis) {
+        alert("Audio speech is not available on this device.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const cleanName = name.replace(/[^a-zA-Z0-9 ]/g, '');
+      const text = cleanName + ". " + badge.replace(/[^a-zA-Z0-9 %$/]/g, '') + ". " + explanation;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.95; // Slightly slower, clear pacing for seniors
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    /* Big Mic Senior Voice Query */
+    function startSeniorVoice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("Microphone voice search requires Safari or Chrome permissions.");
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      const btn = document.getElementById('bigMicBtn');
+      const txt = document.getElementById('micText');
+      btn.classList.add('listening');
+      txt.textContent = 'Listening... Speak slowly now';
+
+      recognition.onresult = (e) => {
+        const spoken = e.results[0][0].transcript.toLowerCase();
+        document.getElementById('seniorSearch').value = spoken;
+        btn.classList.remove('listening');
+        txt.textContent = 'Tap Here & Speak Your Question';
+        filterCoveredItems();
+
+        // Check if any item matches and speak it back
+        const matched = COVERED_DATA.find(i => spoken.includes(i.name.toLowerCase().replace(/[^a-z]/g, '')) || i.name.toLowerCase().includes(spoken));
+        if (matched) {
+          speakExplanation(matched.name, matched.badge, matched.explanation);
+        } else {
+          speakExplanation('Search Result', '', 'We found several potential answers for ' + spoken + ' below.');
+        }
+      };
+
+      recognition.onerror = () => {
+        btn.classList.remove('listening');
+        txt.textContent = 'Tap Here & Speak Your Question';
+      };
+      recognition.onend = () => {
+        btn.classList.remove('listening');
+        txt.textContent = 'Tap Here & Speak Your Question';
+      };
+
+      recognition.start();
+    }
+
+    /* Savings Finder Logic */
+    function selectStatus(status) {
+      maritalStatus = status;
+      document.getElementById('btnSingle').classList.toggle('selected', status === 'single');
+      document.getElementById('btnMarried').classList.toggle('selected', status === 'married');
+      const incText = status === 'single' ? '2. Is your monthly income below ~$1,715?' : '2. Is your combined monthly income below ~$2,320?';
+      document.getElementById('incomeQuestionText').textContent = incText;
+    }
+
+    function checkSavings(isBelow, btn) {
+      const parent = btn.parentElement;
+      Array.from(parent.children).forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+
+      const resBox = document.getElementById('savingsResultBox');
+      resBox.style.display = 'block';
+
+      if (isBelow) {
+        resBox.style.background = '#dcfce7';
+        resBox.style.borderColor = '#86efac';
+        resBox.innerHTML = `
+          <div style="font-size:calc(18px * var(--font-scale)); font-weight:900; color:#14532d; margin-bottom:6px;">
+            🎉 Great News! You Likely Qualify for Government Assistance!
+          </div>
+          <div style="font-size:calc(15px * var(--font-scale)); color:#166534; line-height:1.5;">
+            You may be eligible for a <strong>Medicare Savings Program (MSP)</strong> and <strong>Extra Help</strong>.<br><br>
+            • The government will pay your <strong>$174.70 monthly Part B fee</strong> for you (putting ~$2,096 back in your pocket each year).<br>
+            • Your prescription drug copays could drop to <strong>$0 to $4.50</strong>.<br><br>
+            👉 Call your local county Medicaid office or dial <strong>1-800-MEDICARE</strong> to apply for the MSP program.
+          </div>
+        `;
+      } else {
+        resBox.style.background = '#f1f5f9';
+        resBox.style.borderColor = '#cbd5e1';
+        resBox.innerHTML = `
+          <div style="font-size:calc(17px * var(--font-scale)); font-weight:800; color:#1e293b; margin-bottom:4px;">
+            Standard Medicare Coverage Applies
+          </div>
+          <div style="font-size:calc(15px * var(--font-scale)); color:#475569; line-height:1.5;">
+            Your income is above the automatic Medicaid threshold, but you may still qualify if you have high monthly medical or prescription expenses. A Medigap plan (Plan G) or Medicare Advantage plan can help cap your out-of-pocket costs.
+          </div>
+        `;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCoveredItems(COVERED_DATA);
+    });
+  </script>
+</body>
+</html>
