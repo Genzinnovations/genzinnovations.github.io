@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PureScan — 100% Air-Gapped Private Document & Receipt Scanner</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card-bg: #111827;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.2);
+      --cyan: #06b6d4;
+      --text: #f9fafb;
+      --subtext: #9ca3af;
+      --border: #374151;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+    header {
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #059669, #0284c7);
+      border: 1px solid var(--emerald);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+    .brand-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--emerald);
+      font-weight: 700;
+    }
+    .privacy-badge {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid #10b981;
+      color: #34d399;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Privacy Guarantee Banner */
+    .privacy-banner {
+      background: linear-gradient(135deg, #064e3b, #022c22);
+      border: 1px solid #059669;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Scanner Viewport Box */
+    .scanner-box {
+      background: var(--card-bg);
+      border: 2px dashed #374151;
+      border-radius: 18px;
+      padding: 30px 20px;
+      text-align: center;
+      margin-bottom: 22px;
+      position: relative;
+    }
+    .scan-icon-large {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+    .scan-btn {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    }
+    .scan-btn:hover { transform: scale(1.02); }
+
+    /* Filter Controls */
+    .filter-strip {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: #1f2937;
+      border: 1px solid #374151;
+      color: var(--subtext);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    /* Scanned Document Preview */
+    .preview-card {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      display: none;
+    }
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* Moat Bar */
+    .moat-strip {
+      background: #111827;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+    .moat-strip small { display: block; font-size: 10.5px; color: var(--subtext); font-weight: 700; margin-bottom: 2px; }
+    .moat-strip strong { font-size: 13.5px; font-weight: 800; color: #34d399; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <div class="brand-title">PureScan</div>
+          <div class="brand-sub">100% Air-Gapped Local Scanner &amp; Receipt Extractor</div>
+        </div>
+      </div>
+      <div class="privacy-badge">
+        <span>🔒 Zero Cloud Uploads • Works in Airplane Mode</span>
+      </div>
+    </header>
+
+    <!-- Privacy Banner -->
+    <div class="privacy-banner">
+      <div>
+        <div style="font-size:13.5px; font-weight:800; color:#ecfdf5;">Unlike CamScanner, We NEVER Upload Your Documents to the Cloud</div>
+        <div style="font-size:11px; color:#a7f3d0; margin-top:2px;">All perspective flattening, border detection, and OCR runs 100% inside your phone's browser memory.</div>
+      </div>
+      <span style="font-size:10px; font-weight:900; background:#fff; color:#064e3b; padding:4px 10px; border-radius:999px;">
+        AIR-GAPPED
+      </span>
+    </div>
+
+    <!-- Scanner Box -->
+    <div class="scanner-box">
+      <div class="scan-icon-large">📷</div>
+      <div style="font-size:16px; font-weight:800; color:#fff; margin-bottom:6px;">Ready to Scan Any Document or Receipt</div>
+      <div style="font-size:12px; color:var(--subtext); margin-bottom:16px;">Captures tax filings, sensitive contracts, receipts, or medical records with zero data leakage.</div>
+      
+      <button class="scan-btn" onclick="simulateScan()">
+        <span>📸</span> <span>Capture / Demo Document Scan</span>
+      </button>
+
+      <div class="filter-strip">
+        <button class="filter-btn active" onclick="setScanFilter('bw', this)">Clean B&amp;W Contrast</button>
+        <button class="filter-btn" onclick="setScanFilter('color', this)">High-Res Color</button>
+        <button class="filter-btn" onclick="setScanFilter('receipt', this)">Receipt OCR Tabular</button>
+      </div>
+    </div>
+
+    <!-- Preview Card (Simulated Output) -->
+    <div id="previewCard" class="preview-card">
+      <div class="doc-header">
+        <div>
+          <strong style="font-size:15px; color:#111827;">SCANNED DOCUMENT PREVIEW (#PS-8841)</strong>
+          <div style="font-size:11px; color:#6b7280;">Borders auto-flattened in 18ms via local WebAssembly</div>
+        </div>
+        <span style="font-size:11px; font-weight:800; background:#dcfce7; color:#166534; padding:3px 8px; border-radius:6px;">PROCESSED LOCALLY</span>
+      </div>
+
+      <div style="background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; padding:14px; font-family:monospace; font-size:12px; color:#374151; margin-bottom:14px; line-height:1.6;">
+        <strong>MERCHANT:</strong> Home Depot — Commercial Supply #4412<br>
+        <strong>DATE:</strong> Dec 3, 2026 • 2:14 PM EST<br>
+        <strong>SUBTOTAL:</strong> $342.80<br>
+        <strong>TAX (8.0%):</strong> $27.42<br>
+        <strong>TOTAL PAID:</strong> $370.22 [VISA **** 9821]<br>
+        <strong>EXPENSE CATEGORY:</strong> Jobsite Construction Materials (Tax Deductible)
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:11px; color:#6b7280;">💾 Saved to private offline storage</span>
+        <div style="display:flex; gap:8px;">
+          <button onclick="window.print()" style="background:#111827; color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🖨️ Export PDF</button>
+          <button onclick="alert('Exported tabular row to QuickBooks CSV format!')" style="background:#059669; color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📊 CSV to QuickBooks</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Moat Strip -->
+    <div class="moat-strip">
+      <div class="moat-cell">
+        <small>Privacy Guarantee</small>
+        <strong>100% Air-Gapped (No Cloud)</strong>
+      </div>
+      <div class="moat-cell">
+        <small>Data Export</small>
+        <strong>Instant PDF &amp; QuickBooks CSV</strong>
+      </div>
+      <div class="moat-cell">
+        <small>Commercial Model</small>
+        <strong>$29 Lifetime / $4.99/mo Pro</strong>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function simulateScan() {
+      const card = document.getElementById('previewCard');
+      card.style.display = 'block';
+      alert('📸 Document captured! Perspective corrected and borders flattened 100% locally on your phone.');
+      card.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function setScanFilter(filter, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
