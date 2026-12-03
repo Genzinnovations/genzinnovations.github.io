@@ -519,7 +519,10 @@
             </div>
 
             <div style="margin-bottom: 8px;">
-              <label style="display:block; font-size:10px; font-weight:800; color:#5c665f; margin-bottom:2px;">Hunter's Notes (Rubs, scrapes, water source, stand height)</label>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                <label style="font-size:10px; font-weight:800; color:#5c665f;">Hunter's Notes (Rubs, scrapes, stand notes)</label>
+                <button type="button" id="btnVoiceNote" onclick="startHunterVoiceNote()" style="background:#f0fdf4; border:1px solid #86efac; color:#166534; border-radius:6px; padding:2px 8px; font-size:10px; font-weight:800; cursor:pointer;">🎙️ Tap to Speak Note</button>
+              </div>
               <textarea id="huntNotes" rows="2" placeholder="e.g. Fresh scrape line along the pine ridge. Heavy buck movement 20 mins after sunrise. Stay downwind from south ridge." style="width:100%; padding:6px 8px; font-size:11.5px; font-family:inherit; border:1px solid var(--border-stone); border-radius:6px; box-sizing:border-box; resize:vertical;"></textarea>
             </div>
 
@@ -1266,6 +1269,57 @@
         </div>
       `).join('');
     }
+
+    
+    /* === 🎙️ NATIVE VOICE PROMPT & DICTATION ENGINE === */
+    function startHunterVoiceNote() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("Voice recognition requires microphone permission in Safari/Chrome.");
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      const btn = document.getElementById('btnVoiceNote');
+      if (btn) {
+        btn.textContent = '🔴 Listening... Speak now';
+        btn.style.background = '#fee2e2';
+        btn.style.borderColor = '#fca5a5';
+        btn.style.color = '#991b1b';
+      }
+      recognition.onresult = (e) => {
+        const spokenText = e.results[0][0].transcript;
+        const txtArea = document.getElementById('huntNotes');
+        txtArea.value = (txtArea.value ? txtArea.value + ' ' : '') + spokenText;
+        if (btn) {
+          btn.textContent = '✅ Note Added! 🎙️ Speak More';
+          btn.style.background = '#dcfce7';
+          btn.style.borderColor = '#86efac';
+          btn.style.color = '#166534';
+        }
+      };
+      recognition.onerror = () => {
+        if (btn) {
+          btn.textContent = '🎙️ Tap to Speak Note';
+          btn.style.background = '#f0fdf4';
+          btn.style.borderColor = '#86efac';
+          btn.style.color = '#166534';
+        }
+      };
+      recognition.onend = () => {
+        setTimeout(() => {
+          if (btn && !btn.textContent.includes('Added')) {
+            btn.textContent = '🎙️ Tap to Speak Note';
+            btn.style.background = '#f0fdf4';
+            btn.style.borderColor = '#86efac';
+            btn.style.color = '#166534';
+          }
+        }, 3000);
+      };
+      recognition.start();
+    }
+
 
     function saveHunterSpot() {
       const name = document.getElementById('huntSpotName').value.trim();
