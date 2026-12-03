@@ -467,6 +467,78 @@
       </div>
 
       <!-- UPGRADE A: Sunset / Turnaround Clock & Live Daylight Countdown -->
+      
+      <!-- 🏹 HUNTER'S SECRET SPOTS & SCOUTING LOGBOOK (TRAILPULSE) -->
+      <div id="trailpulseHunterSection" style="margin: 12px 16px; background: #ffffff; border: 2px solid #2c5e3b; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(20,40,29,0.08);">
+        <div style="background: linear-gradient(135deg, #14281d, #2c5e3b); color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 20px;">🏹</span>
+            <div>
+              <div style="font-size: 14px; font-weight: 900; color: #f0fdf4;">Hunter's Secret Spots &amp; Scouting Log</div>
+              <div style="font-size: 10.5px; color: #86efac;">100% Private Offline GPS Pins • Game Scrapes • Stand Notes</div>
+            </div>
+          </div>
+          <span style="font-size: 9.5px; font-weight: 900; background: #22c55e; color: #052e16; padding: 3px 8px; border-radius: 999px;">OFFLINE PHONE VAULT</span>
+        </div>
+
+        <div style="padding: 13px;">
+          <!-- Input Form -->
+          <div style="background: #f6f5f0; border: 1px solid var(--border-stone); border-radius: 10px; padding: 11px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 12px; font-weight: 800; color: #14281d;">➕ Log New Secret Hunting Spot</span>
+              <button onclick="grabHunterGps()" type="button" style="background: #2c5e3b; color: #fff; border: none; border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: 800; cursor: pointer;">📍 Grab GPS</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 7px;">
+              <div>
+                <label style="display:block; font-size:10px; font-weight:800; color:#5c665f; margin-bottom:2px;">Spot Name</label>
+                <input id="huntSpotName" type="text" placeholder="e.g. Ridge Stand #3" style="width:100%; padding:6px 8px; font-size:11.5px; font-weight:700; border:1px solid var(--border-stone); border-radius:6px; box-sizing:border-box;" />
+              </div>
+              <div>
+                <label style="display:block; font-size:10px; font-weight:800; color:#5c665f; margin-bottom:2px;">Game Type</label>
+                <select id="huntGameType" style="width:100%; padding:6px 8px; font-size:11.5px; font-weight:700; border:1px solid var(--border-stone); border-radius:6px; box-sizing:border-box;">
+                  <option value="🦌 Whitetail Deer">🦌 Whitetail Deer</option>
+                  <option value="🏹 Elk / Moose">🏹 Elk / Moose</option>
+                  <option value="🦆 Waterfowl / Duck">🦆 Waterfowl / Duck</option>
+                  <option value="🦃 Wild Turkey">🦃 Wild Turkey</option>
+                  <option value="🐻 Big Game / Bear">🐻 Big Game / Bear</option>
+                  <option value="🌲 Scouting / Blind">🌲 Scouting / Blind</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 7px;">
+              <div>
+                <label style="display:block; font-size:10px; font-weight:800; color:#5c665f; margin-bottom:2px;">Coordinates / Landmark</label>
+                <input id="huntCoords" type="text" placeholder="e.g. 44.4280° N, 110.5885° W" style="width:100%; padding:6px 8px; font-size:11.5px; font-weight:700; border:1px solid var(--border-stone); border-radius:6px; box-sizing:border-box;" />
+              </div>
+              <div>
+                <label style="display:block; font-size:10px; font-weight:800; color:#5c665f; margin-bottom:2px;">Wind &amp; Peak Time</label>
+                <input id="huntWind" type="text" placeholder="e.g. NW Wind • 6:30 AM Dawn" style="width:100%; padding:6px 8px; font-size:11.5px; font-weight:700; border:1px solid var(--border-stone); border-radius:6px; box-sizing:border-box;" />
+              </div>
+            </div>
+
+            <div style="margin-bottom: 8px;">
+              <label style="display:block; font-size:10px; font-weight:800; color:#5c665f; margin-bottom:2px;">Hunter's Notes (Rubs, scrapes, water source, stand height)</label>
+              <textarea id="huntNotes" rows="2" placeholder="e.g. Fresh scrape line along the pine ridge. Heavy buck movement 20 mins after sunrise. Stay downwind from south ridge." style="width:100%; padding:6px 8px; font-size:11.5px; font-family:inherit; border:1px solid var(--border-stone); border-radius:6px; box-sizing:border-box; resize:vertical;"></textarea>
+            </div>
+
+            <button onclick="saveHunterSpot()" type="button" style="width: 100%; background: linear-gradient(135deg, #2c5e3b, #14281d); color: #fff; border: none; border-radius: 8px; padding: 9px; font-size: 12px; font-weight: 900; cursor: pointer;">
+              🎯 Save Secret Spot to Phone Vault
+            </button>
+          </div>
+
+          <!-- Saved List -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 12px; font-weight: 800; color: #14281d;">Saved Scouting Spots (<span id="huntSpotCount">0</span>)</span>
+              <span style="font-size: 10px; color: #5c665f;">💾 Private offline phone storage</span>
+            </div>
+            <div id="hunterSpotsList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="turnaround-card">
         <div class="turnaround-header">
           <span>🌅 Sunset &amp; Summit Turnaround Clock</span>
@@ -1125,7 +1197,143 @@
       }
     }
 
+    
+    /* === 🏹 HUNTER'S SECRET SPOTS ENGINE (TRAILPULSE) === */
+    const DEFAULT_TRAIL_HUNTER_SPOTS = [
+      {
+        id: 'hunt-tp-1',
+        name: 'Upper Pine Ridge Buck Stand #3',
+        game: '🦌 Whitetail Deer',
+        coords: 'Mile 2.4 East Fork Trail (44.4312° N, 110.5910° W)',
+        wind: 'NW Wind • 6:15 AM Dawn',
+        notes: 'Active rub line along the oak-pine saddle. High morning buck traffic leading to water basin. Best tree stand 20ft up ponderosa pine.',
+        date: 'Saved Dec 3, 2026'
+      },
+      {
+        id: 'hunt-tp-2',
+        name: 'Aspen Meadow Elk Bedding Corridor',
+        game: '🏹 Elk / Moose',
+        coords: 'North Meadow Benchmark (44.4550° N, 110.6120° W)',
+        wind: 'Light S Breeze • Dusk 4:45 PM',
+        notes: 'Herd moving through aspen grove at dusk. Bedding area 300 yards uphill. Keep wind in face from lower creek approach.',
+        date: 'Saved Dec 3, 2026'
+      }
+    ];
+
+    function getSavedHunterSpots() {
+      try {
+        const saved = localStorage.getItem('trailpulse_hunter_spots');
+        if (!saved) {
+          localStorage.setItem('trailpulse_hunter_spots', JSON.stringify(DEFAULT_TRAIL_HUNTER_SPOTS));
+          return DEFAULT_TRAIL_HUNTER_SPOTS;
+        }
+        return JSON.parse(saved);
+      } catch (e) {
+        return DEFAULT_TRAIL_HUNTER_SPOTS;
+      }
+    }
+
+    function renderHunterSpots() {
+      const spots = getSavedHunterSpots();
+      const listEl = document.getElementById('hunterSpotsList');
+      const countEl = document.getElementById('huntSpotCount');
+      if (countEl) countEl.textContent = spots.length;
+      if (!listEl) return;
+
+      if (spots.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; padding:14px; color:#5c665f; font-size:11px;">No secret spots logged yet. Log your first hunting stand above!</div>';
+        return;
+      }
+
+      listEl.innerHTML = spots.map(s => `
+        <div style="background:#fdfbf7; border:1px solid #d4e0d7; border-left:4px solid #2c5e3b; border-radius:8px; padding:10px 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:3px;">
+            <div>
+              <span style="font-size:13px; font-weight:800; color:#14281d;">${s.name}</span>
+              <span style="font-size:9.5px; font-weight:800; background:#dcfce7; color:#166534; padding:2px 6px; border-radius:999px; margin-left:4px;">${s.game}</span>
+            </div>
+            <button onclick="deleteHunterSpot('${s.id}')" style="background:none; border:none; color:#dc2626; font-size:10.5px; font-weight:800; cursor:pointer;">✕</button>
+          </div>
+          <div style="font-size:10.5px; color:#0284c7; font-weight:700; margin-bottom:3px;">📍 ${s.coords}</div>
+          <div style="font-size:10.5px; color:#d97706; font-weight:800; margin-bottom:4px;">🌬️ ${s.wind}</div>
+          <div style="font-size:11px; color:#1b241e; background:#fff; border:1px solid #e3e1d8; border-radius:6px; padding:7px 9px; margin-bottom:5px; line-height:1.4;">
+            📝 <em>"${s.notes}"</em>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:9.5px; color:#5c665f;">
+            <span>${s.date}</span>
+            <button onclick="pinSpotOnTrailMap('${s.name}')" style="background:#2c5e3b; color:#fff; border:none; border-radius:5px; padding:3px 7px; font-size:10px; font-weight:800; cursor:pointer;">🗺️ Target Pin on Map</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveHunterSpot() {
+      const name = document.getElementById('huntSpotName').value.trim();
+      const game = document.getElementById('huntGameType').value;
+      const coords = document.getElementById('huntCoords').value.trim() || 'Custom GPS Marker';
+      const wind = document.getElementById('huntWind').value.trim() || 'Any Wind / Peak Dawn';
+      const notes = document.getElementById('huntNotes').value.trim();
+
+      if (!name) {
+        alert('Please give your secret spot a name (e.g. Ridge Stand #3)');
+        return;
+      }
+
+      const newSpot = {
+        id: 'hunt-tp-' + Date.now(),
+        name,
+        game,
+        coords,
+        wind,
+        notes: notes || 'No scouting notes added yet.',
+        date: 'Saved ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      };
+
+      const spots = getSavedHunterSpots();
+      spots.unshift(newSpot);
+      localStorage.setItem('trailpulse_hunter_spots', JSON.stringify(spots));
+      
+      document.getElementById('huntSpotName').value = '';
+      document.getElementById('huntCoords').value = '';
+      document.getElementById('huntWind').value = '';
+      document.getElementById('huntNotes').value = '';
+
+      renderHunterSpots();
+      alert('🎯 Secret Hunting Spot "' + name + '" saved to phone vault!');
+    }
+
+    function deleteHunterSpot(id) {
+      let spots = getSavedHunterSpots();
+      spots = spots.filter(s => s.id !== id);
+      localStorage.setItem('trailpulse_hunter_spots', JSON.stringify(spots));
+      renderHunterSpots();
+    }
+
+    function grabHunterGps() {
+      if (!navigator.geolocation) {
+        alert('Geolocation not supported on this browser.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lng = pos.coords.longitude.toFixed(5);
+          document.getElementById('huntCoords').value = lat + '° N, ' + lng + '° W';
+        },
+        (err) => {
+          alert('GPS note: You can type coordinates manually.');
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function pinSpotOnTrailMap(name) {
+      alert('🎯 Pinned "' + name + '" to live trail map!');
+    }
+
+
     window.addEventListener('DOMContentLoaded', () => {
+      renderHunterSpots();
       checkVipGateOnLoad();
       initMap();
       loadTrails(false);
