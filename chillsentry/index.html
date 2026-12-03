@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ChillSentry — 24/7 Emergency Commercial Refrigeration & Walk-In Dispatch</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #101726;
+      --card-border: rgba(6, 182, 212, 0.2);
+      --cyan: #06b6d4;
+      --cyan-glow: rgba(6, 182, 212, 0.15);
+      --ice: #e0f2fe;
+      --text: #f1f5f9;
+      --subtext: #94a3b8;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #0f766e);
+      border: 1px solid var(--cyan);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.3);
+    }
+    .brand-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .sla-banner {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #f87171;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pulse-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: blink 1.2s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+    /* Spoilage Risk Warning Box */
+    .spoilage-ticker {
+      background: linear-gradient(135deg, #1e1114, #12090c);
+      border: 2px solid var(--red);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 20px rgba(239, 68, 68, 0.15);
+    }
+    .spoilage-left h3 {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fca5a5;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .spoilage-left p {
+      font-size: 12px;
+      color: #f87171;
+      margin-top: 2px;
+    }
+    .spoilage-stat {
+      text-align: right;
+    }
+    .spoilage-stat small {
+      display: block;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+    .spoilage-stat strong {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ef4444;
+      font-family: monospace;
+    }
+
+    /* Active Emergency Status Card */
+    .emergency-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+    }
+    .emergency-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .emergency-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-badge {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #10b981;
+      color: #34d399;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    /* Telemetry Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tele-cell {
+      background: #090e18;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .tele-cell small {
+      display: block;
+      font-size: 10.5px;
+      color: var(--subtext);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .tele-cell strong {
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .tele-cell strong.temp-danger { color: #ef4444; }
+    .tele-cell strong.temp-safe { color: #10b981; }
+
+    /* Map Box */
+    #techMap {
+      height: 260px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      margin-bottom: 16px;
+    }
+
+    /* Dispatch Form Card */
+    .dispatch-form-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .form-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .form-ctrl {
+      width: 100%;
+      background: #090e18;
+      border: 1px solid #1e293b;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    .form-ctrl:focus { border-color: var(--cyan); }
+    .btn-dispatch {
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7, #0f766e);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.4);
+      transition: all 0.2s;
+    }
+    .btn-dispatch:hover { transform: translateY(-1px); }
+
+    /* EPA Compliance Certificate Modal / Card */
+    .epa-cert-box {
+      background: #0d1b2a;
+      border: 2px dashed #0ea5e9;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-top: 18px;
+    }
+    .epa-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .epa-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #7dd3fc;
+    }
+
+    /* Tabs */
+    .role-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .role-btn {
+      background: #101726;
+      border: 1px solid var(--card-border);
+      color: var(--subtext);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .role-btn.active {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">❄️</div>
+        <div>
+          <div class="brand-title">ChillSentry</div>
+          <div class="brand-sub">24/7 Emergency Commercial Refrigeration &amp; Walk-In Dispatch</div>
+        </div>
+      </div>
+      <div class="sla-banner">
+        <span class="pulse-dot"></span>
+        <span>Guaranteed 45-Min Emergency Arrival SLA</span>
+      </div>
+    </header>
+
+    <!-- Role Switcher -->
+    <div class="role-tabs">
+      <button class="role-btn active" onclick="switchRole('restaurant', this)">🏪 Restaurant Operator View</button>
+      <button class="role-btn" onclick="switchRole('tech', this)">🔧 Certified EPA Tech View</button>
+    </div>
+
+    <!-- Live Spoilage Dollar Risk Ticker -->
+    <div class="spoilage-ticker">
+      <div class="spoilage-left">
+        <h3>🚨 LIVE WALK-IN OVERTEMP ALARM</h3>
+        <p>Walk-In #1 Box Temp has risen to <strong>53.8°F</strong> (Safe Limit: 38°F). Compressor cycling failure.</p>
+      </div>
+      <div class="spoilage-stat">
+        <small>FOOD INVENTORY AT IMMEDIATE RISK:</small>
+        <strong id="spoilageAmount">$21,450</strong>
+      </div>
+    </div>
+
+    <!-- Active Emergency Telemetry & Dispatch Tracker -->
+    <div class="emergency-card">
+      <div class="emergency-header">
+        <div class="emergency-title">
+          <span>❄️ Active Breakdown: The Rustic Oak Bistro (Downtown Cleveland)</span>
+        </div>
+        <div class="status-badge" id="slaTimer">
+          ⏱️ Tech ETA: 24 mins remaining
+        </div>
+      </div>
+
+      <!-- Telemetry Grid -->
+      <div class="telemetry-grid">
+        <div class="tele-cell">
+          <small>Current Temp</small>
+          <strong class="temp-danger" id="boxTemp">53.8°F</strong>
+        </div>
+        <div class="tele-cell">
+          <small>Target Temp</small>
+          <strong class="temp-safe">36.0°F</strong>
+        </div>
+        <div class="tele-cell">
+          <small>Refrigerant</small>
+          <strong style="color:var(--cyan);">R-404A</strong>
+        </div>
+        <div class="tele-cell">
+          <small>Dispatched Tech</small>
+          <strong style="color:#fff;">Marcus V. (EPA Univ.)</strong>
+        </div>
+      </div>
+
+      <!-- Live GPS Map -->
+      <div id="techMap"></div>
+
+      <!-- Action Buttons -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span style="font-size:12px; color:var(--subtext);">
+          Tech Vehicle: <strong>Ford Transit Custom #14</strong> • En Route via I-90 West
+        </span>
+        <button onclick="simulateTechArrival()" style="background:#0f766e; border:1px solid #14b8a6; color:#fff; padding:6px 14px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer;">
+          Simulate Tech Arrival &amp; Diagnostic
+        </button>
+      </div>
+
+      <!-- Digital EPA Section 608 Compliance Log -->
+      <div id="epaCertBox" class="epa-cert-box" style="display:none;">
+        <div class="epa-header">
+          <span class="epa-title">📋 Official EPA Section 608 Digital Compliance Certificate</span>
+          <span style="font-size:10.5px; background:#0284c7; color:#fff; padding:3px 8px; border-radius:999px; font-weight:800;">VERIFIED LOG</span>
+        </div>
+        <div style="font-size:12px; color:#e0f2fe; line-height:1.5;">
+          • <b>Service Tech:</b> Marcus Vance — EPA Universal Certification #OH-884192<br>
+          • <b>Diagnosis:</b> High-pressure cutout switch tripped due to condenser fan motor thermal lock.<br>
+          • <b>Refrigerant Recovery:</b> 0.0 lbs vented (100% Closed Loop Compliance). Re-charged 1.4 lbs R-404A.<br>
+          • <b>Post-Repair Box Temp:</b> 35.8°F (Restored to food-safe standard in 38 minutes).<br>
+          • <b>Total Invoice:</b> $1,280.00 (Platform 15% Take Rate: $192.00 net).
+        </div>
+      </div>
+    </div>
+
+    <!-- Emergency Dispatch Request Intake -->
+    <div class="dispatch-form-card">
+      <div class="form-title">
+        <span>🚨 Need Emergency Refrigeration Service Right Now?</span>
+      </div>
+      <p style="font-size:12.5px; color:var(--subtext); margin-bottom:14px;">
+        Submit instant dispatch order. A certified commercial HVAC/R master technician will roll to your location within 45 minutes guaranteed.
+      </p>
+
+      <div class="form-grid">
+        <div>
+          <label style="display:block; font-size:11px; font-weight:800; color:#cbd5e1; margin-bottom:4px;">Restaurant / Facility Name</label>
+          <input type="text" id="restName" class="form-ctrl" placeholder="e.g. Pier W Seafood Lounge" />
+        </div>
+        <div>
+          <label style="display:block; font-size:11px; font-weight:800; color:#cbd5e1; margin-bottom:4px;">Address &amp; City</label>
+          <input type="text" id="restAddr" class="form-ctrl" placeholder="e.g. 12700 Lake Ave, Lakewood, OH" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label style="display:block; font-size:11px; font-weight:800; color:#cbd5e1; margin-bottom:4px;">Equipment Type</label>
+          <select id="equipType" class="form-ctrl">
+            <option value="Walk-In Cooler (Cooler Box)">Walk-In Cooler (Cooler Box)</option>
+            <option value="Walk-In Deep Freezer">Walk-In Deep Freezer (-10°F)</option>
+            <option value="Commercial Ice Machine">Commercial Ice Machine</option>
+            <option value="Multi-Deck Line Display Case">Multi-Deck Line Display Case</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:11px; font-weight:800; color:#cbd5e1; margin-bottom:4px;">At-Risk Food Value ($)</label>
+          <input type="text" id="atRiskVal" class="form-ctrl" placeholder="e.g. $15,000" />
+        </div>
+      </div>
+
+      <button class="btn-dispatch" onclick="submitEmergencyDispatch()">
+        ⚡ Dispatch Emergency EPA Technician Now ($150 Booking Fee)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let map;
+    let techMarker;
+    let restMarker;
+
+    function initMap() {
+      // Cleveland Coordinates (Lakewood / Downtown)
+      const restPos = [41.4880, -81.7950];
+      const techPos = [41.5050, -81.7000];
+
+      map = L.map('techMap').setView([41.498, -81.745], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+
+      // Restaurant Icon
+      const restIcon = L.divIcon({
+        className: 'custom-rest-icon',
+        html: '<div style="background:#ef4444; color:#fff; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; border:2px solid #fff; box-shadow:0 0 10px rgba(239,68,68,0.8);">🏪</div>',
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
+      });
+      restMarker = L.marker(restPos, { icon: restIcon }).addTo(map).bindPopup('<b>The Rustic Oak Bistro</b><br>Walk-In Alarm Active (53.8°F)');
+
+      // Tech Icon
+      const techIcon = L.divIcon({
+        className: 'custom-tech-icon',
+        html: '<div style="background:#0284c7; color:#fff; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; border:2px solid #38bdf8; box-shadow:0 0 10px rgba(2,132,199,0.8);">🚐</div>',
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
+      });
+      techMarker = L.marker(techPos, { icon: techIcon }).addTo(map).bindPopup('<b>Tech Marcus V.</b><br>ETA: 24 mins (In Transit)');
+    }
+
+    function switchRole(role, btn) {
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (role === 'tech') {
+        alert('🔧 Switched to Certified EPA Tech View: You have 1 active emergency dispatch ticket assigned.');
+      }
+    }
+
+    function simulateTechArrival() {
+      const box = document.getElementById('epaCertBox');
+      box.style.display = 'block';
+      document.getElementById('boxTemp').textContent = '35.8°F';
+      document.getElementById('boxTemp').className = 'temp-safe';
+      document.getElementById('slaTimer').textContent = '✅ REPAIR COMPLETE (38 mins)';
+      document.getElementById('slaTimer').style.background = '#dcfce7';
+      document.getElementById('slaTimer').style.color = '#15803d';
+      alert('🎉 Tech Marcus Vance arrived on-site! Diagnostic complete, condenser fan restored, box temp stabilized at 35.8°F.');
+      box.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function submitEmergencyDispatch() {
+      const name = document.getElementById('restName').value.trim();
+      const addr = document.getElementById('restAddr').value.trim();
+      if (!name || !addr) {
+        alert('Please enter your restaurant name and address.');
+        return;
+      }
+      alert('⚡ EMERGENCY DISPATCH ARMED! Nearest available certified commercial refrigeration master tech has been dispatched to ' + name + '. Estimated arrival: 32 minutes.');
+    }
+
+    window.addEventListener('DOMContentLoaded', initMap);
+  </script>
+</body>
+</html>
