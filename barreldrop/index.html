@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BarrelDrop — Live Bourbon & Allocated Spirits Tracker</title>
+  <style>
+    :root {
+      --bg: #0c0a09;
+      --card-bg: #1c1917;
+      --card-border: rgba(217, 119, 6, 0.2);
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --bourbon-glow: rgba(245, 158, 11, 0.15);
+      --cream: #fef3c7;
+      --text: #f5f5f4;
+      --subtext: #a8a29e;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #d97706, #78350f);
+      border: 1px solid #fde68a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .brand-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--amber);
+      font-weight: 700;
+    }
+    .live-badge {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #f87171;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: blink 1.2s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    /* Action Banner */
+    .action-strip {
+      background: linear-gradient(135deg, #292524, #1c1917);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .drop-btn {
+      background: linear-gradient(135deg, var(--amber), var(--amber-dark));
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.3);
+    }
+    .drop-btn:hover { background: #f59e0b; }
+
+    /* Tabs */
+    .tab-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    .tab-pill {
+      background: #1c1917;
+      border: 1px solid var(--card-border);
+      color: var(--subtext);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-pill.active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--amber);
+      color: var(--cream);
+    }
+
+    /* Bottle Card */
+    .drop-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      position: relative;
+      transition: all 0.2s;
+    }
+    .drop-card:hover {
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+    .bottle-name {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .price-pill {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+    .price-pill.markup {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #f87171;
+    }
+    .store-line {
+      font-size: 12.5px;
+      color: #e7e5e4;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .meta-line {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--subtext);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .meta-tag {
+      background: #292524;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #d6d3d1;
+      font-weight: 700;
+    }
+    .notes-quote {
+      background: #292524;
+      border-left: 3px solid var(--amber);
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 12px;
+      color: #e7e5e4;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .vote-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .vote-btn {
+      background: #292524;
+      border: 1px solid #44403c;
+      color: #d6d3d1;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .vote-btn:hover { background: #44403c; color: #fff; }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--amber-dark);
+      color: var(--amber);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    /* Modal / Form */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 1000;
+      padding: 20px 14px;
+      overflow-y: auto;
+    }
+    .modal-card {
+      max-width: 540px;
+      margin: 30px auto;
+      background: #1c1917;
+      border: 2px solid var(--amber-dark);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--cream);
+      margin-bottom: 4px;
+    }
+    .form-ctrl {
+      width: 100%;
+      background: #0c0a09;
+      border: 1px solid #44403c;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    .form-ctrl:focus { border-color: var(--amber); }
+
+    /* Watchlist Banner */
+    .watch-card {
+      background: #1c1917;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🥃</div>
+        <div>
+          <div class="brand-title">BarrelDrop</div>
+          <div class="brand-sub">Live Crowdsourced Bourbon &amp; Allocated Spirits Radar</div>
+        </div>
+      </div>
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        <span>14 Drops Reported Today</span>
+      </div>
+    </header>
+
+    <!-- Action Strip -->
+    <div class="action-strip">
+      <div>
+        <div style="font-size:14px; font-weight:800; color:#fff;">Spotted an Allocated Bottle or Rare Drop?</div>
+        <div style="font-size:11px; color:#a8a29e;">Let fellow hunters know the store, price, and how many are left.</div>
+      </div>
+      <button class="drop-btn" onclick="openDropModal()">
+        <span>📍</span> <span>Report a Sighting</span>
+      </button>
+    </div>
+
+    <!-- Watchlist Strip -->
+    <div class="watch-card">
+      <div>
+        <div style="font-size:12.5px; font-weight:800; color:#fde68a;">🔔 Your Active Bottle Alerts:</div>
+        <div style="font-size:11px; color:#a8a29e; margin-top:2px;">Blanton's Single Barrel • Weller Antique 107 • Eagle Rare 10yr</div>
+      </div>
+      <span style="font-size:10px; font-weight:900; background:rgba(16,185,129,0.2); color:#34d399; border:1px solid #059669; padding:4px 10px; border-radius:999px;">
+        RADAR ARMED (25 MILES)
+      </span>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="tab-pills">
+      <button class="tab-pill active" onclick="filterDrops('all', this)">All Sightings</button>
+      <button class="tab-pill" onclick="filterDrops('blantons', this)">Blanton's</button>
+      <button class="tab-pill" onclick="filterDrops('weller', this)">Weller</button>
+      <button class="tab-pill" onclick="filterDrops('buffalotrace', this)">Buffalo Trace</button>
+      <button class="tab-pill" onclick="filterDrops('ehtaylor', this)">E.H. Taylor</button>
+      <button class="tab-pill" onclick="filterDrops('pappy', this)">Van Winkle</button>
+    </div>
+
+    <!-- Drops Feed -->
+    <div id="dropsFeed"></div>
+  </div>
+
+  <!-- Report Sighting Modal -->
+  <div id="dropModal" class="modal-overlay">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <span style="font-size:16px; font-weight:900; color:#fde68a;">🥃 Report a Rare Bottle Drop</span>
+        <button onclick="closeDropModal()" style="background:none; border:none; color:#a8a29e; font-size:18px; cursor:pointer;">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Store Name &amp; Location</label>
+        <input type="text" id="inputStore" class="form-ctrl" placeholder="e.g. Minotti's Wine & Spirits (Rocky River, OH)" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Bottle Sighted</label>
+        <select id="inputBottle" class="form-ctrl">
+          <option value="Blanton's Single Barrel">Blanton's Single Barrel</option>
+          <option value="Weller Antique 107">Weller Antique 107</option>
+          <option value="Weller Special Reserve">Weller Special Reserve</option>
+          <option value="Eagle Rare 10 Year">Eagle Rare 10 Year</option>
+          <option value="E.H. Taylor Small Batch">E.H. Taylor Small Batch</option>
+          <option value="Buffalo Trace (1.75L Handle)">Buffalo Trace (1.75L Handle)</option>
+          <option value="George T. Stagg">George T. Stagg</option>
+          <option value="Old Rip Van Winkle 10 Year">Old Rip Van Winkle 10 Year</option>
+          <option value="Michter's 10 Year Single Barrel">Michter's 10 Year Single Barrel</option>
+        </select>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+        <div>
+          <label class="form-label">Price Tag ($)</label>
+          <input type="text" id="inputPrice" class="form-ctrl" placeholder="e.g. $64.99" />
+        </div>
+        <div>
+          <label class="form-label">Pricing Status</label>
+          <select id="inputPricingType" class="form-ctrl">
+            <option value="msrp">🟢 State MSRP</option>
+            <option value="markup">🔴 Secondary Markup</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+        <div>
+          <label class="form-label">Quantity Remaining</label>
+          <input type="text" id="inputQty" class="form-ctrl" placeholder="e.g. 3 bottles left" />
+        </div>
+        <div>
+          <label class="form-label">Store Limit</label>
+          <input type="text" id="inputLimit" class="form-ctrl" placeholder="e.g. 1 per customer" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <label class="form-label" style="margin-bottom:0;">Hunter Notes</label>
+          <button type="button" id="btnVoiceBourbon" onclick="startBourbonVoice()" style="background:#292524; border:1px solid #d97706; color:#fde68a; border-radius:6px; padding:2px 8px; font-size:10px; font-weight:800; cursor:pointer;">
+            🎙️ Speak Note
+          </button>
+        </div>
+        <textarea id="inputNotes" rows="2" class="form-ctrl" placeholder="e.g. Behind counter, delivery truck just unpacked. Cashier asks for ID."></textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button onclick="submitDrop()" style="flex:1; background:linear-gradient(135deg, #d97706, #b45309); color:#fff; border:none; border-radius:10px; padding:12px; font-size:13.5px; font-weight:900; cursor:pointer;">
+          🚀 Broadcast Drop to Hunters
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_DROPS = [
+      {
+        id: 'drop-1',
+        category: 'blantons',
+        bottle: "Blanton's Single Barrel",
+        store: "Minotti's Wine & Spirits",
+        city: "Rocky River, OH",
+        price: "$69.99",
+        isMsrp: true,
+        qty: "3 bottles left",
+        limit: "1 per customer",
+        time: "18 mins ago",
+        notes: "Behind customer service counter. Delivery truck just dropped 1 case. Ask for Pete.",
+        upvotes: 12
+      },
+      {
+        id: 'drop-2',
+        category: 'weller',
+        bottle: "Weller Antique 107",
+        store: "Giant Eagle Liquor Agency",
+        city: "Westlake, OH",
+        price: "$59.99",
+        isMsrp: true,
+        qty: "Full case on floor",
+        limit: "1 per person",
+        time: "32 mins ago",
+        notes: "State minimum pricing! Delivery arrived at 1:30 PM. Line forming quickly.",
+        upvotes: 19
+      },
+      {
+        id: 'drop-3',
+        category: 'buffalotrace',
+        bottle: "Eagle Rare 10 Year",
+        store: "Downtown Beverage Center",
+        city: "Cleveland, OH",
+        price: "$44.99",
+        isMsrp: true,
+        qty: "4 bottles on middle shelf",
+        limit: "None",
+        time: "1 hour ago",
+        notes: "Standard shelf stock, right next to Buffalo Trace handles. Friendly staff.",
+        upvotes: 7
+      },
+      {
+        id: 'drop-4',
+        category: 'ehtaylor',
+        bottle: "E.H. Taylor Small Batch",
+        store: "Lakewood State Liquor Agency",
+        city: "Lakewood, OH",
+        price: "$49.99",
+        isMsrp: true,
+        qty: "SOLD OUT",
+        limit: "1 per person",
+        time: "2 hours ago",
+        notes: "Sold out within 25 minutes of truck arrival. Next delivery expected Tuesday.",
+        upvotes: 15
+      }
+    ];
+
+    let currentDrops = [];
+    let currentFilter = 'all';
+
+    function loadDrops() {
+      const saved = localStorage.getItem('barreldrop_data');
+      if (saved) {
+        currentDrops = JSON.parse(saved);
+      } else {
+        currentDrops = INITIAL_DROPS;
+        localStorage.setItem('barreldrop_data', JSON.stringify(INITIAL_DROPS));
+      }
+      renderDrops();
+    }
+
+    function renderDrops() {
+      const feed = document.getElementById('dropsFeed');
+      let filtered = currentDrops;
+      if (currentFilter !== 'all') {
+        filtered = filtered.filter(d => d.category === currentFilter);
+      }
+      if (!filtered.length) {
+        feed.innerHTML = '<div style="text-align:center; padding:30px; color:#a8a29e; font-size:13px;">No drops reported in this category yet today. Be the first to report!</div>';
+        return;
+      }
+      feed.innerHTML = filtered.map(d => `
+        <div class="drop-card">
+          <div class="card-top">
+            <div class="bottle-name">
+              <span>🥃</span> <span>${d.bottle}</span>
+            </div>
+            <div class="price-pill ${d.isMsrp ? '' : 'markup'}">
+              ${d.price} ${d.isMsrp ? '• State MSRP' : '• Secondary'}
+            </div>
+          </div>
+          <div class="store-line">
+            <span>📍</span> <span>${d.store} — ${d.city}</span>
+          </div>
+          <div class="meta-line">
+            <span class="meta-tag">📦 ${d.qty}</span>
+            <span class="meta-tag">🛑 Limit: ${d.limit}</span>
+            <span class="meta-tag">⏱️ ${d.time}</span>
+          </div>
+          <div class="notes-quote">
+            💬 <em>"${d.notes}"</em>
+          </div>
+          <div class="card-footer">
+            <div class="vote-btns">
+              <button class="vote-btn" onclick="upvoteDrop('${d.id}')">👍 Still There (${d.upvotes})</button>
+              <button class="vote-btn" onclick="markSoldOut('${d.id}')">❌ Sold Out</button>
+            </div>
+            <a href="https://maps.apple.com/?q=${encodeURIComponent(d.store + ' ' + d.city)}" target="_blank" class="nav-btn">
+              🗺️ Open in Apple Maps →
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterDrops(cat, el) {
+      currentFilter = cat;
+      document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      renderDrops();
+    }
+
+    function upvoteDrop(id) {
+      const drop = currentDrops.find(d => d.id === id);
+      if (drop) {
+        drop.upvotes += 1;
+        localStorage.setItem('barreldrop_data', JSON.stringify(currentDrops));
+        renderDrops();
+      }
+    }
+
+    function markSoldOut(id) {
+      const drop = currentDrops.find(d => d.id === id);
+      if (drop) {
+        drop.qty = 'SOLD OUT';
+        localStorage.setItem('barreldrop_data', JSON.stringify(currentDrops));
+        renderDrops();
+      }
+    }
+
+    function openDropModal() {
+      document.getElementById('dropModal').style.display = 'block';
+    }
+    function closeDropModal() {
+      document.getElementById('dropModal').style.display = 'none';
+    }
+
+    function submitDrop() {
+      const store = document.getElementById('inputStore').value.trim();
+      const bottle = document.getElementById('inputBottle').value;
+      const price = document.getElementById('inputPrice').value.trim() || 'MSRP';
+      const isMsrp = document.getElementById('inputPricingType').value === 'msrp';
+      const qty = document.getElementById('inputQty').value.trim() || 'In Stock';
+      const limit = document.getElementById('inputLimit').value.trim() || '1 per person';
+      const notes = document.getElementById('inputNotes').value.trim() || 'In stock at store.';
+
+      if (!store) {
+        alert('Please enter the store name & city.');
+        return;
+      }
+
+      let category = 'other';
+      if (bottle.toLowerCase().includes('blanton')) category = 'blantons';
+      else if (bottle.toLowerCase().includes('weller')) category = 'weller';
+      else if (bottle.toLowerCase().includes('buffalo') || bottle.toLowerCase().includes('eagle')) category = 'buffalotrace';
+      else if (bottle.toLowerCase().includes('taylor')) category = 'ehtaylor';
+      else if (bottle.toLowerCase().includes('winkle')) category = 'pappy';
+
+      const newDrop = {
+        id: 'drop-' + Date.now(),
+        category,
+        bottle,
+        store: store.split('(')[0].trim(),
+        city: store.includes('(') ? store.split('(')[1].replace(')', '') : 'Local Area',
+        price,
+        isMsrp,
+        qty,
+        limit,
+        time: 'Just now',
+        notes,
+        upvotes: 1
+      };
+
+      currentDrops.unshift(newDrop);
+      localStorage.setItem('barreldrop_data', JSON.stringify(currentDrops));
+      closeDropModal();
+      renderDrops();
+      alert('🥃 Sighting Broadcasted to Local Bourbon Hunters!');
+    }
+
+    /* Voice Dictation for Notes */
+    function startBourbonVoice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('Microphone speech recognition not supported in this browser.');
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      const btn = document.getElementById('btnVoiceBourbon');
+      btn.textContent = '🔴 Listening...';
+
+      recognition.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        const area = document.getElementById('inputNotes');
+        area.value = (area.value ? area.value + ' ' : '') + text;
+        btn.textContent = '🎙️ Speak Note';
+      };
+      recognition.onerror = () => { btn.textContent = '🎙️ Speak Note'; };
+      recognition.onend = () => { btn.textContent = '🎙️ Speak Note'; };
+      recognition.start();
+    }
+
+    window.addEventListener('DOMContentLoaded', loadDrops);
+  </script>
+</body>
+</html>
