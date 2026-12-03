@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PharmFinance OS — Pharmacy Finance & PBM Translation Engine</title>
+  <style>
+    :root {
+      --bg: #090e17;
+      --card-bg: #0f172a;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.2);
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --indigo: #6366f1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+    header {
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #059669, #0284c7);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--emerald);
+      font-weight: 700;
+    }
+    .vip-badge {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* Voice Command Strip */
+    .voice-strip {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(16, 185, 129, 0.15));
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .voice-btn {
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+      transition: all 0.2s;
+    }
+    .voice-btn:hover { transform: translateY(-1px); }
+    .voice-btn.listening {
+      background: #dc2626 !important;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    /* Search & Filter Bar */
+    .search-box {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .search-input {
+      width: 100%;
+      background: #111b2e;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 12px 16px 12px 42px;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-sub);
+      font-size: 16px;
+    }
+    .category-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 20px;
+    }
+    .cat-pill {
+      background: #111b2e;
+      border: 1px solid var(--card-border);
+      color: var(--text-sub);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-pill.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--emerald);
+      color: #34d399;
+    }
+
+    /* Cards */
+    .term-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+    .term-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      transition: all 0.2s;
+    }
+    .term-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .term-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .term-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .term-full {
+      font-size: 11.5px;
+      color: var(--cyan);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .term-listen-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .term-listen-btn:hover {
+      color: #fff;
+      background: #334155;
+    }
+    .term-desc {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .term-impact-box {
+      background: rgba(2, 132, 199, 0.08);
+      border-left: 3px solid var(--cyan);
+      border-radius: 0 8px 8px 0;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #bae6fd;
+      line-height: 1.4;
+    }
+    .term-impact-box b {
+      color: #fff;
+    }
+
+    /* Calculator Strip */
+    .calc-card {
+      background: #111b2e;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 28px;
+    }
+    .calc-header {
+      font-size: 16px;
+      font-weight: 800;
+      color: #34d399;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .slider-group {
+      margin-bottom: 14px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+    .slider-label b { color: #fff; }
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--emerald);
+    }
+    .waterfall-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+      text-align: center;
+    }
+    .waterfall-col {
+      background: #090e17;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 8px;
+    }
+    .waterfall-col small {
+      display: block;
+      font-size: 10px;
+      color: var(--text-sub);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .waterfall-col strong {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* Battlecard Tab */
+    .battlecard-box {
+      background: #1e1b4b;
+      border: 1px solid #6366f1;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+    .battle-header {
+      font-size: 15px;
+      font-weight: 800;
+      color: #c7d2fe;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .battle-role-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #e0e7ff;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .battle-role-btn.active {
+      background: #4f46e5;
+      color: #fff;
+      border-color: #818cf8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">💊</div>
+        <div>
+          <div class="brand-title">PharmFinance OS</div>
+          <div class="brand-sub">The Executive Pharmacy Finance & PBM Translation Engine</div>
+        </div>
+      </div>
+      <div class="vip-badge">✨ Dedicated to Amanda</div>
+    </header>
+
+    <!-- Voice Command Hub -->
+    <div class="voice-strip">
+      <div>
+        <div style="font-size: 13.5px; font-weight: 800; color: #fff;">🎙️ Voice Prompt & Query Co-Pilot</div>
+        <div style="font-size: 11px; color: #94a3b8;">Tap the mic and say: <em>"Explain DIR fees"</em> or <em>"What is 340B spread?"</em></div>
+      </div>
+      <button id="mainVoiceBtn" class="voice-btn" onclick="startVoiceSearch()">
+        <span id="voiceIcon">🎙️</span> <span id="voiceText">Ask by Voice</span>
+      </button>
+    </div>
+
+    <!-- Search Input -->
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="termSearch" class="search-input" placeholder="Search 15+ pharma finance terms, acronyms, or PBM metrics..." oninput="filterTerms()" />
+    </div>
+
+    <!-- Category Filters -->
+    <div class="category-pills">
+      <button class="cat-pill active" onclick="setCategory('all', this)">All Concepts</button>
+      <button class="cat-pill" onclick="setCategory('pricing', this)">Drug Pricing (WAC/AWP)</button>
+      <button class="cat-pill" onclick="setCategory('pbm', this)">PBM & Clawbacks (DIR)</button>
+      <button class="cat-pill" onclick="setCategory('hospital', this)">Hospital & 340B</button>
+      <button class="cat-pill" onclick="setCategory('rebates', this)">Gross-to-Net & Rebates</button>
+    </div>
+
+    <!-- Interactive Gross-to-Net Cascade Simulator -->
+    <div class="calc-card">
+      <div class="calc-header">
+        <span>📊 Interactive "Gross-to-Net" & Rebate Waterfall Simulator</span>
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Annual Drug List Price (WAC):</span>
+          <b id="lblWac">$10,000 / yr</b>
+        </div>
+        <input type="range" id="rngWac" min="1000" max="60000" step="500" value="10000" oninput="updateWaterfall()" />
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>PBM Rebate Concession (%):</span>
+          <b id="lblRebate">45% ($4,500)</b>
+        </div>
+        <input type="range" id="rngRebate" min="10" max="75" step="1" value="45" oninput="updateWaterfall()" />
+      </div>
+      <div class="waterfall-grid">
+        <div class="waterfall-col">
+          <small>Manufacturer Net Realized</small>
+          <strong id="valMfr" style="color: #38bdf8;">$5,200</strong>
+        </div>
+        <div class="waterfall-col">
+          <small>PBM Rebate Retained</small>
+          <strong id="valPbm" style="color: #f43f5e;">$4,500</strong>
+        </div>
+        <div class="waterfall-col">
+          <small>Pharmacy Dispensing Net</small>
+          <strong id="valPharm" style="color: #34d399;">$300</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terms Library -->
+    <div id="termsContainer" class="term-grid"></div>
+
+    <!-- Executive Battlecard Generator -->
+    <div class="battlecard-box">
+      <div class="battle-header">
+        <span>💼 Executive Meeting Battlecards (Talk Tracks)</span>
+        <div style="display:flex; gap:6px;">
+          <button class="battle-role-btn active" onclick="setBattleRole('cfo', this)">Hospital CFO</button>
+          <button class="battle-role-btn" onclick="setBattleRole('pbm', this)">PBM Director</button>
+          <button class="battle-role-btn" onclick="setBattleRole('pt', this)">P&amp;T Committee</button>
+        </div>
+      </div>
+      <div id="battleContent" style="font-size:13px; line-height:1.5; color:#e0e7ff;"></div>
+    </div>
+  </div>
+
+  <script>
+    const TERMS = [
+      {
+        id: 'wac',
+        category: 'pricing',
+        term: 'WAC',
+        full: 'Wholesale Acquisition Cost',
+        desc: 'The official manufacturer catalog list price for a drug to wholesalers or direct purchasers, excluding prompt-pay discounts, rebates, or volume concessions.',
+        impact: '<b>Consultant Impact:</b> WAC is the starting benchmark for all commercial contracts. However, almost nobody pays WAC—reimbursement is usually indexed as WAC minus a negotiated discount or AWP minus 15–20%.'
+      },
+      {
+        id: 'awp',
+        category: 'pricing',
+        term: 'AWP',
+        full: 'Average Wholesale Price ("Ain't What's Paid")',
+        desc: 'A benchmark published by pricing compendia (e.g., Medi-Span, First Databank) representing the average price wholesalers charge pharmacies. Historically criticized as arbitrary because it is set ~20% higher than actual acquisition costs.',
+        impact: '<b>Consultant Impact:</b> PBMs pay retail pharmacies based on "AWP minus X%". If an MSL or consultant quotes AWP without knowing the contracted discount, hospital finance teams will immediately discount their credibility.'
+      },
+      {
+        id: 'dir',
+        category: 'pbm',
+        term: 'DIR Fees',
+        full: 'Direct & Indirect Remuneration Fees',
+        desc: 'Post-point-of-sale clawback fees collected by Medicare Part D PBMs from pharmacies weeks or months after a medication is dispensed, often tied to opaque "quality metrics" (e.g., adherence scores).',
+        impact: '<b>Consultant Impact:</b> DIR fees can flip a profitable specialty drug dispense into a net financial loss for a hospital outpatient pharmacy. Knowing how your drug affects a pharmacy's DIR risk score is vital.'
+      },
+      {
+        id: '340b',
+        category: 'hospital',
+        term: '340B Drug Pricing Program',
+        full: 'Federal 340B Statutory Discount Spread',
+        desc: 'A federal law requiring drug manufacturers to sell outpatient drugs to safety-net healthcare providers (Disproportionate Share Hospitals, Ryan White clinics) at steep 20% to 50% statutory discounts.',
+        impact: '<b>Consultant Impact:</b> In 340B covered hospitals, the pharmacy is the #1 profit generator for the entire health system. The spread between 340B acquisition cost and commercial insurer reimbursement subsidizes uncompensated emergency care.'
+      },
+      {
+        id: 'gtn',
+        category: 'rebates',
+        term: 'Gross-to-Net (GTN) Bubble',
+        full: 'The Multi-Billion Dollar Rebate Spread',
+        desc: 'The massive expanding spread between a drug manufacturer's published list price (WAC) and the actual net revenue retained after paying mandatory manufacturer rebates to PBMs (CVS Caremark, Express Scripts, OptumRx).',
+        impact: '<b>Consultant Impact:</b> High list prices with 50%+ rebates trap drugs in the "Gross-to-Net bubble"—employers pay high premiums, patients face high coinsurance, but PBMs capture the spread.'
+      },
+      {
+        id: 'nadac',
+        category: 'pricing',
+        term: 'NADAC',
+        full: 'National Average Drug Acquisition Cost',
+        desc: 'A federal CMS pricing benchmark derived from monthly pharmacy invoice surveys, reflecting the true invoice price retail pharmacies pay wholesalers for generic drugs.',
+        impact: '<b>Consultant Impact:</b> State Medicaid programs increasingly use NADAC + professional dispensing fee ($10.50) instead of AWP, creating 100% price transparency and cutting PBM spread margins.'
+      },
+      {
+        id: 'spread',
+        category: 'pbm',
+        term: 'Spread Pricing',
+        full: 'PBM Reimbursement Arbitrage',
+        desc: 'The practice where a PBM charges a health plan employer $100 for a dispensed drug, pays the dispensing pharmacy $70, and pockets the $30 difference as proprietary revenue without disclosure.',
+        impact: '<b>Consultant Impact:</b> Employers are banning spread pricing in favor of "pass-through" transparent models. When presenting to self-insured employers, emphasize transparent pricing models.'
+      },
+      {
+        id: 'mac',
+        category: 'pricing',
+        term: 'MAC List',
+        full: 'Maximum Allowable Cost',
+        desc: 'A proprietary ceiling price established by a PBM on generic and multi-source brand medications that caps the maximum reimbursement a pharmacy can receive for that chemical entity.',
+        impact: '<b>Consultant Impact:</b> PBMs maintain multiple MAC lists (a low MAC for paying pharmacies, and a higher MAC for billing employers). Pharmacies face severe underwater claims if acquisition costs spike above the MAC ceiling.'
+      }
+    ];
+
+    let currentCategory = 'all';
+
+    function renderTerms(filtered) {
+      const container = document.getElementById('termsContainer');
+      if (!filtered.length) {
+        container.innerHTML = '<div style="text-align:center; padding:30px; color:#64748b; font-size:13px;">No matching pharma finance terms found. Try asking by voice!</div>';
+        return;
+      }
+      container.innerHTML = filtered.map(t => `
+        <div class="term-card">
+          <div class="term-top">
+            <div>
+              <div class="term-title">${t.term}</div>
+              <div class="term-full">${t.full}</div>
+            </div>
+            <button class="term-listen-btn" onclick="speakTerm('${t.term}', '${t.full}', '${t.desc}')">
+              🔊 Listen
+            </button>
+          </div>
+          <div class="term-desc">${t.desc}</div>
+          <div class="term-impact-box">${t.impact}</div>
+        </div>
+      `).join('');
+    }
+
+    function filterTerms() {
+      const q = document.getElementById('termSearch').value.toLowerCase().trim();
+      let list = TERMS;
+      if (currentCategory !== 'all') {
+        list = list.filter(t => t.category === currentCategory);
+      }
+      if (q) {
+        list = list.filter(t => 
+          t.term.toLowerCase().includes(q) || 
+          t.full.toLowerCase().includes(q) || 
+          t.desc.toLowerCase().includes(q) ||
+          t.impact.toLowerCase().includes(q)
+        );
+      }
+      renderTerms(list);
+    }
+
+    function setCategory(cat, el) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      filterTerms();
+    }
+
+    /* Voice Synthesis (Audio Readout) */
+    function speakTerm(term, full, desc) {
+      if (!window.speechSynthesis) {
+        alert("Audio playback not supported on this browser.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const text = term + ". " + full + ". " + desc;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    /* Voice Recognition (Microphone Prompt) */
+    function startVoiceSearch() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("Microphone recognition requires Safari or Chrome permissions.");
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      const btn = document.getElementById('mainVoiceBtn');
+      const txt = document.getElementById('voiceText');
+      btn.classList.add('listening');
+      txt.textContent = 'Listening... Speak now';
+
+      recognition.onresult = (e) => {
+        const spoken = e.results[0][0].transcript.toLowerCase();
+        document.getElementById('termSearch').value = spoken;
+        btn.classList.remove('listening');
+        txt.textContent = 'Ask by Voice';
+        filterTerms();
+        
+        // Auto-speak top matched term
+        const topTerm = TERMS.find(t => spoken.includes(t.term.toLowerCase()) || spoken.includes(t.full.toLowerCase()));
+        if (topTerm) {
+          speakTerm(topTerm.term, topTerm.full, topTerm.desc);
+        }
+      };
+
+      recognition.onerror = () => {
+        btn.classList.remove('listening');
+        txt.textContent = 'Ask by Voice';
+      };
+      recognition.onend = () => {
+        btn.classList.remove('listening');
+        txt.textContent = 'Ask by Voice';
+      };
+
+      recognition.start();
+    }
+
+    /* Waterfall Calculation */
+    function updateWaterfall() {
+      const wac = Number(document.getElementById('rngWac').value);
+      const rebPct = Number(document.getElementById('rngRebate').value) / 100;
+      
+      const rebateVal = Math.round(wac * rebPct);
+      const wholesalerFee = Math.round(wac * 0.03);
+      const mfrNet = Math.max(0, wac - rebateVal - wholesalerFee);
+      const pharmNet = Math.round(wac * 0.03);
+
+      document.getElementById('lblWac').textContent = '$' + wac.toLocaleString() + ' / yr';
+      document.getElementById('lblRebate').textContent = Math.round(rebPct * 100) + '% ($' + rebateVal.toLocaleString() + ')';
+      
+      document.getElementById('valMfr').textContent = '$' + mfrNet.toLocaleString();
+      document.getElementById('valPbm').textContent = '$' + rebateVal.toLocaleString();
+      document.getElementById('valPharm').textContent = '$' + pharmNet.toLocaleString();
+    }
+
+    /* Battlecard Role Content */
+    const BATTLE_DATA = {
+      cfo: "<b>Target Audience: Hospital Chief Financial Officer</b><br><br>• <b>Primary Incentive:</b> Operating margin, 340B spread preservation, and cashflow protection.<br>• <b>Key Talk-Track:</b> <em>'Our product optimizes inpatient-to-outpatient discharge transitions, maximizing your 340B statutory margin while insulating your specialty pharmacy from retrospective DIR clawbacks.'</em><br>• <b>Trap to Avoid:</b> Never talk pure pharmacology; translate clinical outcomes directly into 30-day readmission penalty reductions under CMS HRRP.",
+      pbm: "<b>Target Audience: PBM Formulary Director / Rebate Negotiator</b><br><br>• <b>Primary Incentive:</b> Net effective cost, rebate velocity, and clinical interchangeability.<br>• <b>Key Talk-Track:</b> <em>'We offer a performance-based rebate structure that protects your lowest-net-cost tier, backed by real-world adherence data that decreases medical-benefit hospitalizations.'</em><br>• <b>Trap to Avoid:</b> Don't fight on WAC list price alone; negotiate around guaranteed rebate yield and formulary exclusivity.",
+      pt: "<b>Target Audience: Pharmacy & Therapeutics (P&T) Committee</b><br><br>• <b>Primary Incentive:</b> Clinical safety, NNT (Number Needed to Treat), and departmental acquisition cost.<br>• <b>Key Talk-Track:</b> <em>'Compared to the current standard of care, our formulation reduces infusion chair time by 45 minutes, directly increasing your outpatient oncology suite capacity without capital expenditure.'</em><br>• <b>Trap to Avoid:</b> Don't ignore compounding or handling costs (USP 800 hazardous drug storage requirements)."
+    };
+
+    function setBattleRole(role, el) {
+      document.querySelectorAll('.battle-role-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('battleContent').innerHTML = BATTLE_DATA[role];
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTerms(TERMS);
+      updateWaterfall();
+      setBattleRole('cfo', document.querySelector('.battle-role-btn.active'));
+    });
+  </script>
+</body>
+</html>
