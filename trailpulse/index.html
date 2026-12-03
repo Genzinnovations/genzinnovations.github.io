@@ -1353,6 +1353,7 @@
       document.getElementById('huntNotes').value = '';
 
       renderHunterSpots();
+      if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
       alert('🎯 Secret Hunting Spot "' + name + '" saved to phone vault!');
     }
 

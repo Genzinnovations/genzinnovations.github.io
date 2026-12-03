@@ -322,7 +322,16 @@
       color: #fff;
       border-color: #818cf8;
     }
-  </style>
+  
+    @media print {
+      body { background:#fff !important; color:#000 !important; }
+      .voice-strip, .search-box, .category-pills, button { display:none !important; }
+      .term-card { border:1px solid #ccc !important; color:#000 !important; page-break-inside:avoid; }
+      .term-title, .term-full, .term-desc { color:#000 !important; }
+      .term-impact-box { background:#f0f9ff !important; color:#0369a1 !important; border-left:3px solid #0284c7 !important; }
+    }
+    
+</style>
 </head>
 <body>
   <div class="container">
@@ -349,6 +358,13 @@
     </div>
 
     <!-- Search Input -->
+    
+      <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+        <button onclick="window.print()" style="background:#1e293b; border:1px solid var(--cyan); color:#38bdf8; padding:6px 14px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">
+          📄 Print / Save 1-Page Executive PDF Brief
+        </button>
+      </div>
+    
     <div class="search-box">
       <span class="search-icon">🔍</span>
       <input type="text" id="termSearch" class="search-input" placeholder="Search 15+ pharma finance terms, acronyms, or PBM metrics..." oninput="filterTerms()" />
@@ -479,7 +495,23 @@
         term: 'MAC List',
         full: 'Maximum Allowable Cost',
         desc: 'A proprietary ceiling price established by a PBM on generic and multi-source brand medications that caps the maximum reimbursement a pharmacy can receive for that chemical entity.',
-        impact: '<b>Consultant Impact:</b> PBMs maintain multiple MAC lists (a low MAC for paying pharmacies, and a higher MAC for billing employers). Pharmacies face severe underwater claims if acquisition costs spike above the MAC ceiling.'
+        impact: '<b>Consultant Impact:</b> PBMs maintain multiple MAC lists,
+      {
+        id: 'buybill',
+        category: 'hospital',
+        term: 'Buy-and-Bill',
+        full: 'Medical Benefit Specialty Drug Acquisition',
+        desc: 'The process where a healthcare provider (hospital or clinic) purchases, stores, and administers specialty medications (like IV oncology infusions) directly to a patient, subsequently billing the health plan under the medical benefit rather than pharmacy benefit.',
+        impact: '<b>Consultant Impact:</b> Providers earn an administration fee and margin spread (ASP + 6%). PBMs aggressively attempt to shift these drugs to "white-bagging" (specialty pharmacy dispensing) to strip hospital margins.'
+      },
+      {
+        id: 'accumulator',
+        category: 'pbm',
+        term: 'Copay Accumulators',
+        full: 'Manufacturer Copay Card Exclusion Policies',
+        desc: 'PBM programs where manufacturer copay assistance cards are accepted at the pharmacy counter, but the dollar amount does NOT count toward the patient's annual deductible or maximum out-of-pocket (MOOP) limit.',
+        impact: '<b>Consultant Impact:</b> Patients hit a financial cliff mid-year when their copay card budget runs out, leading to sudden therapy abandonment. Banned in 20+ states by law.'
+      } (a low MAC for paying pharmacies, and a higher MAC for billing employers). Pharmacies face severe underwater claims if acquisition costs spike above the MAC ceiling.'
       }
     ];
 

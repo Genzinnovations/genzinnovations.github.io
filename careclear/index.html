@@ -359,6 +359,13 @@
       </div>
 
       <div id="savingsResultBox" class="savings-result"></div>
+    
+      <div style="margin-top:14px; text-align:center;">
+        <button onclick="shareWithFamily()" style="background:#0d9488; color:#fff; border:none; border-radius:10px; padding:10px 18px; font-size:calc(15px * var(--font-scale)); font-weight:800; cursor:pointer; width:100%;">
+          📲 Text This Information to My Son or Daughter
+        </button>
+      </div>
+    
     </div>
 
     <!-- Section 3: Medicare in 1 Sentence -->
@@ -499,7 +506,7 @@
       const cleanName = name.replace(/[^a-zA-Z0-9 ]/g, '');
       const text = cleanName + ". " + badge.replace(/[^a-zA-Z0-9 %$/]/g, '') + ". " + explanation;
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.95; // Slightly slower, clear pacing for seniors
+      utterance.rate = 0.85; // Optimized senior pacing // Slightly slower, clear pacing for seniors
       utterance.pitch = 1.0;
       window.speechSynthesis.speak(utterance);
     }
@@ -592,6 +599,17 @@
         `;
       }
     }
+
+    
+    function shareWithFamily() {
+      const text = "Hi, I am looking at Medicare and Medicaid options on CareClear: https://genzinnovations.io/careclear/ - can you look at this with me?";
+      if (navigator.share) {
+        navigator.share({ title: "CareClear Medicare Help", text: text, url: "https://genzinnovations.io/careclear/" });
+      } else {
+        window.location.href = "sms:?body=" + encodeURIComponent(text);
+      }
+    }
+    
 
     window.addEventListener('DOMContentLoaded', () => {
       renderCoveredItems(COVERED_DATA);
