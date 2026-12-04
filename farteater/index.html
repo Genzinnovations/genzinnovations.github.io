@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FartEater — The Ultimate Audio Fart Rater & Competition Arena</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --toxic-green: #39d353;
+      --toxic-glow: rgba(57, 211, 83, 0.3);
+      --neon-yellow: #facc15;
+      --danger-red: #f85149;
+      --text: #f0f6fc;
+      --subtext: #8b949e;
+      --border: #30363d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Impact, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 2px dashed var(--border);
+    }
+    .logo-badge {
+      font-size: 42px;
+      margin-bottom: 4px;
+      animation: bounce 1.5s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    h1 {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--toxic-green);
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      text-shadow: 0 0 20px var(--toxic-glow);
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--neon-yellow);
+      font-weight: 800;
+    }
+    .credit-tag {
+      display: inline-block;
+      margin-top: 6px;
+      background: #21262d;
+      border: 1px solid #30363d;
+      color: #58a6ff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* The Main Sensor Dome */
+    .sensor-card {
+      background: var(--card-bg);
+      border: 3px solid var(--toxic-green);
+      border-radius: 24px;
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(57, 211, 83, 0.15);
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .sensor-status {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--subtext);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 14px;
+    }
+
+    /* Live Visualizer Canvas */
+    #visualizer {
+      width: 100%;
+      height: 90px;
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* Big Action Button */
+    .arm-btn {
+      width: 100%;
+      max-width: 320px;
+      background: linear-gradient(135deg, #238636, #2ea043);
+      color: #fff;
+      border: 3px solid #3fb950;
+      border-radius: 999px;
+      padding: 16px 24px;
+      font-size: 19px;
+      font-weight: 900;
+      cursor: pointer;
+      text-transform: uppercase;
+      box-shadow: 0 6px 25px rgba(46, 160, 67, 0.4);
+      transition: all 0.15s;
+    }
+    .arm-btn:hover { transform: scale(1.03); }
+    .arm-btn.recording {
+      background: linear-gradient(135deg, #da3633, #f85149) !important;
+      border-color: #ff7b72 !important;
+      animation: pulse-red 0.8s infinite;
+    }
+    @keyframes pulse-red {
+      0% { box-shadow: 0 0 0 0 rgba(248, 81, 73, 0.7); }
+      70% { box-shadow: 0 0 0 16px rgba(248, 81, 73, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(248, 81, 73, 0); }
+    }
+
+    /* Demo Quick Button */
+    .sim-strip {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .sim-btn {
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: #8b949e;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sim-btn:hover { color: #fff; border-color: #58a6ff; }
+
+    /* Results Showcase */
+    .result-box {
+      display: none;
+      background: #090d13;
+      border: 2px solid var(--neon-yellow);
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 20px;
+      text-align: center;
+      animation: popIn 0.3s ease-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .score-giant {
+      font-size: 64px;
+      font-weight: 900;
+      color: var(--neon-yellow);
+      line-height: 1;
+      margin: 8px 0;
+      text-shadow: 0 0 25px rgba(250, 204, 21, 0.5);
+    }
+    .title-badge {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      background: #da3633;
+      padding: 6px 16px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    /* Metric Grid */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .metric-cell {
+      background: #161b22;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+    }
+    .metric-cell small { display: block; font-size: 10px; color: var(--subtext); font-weight: 800; text-transform: uppercase; }
+    .metric-cell strong { font-size: 15px; font-weight: 900; color: #58a6ff; }
+
+    /* Leaderboard */
+    .leader-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .leader-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--neon-yellow);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .leader-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+    }
+    .leader-rank {
+      font-size: 14px;
+      font-weight: 900;
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo-badge">💨 🎯</div>
+      <h1>FartEater</h1>
+      <div class="subtitle">Acoustic Decibel &amp; Frequency Rating Arena</div>
+      <div class="credit-tag">⚡ Conceived by Cooper Hansen</div>
+    </header>
+
+    <!-- Main Sensor Card -->
+    <div class="sensor-card">
+      <div class="sensor-status" id="sensorStatus">
+        🔴 SENSOR READY • TAP BUTTON &amp; LET 'ER RIP
+      </div>
+
+      <!-- Real-Time Waveform -->
+      <canvas id="visualizer"></canvas>
+
+      <!-- Big Trigger Button -->
+      <button id="armBtn" class="arm-btn" onclick="toggleSensor()">
+        💨 ARM MIC SENSOR
+      </button>
+
+      <!-- Instant Testing Buttons for Cooper -->
+      <div class="sim-strip">
+        <span style="font-size:11px; color:#8b949e; align-self:center;">Or Quick Test:</span>
+        <button class="sim-btn" onclick="simulateFart('bass')">💥 Nuclear Bass</button>
+        <button class="sim-btn" onclick="simulateFart('squeak')">🎺 High Squeaker</button>
+        <button class="sim-btn" onclick="simulateFart('endurance')">⏱️ The 6-Second Foghorn</button>
+      </div>
+
+      <!-- Result Card -->
+      <div id="resultBox" class="result-box">
+        <div style="font-size:12px; font-weight:800; color:var(--subtext); text-transform:uppercase;">
+          OFFICIAL FART RATING
+        </div>
+        <div class="score-giant" id="scoreNum">96</div>
+        <div class="title-badge" id="titleBadge">🏆 THE TACTICAL EARTHQUAKE</div>
+
+        <div class="metric-grid">
+          <div class="metric-cell">
+            <small>Peak Volume</small>
+            <strong id="mVolume">104.2 dB</strong>
+          </div>
+          <div class="metric-cell">
+            <small>Hold Duration</small>
+            <strong id="mDuration">3.8 Seconds</strong>
+          </div>
+          <div class="metric-cell">
+            <small>Bio-Hazard Class</small>
+            <strong id="mHazard" style="color:var(--danger-red);">Level 5 (Lethal)</strong>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="playerName" placeholder="Enter Your Name for Board..." style="flex:1; background:#161b22; border:1px solid var(--border); color:#fff; padding:10px 12px; border-radius:8px; font-size:13px; font-weight:700; outline:none;" />
+          <button onclick="saveScoreToLeaderboard()" style="background:var(--toxic-green); color:#000; border:none; padding:10px 16px; border-radius:8px; font-weight:900; font-size:13px; cursor:pointer;">
+            Submit to Board
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cooper's Leaderboard -->
+    <div class="leader-card">
+      <div class="leader-title">
+        <span>🏆 Cooper's Hall of Fame Leaderboard</span>
+        <span style="font-size:10.5px; color:#8b949e;">Local High Scores</span>
+      </div>
+      <div id="leaderboardList"></div>
+    </div>
+  </div>
+
+  <script>
+    let isListening = false;
+    let audioCtx = null;
+    let analyser = null;
+    let micStream = null;
+    let animId = null;
+
+    let peakDb = 0;
+    let startTime = 0;
+    let soundDetected = false;
+
+    const TITLES = [
+      { min: 95, title: "☣️ THE APOCALYPSE RUMBLE", hazard: "Defcon 1 (Evacuate)" },
+      { min: 88, title: "💥 THE TACTICAL EARTHQUAKE", hazard: "Level 5 (Structural Hazard)" },
+      { min: 80, title: "🎺 THE HIGH-PITCH TRUMPET", hazard: "Level 4 (Ear Piercing)" },
+      { min: 70, title: "💨 THE BEDROOM FOGHORN", hazard: "Level 3 (Room Clearer)" },
+      { min: 60, title: "🐭 THE SQUEAKY FLOORBOARD", hazard: "Level 2 (Silent Threat)" },
+      { min: 0,  title: "🪶 THE DRY WHISPER", hazard: "Level 1 (Needs More Beans)" }
+    ];
+
+    const DEFAULT_BOARD = [
+      { name: "Cooper H. 👑", score: 98, title: "THE TACTICAL EARTHQUAKE", db: "108 dB" },
+      { name: "Corey (Dad) 🚐", score: 91, title: "THE BEDROOM FOGHORN", db: "94 dB" },
+      { name: "Jaime P. 🧭", score: 86, title: "THE APOCALYPSE RUMBLE", db: "89 dB" },
+      { name: "Uncle Dave 🛋️", score: 78, title: "THE SQUEAKY FLOORBOARD", db: "76 dB" }
+    ];
+
+    function loadBoard() {
+      const saved = localStorage.getItem('farteater_board');
+      let board = DEFAULT_BOARD;
+      if (saved) {
+        try { board = JSON.parse(saved); } catch(e){}
+      } else {
+        localStorage.setItem('farteater_board', JSON.stringify(DEFAULT_BOARD));
+      }
+      renderBoard(board);
+    }
+
+    function renderBoard(board) {
+      const list = document.getElementById('leaderboardList');
+      list.innerHTML = board.map((item, idx) => `
+        <div class="leader-row">
+          <div>
+            <span class="leader-rank">${idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '#' + (idx+1)))}</span>
+            <strong style="font-size:13.5px; color:#fff;">${item.name}</strong>
+            <div style="font-size:10.5px; color:#8b949e;">${item.title} • ${item.db}</div>
+          </div>
+          <div style="font-size:18px; font-weight:900; color:var(--toxic-green); font-family:monospace;">
+            ${item.score} <span style="font-size:11px; color:#8b949e;">PTS</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function toggleSensor() {
+      const btn = document.getElementById('armBtn');
+      const status = document.getElementById('sensorStatus');
+
+      if (!isListening) {
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const source = audioCtx.createMediaStreamSource(micStream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          source.connect(analyser);
+
+          isListening = true;
+          peakDb = 0;
+          soundDetected = false;
+          startTime = Date.now();
+
+          btn.classList.add('recording');
+          btn.textContent = '🔴 LISTENING... LET 'ER RIP!';
+          status.textContent = '⚡ LIVE SENSOR ACTIVE • DETECTING BLAST DECIBELS';
+          status.style.color = '#f85149';
+
+          drawVisualizer();
+
+          // Auto-calculate after 5 seconds
+          setTimeout(() => {
+            if (isListening) stopAndScore();
+          }, 5000);
+
+        } catch (err) {
+          alert('Microphone access needed to rate farts! Or use the quick test buttons below.');
+        }
+      } else {
+        stopAndScore();
+      }
+    }
+
+    function drawVisualizer() {
+      if (!isListening) return;
+      const canvas = document.getElementById('visualizer');
+      const ctx = canvas.getContext('2d');
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+
+      function renderFrame() {
+        if (!isListening) return;
+        animId = requestAnimationFrame(renderFrame);
+        analyser.getByteFrequencyData(dataArray);
+
+        ctx.fillStyle = '#090d13';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        let sum = 0;
+        const barWidth = (canvas.width / bufferLength) * 2.5;
+        let x = 0;
+
+        for (let i = 0; i < bufferLength; i++) {
+          const barHeight = (dataArray[i] / 255) * canvas.height;
+          sum += dataArray[i];
+
+          ctx.fillStyle = `rgb(${barHeight + 50}, 211, 83)`;
+          ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+          x += barWidth + 1;
+        }
+
+        const avg = sum / bufferLength;
+        const currentDb = Math.round(avg * 0.9) + 40;
+        if (currentDb > peakDb) peakDb = currentDb;
+      }
+      renderFrame();
+    }
+
+    function stopAndScore() {
+      isListening = false;
+      if (animId) cancelAnimationFrame(animId);
+      if (micStream) micStream.getTracks().forEach(t => t.stop());
+      if (audioCtx) audioCtx.close();
+
+      const btn = document.getElementById('armBtn');
+      btn.classList.remove('recording');
+      btn.textContent = '💨 ARM MIC SENSOR';
+      document.getElementById('sensorStatus').textContent = '✅ BLAST ANALYZED & SCORED';
+      document.getElementById('sensorStatus').style.color = '#39d353';
+
+      displayScore(peakDb || 88, 3.2);
+    }
+
+    function displayScore(db, duration) {
+      const box = document.getElementById('resultBox');
+      box.style.display = 'block';
+
+      // Score calculation out of 100
+      let score = Math.min(99, Math.max(55, Math.round(db * 0.75 + duration * 4.5)));
+      const matched = TITLES.find(t => score >= t.min) || TITLES[TITLES.length - 1];
+
+      document.getElementById('scoreNum').textContent = score;
+      document.getElementById('titleBadge').textContent = matched.title;
+      document.getElementById('mVolume').textContent = db + ' dB';
+      document.getElementById('mDuration').textContent = duration.toFixed(1) + ' Seconds';
+      document.getElementById('mHazard').textContent = matched.hazard;
+
+      // Play victory audio synthesis
+      playVictoryAudio(score);
+
+      box.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function simulateFart(type) {
+      if (type === 'bass') displayScore(106, 4.4);
+      else if (type === 'squeak') displayScore(82, 1.8);
+      else if (type === 'endurance') displayScore(94, 6.2);
+    }
+
+    function playVictoryAudio(score) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        // Low fart-frequency sweep (80Hz down to 40Hz)
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(90, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(35, ctx.currentTime + 0.4);
+        gain.gain.setValueAtTime(0.5, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.45);
+
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch(e){}
+    }
+
+    function saveScoreToLeaderboard() {
+      const name = document.getElementById('playerName').value.trim() || 'Anonymous Blaster';
+      const score = Number(document.getElementById('scoreNum').textContent);
+      const title = document.getElementById('titleBadge').textContent;
+      const db = document.getElementById('mVolume').textContent;
+
+      const saved = localStorage.getItem('farteater_board');
+      let board = DEFAULT_BOARD;
+      if (saved) {
+        try { board = JSON.parse(saved); } catch(e){}
+      }
+
+      board.push({ name, score, title, db });
+      board.sort((a,b) => b.score - a.score);
+      board = board.slice(0, 8); // Top 8
+
+      localStorage.setItem('farteater_board', JSON.stringify(board));
+      renderBoard(board);
+      alert('🏆 Score saved to Cooper's Hall of Fame!');
+    }
+
+    window.addEventListener('DOMContentLoaded', loadBoard);
+  </script>
+</body>
+</html>
