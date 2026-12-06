@@ -3,76 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Think (Noir Drift Twist) — GenZ Innovations LLC</title>
+<title>GenZ Innovations LLC — Creative Audio Labs</title>
 <style>
   body {
-    background: #0d0f12;
+    background: #0b0d11;
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     min-height: 100vh;
     margin: 0;
-    padding: 20px;
+    padding: 30px 16px;
     box-sizing: border-box;
     text-align: center;
   }
+  .container { max-width: 480px; width: 100%; display: flex; flex-direction: column; gap: 24px; }
   .card {
     background: #161b22;
     border: 1px solid #30363d;
     border-radius: 16px;
-    padding: 32px 24px;
-    max-width: 420px;
-    width: 100%;
+    padding: 24px 20px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    text-align: left;
   }
   .badge {
     background: #ff4757;
     color: #fff;
     font-weight: 800;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     padding: 4px 10px;
     border-radius: 20px;
     letter-spacing: 1px;
     display: inline-block;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
-  h1 {
-    font-size: 1.4rem;
-    margin: 0 0 8px 0;
-    color: #fff;
-  }
-  p {
-    color: #8b949e;
-    font-size: 0.9rem;
-    margin: 0 0 24px 0;
-  }
-  audio {
-    width: 100%;
-    margin-bottom: 16px;
-    border-radius: 30px;
-  }
-  .meta {
-    font-size: 0.8rem;
-    color: #58a6ff;
-    line-height: 1.5;
-  }
+  .badge-gold { background: #ffa502; color: #000; }
+  h2 { font-size: 1.25rem; margin: 0 0 6px 0; color: #fff; }
+  p { color: #8b949e; font-size: 0.85rem; margin: 0 0 16px 0; line-height: 1.4; }
+  audio { width: 100%; border-radius: 30px; margin-bottom: 10px; }
+  .footer { color: #58a6ff; font-size: 0.8rem; margin-top: 20px; text-align: center; }
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="badge">GENZ AUDIO LABS</div>
-  <h1>THINK: THE NOIR DRIFT PROTOCOL</h1>
-  <p>Inspired by Kaleida (John Wick 1) • 106 BPM Darkwave Phonk Overhaul</p>
-  <audio controls autoplay>
-    <source src="think_wick_twist.mp3" type="audio/mpeg">
-    Your browser does not support the audio tag.
-  </audio>
-  <div class="meta">
+<div class="container">
+  <div>
+    <h1 style="margin:0 0 8px 0; font-size:1.6rem; color:#fff;">⚡ GENZ AUDIO LABS</h1>
+    <div style="color:#778ca3; font-size:0.9rem;">Bespoke Creative Audio Synthesis & Style-Flips</div>
+  </div>
+
+  <!-- TRACK 2: FAKE BLOOD X SINATRA -->
+  <div class="card" style="border-color:#ffa502;">
+    <div class="badge badge-gold">NEW TWIST DEMO</div>
+    <h2>"I THINK I LIKE IT" (THE FAST SINATRA SWING-HOUSE TWIST)</h2>
+    <p>Inspired by Fake Blood (<em>We Are Your Friends</em>) • 126 BPM Big Band Brass Stabs + Upright Walking Bass + Punchy French House 4-on-the-Floor</p>
+    <audio controls>
+      <source src="fakeblood_sinatra_twist.mp3" type="audio/mpeg">
+    </audio>
+    <div style="font-size:0.75rem; color:#ffa502;">Style: Electro-Swing Big Band / Vegas Swagger Meets French Club</div>
+  </div>
+
+  <!-- TRACK 1: JOHN WICK THINK -->
+  <div class="card">
+    <div class="badge">NOIR DRIFT</div>
+    <h2>"THINK" (THE NOIR DRIFT PROTOCOL)</h2>
+    <p>Inspired by Kaleida (<em>John Wick 1</em>) • 106 BPM Ethereal Tension + Heavy Sliding 808 Phonk Bass</p>
+    <audio controls>
+      <source src="think_wick_twist.mp3" type="audio/mpeg">
+    </audio>
+    <div style="font-size:0.75rem; color:#58a6ff;">Style: Darkwave Cyberpunk / Assassin Tension for Midnight Garage</div>
+  </div>
+
+  <div class="footer">
     Engineered by GenZ Innovations AI Cluster<br>
-    Bespoke Audio Synthesis Prototype
+    Bespoke Multisensory IP Standard (SOP-09)
   </div>
 </div>
 </body>
