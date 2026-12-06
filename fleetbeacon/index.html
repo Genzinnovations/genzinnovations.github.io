@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FleetBeacon — Zero-Hardware Contractor Fleet & Vehicle Tracker</title>
+  <style>
+    :root {
+      --bg: #090e17;
+      --card: #111a2d;
+      --border: #1e293b;
+      --blue: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 60px; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 20px 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #059669, #0284c7); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3); }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .stat-card small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; }
+    .stat-card strong { font-size: 24px; font-weight: 900; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 24px; }
+    .card-title { font-size: 17px; font-weight: 800; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px 12px; background: #090e17; color: var(--muted); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge.green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid #10b981; }
+    .badge.amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid #f59e0b; }
+    .badge.red { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; }
+    .map-box { height: 260px; background: #0c1424; border: 1px solid #1e293b; border-radius: 14px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .truck-pin { position: absolute; background: #10b981; color: #fff; padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 900; display: flex; align-items: center; gap: 4px; box-shadow: 0 4px 12px rgba(16,185,129,0.5); cursor: pointer; }
+    .btn { background: linear-gradient(135deg, #059669, #0284c7); color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-badge">📡</div>
+        <div>
+          <h1 style="font-size:22px; font-weight:900;">FleetBeacon</h1>
+          <p style="font-size:11px; color:var(--blue); font-weight:700;">Zero-Hardware Mobile GPS Fleet &amp; Maintenance Dispatch</p>
+        </div>
+      </div>
+      <div style="background:rgba(56,189,248,0.15); border:1px solid #38bdf8; color:#38bdf8; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:800;">
+        🚚 6 Active Service Trucks Live
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <small>Total Fleet Vehicles</small>
+        <strong style="color:var(--blue);">6 Active</strong>
+      </div>
+      <div class="stat-card">
+        <small>En Route / On Job</small>
+        <strong style="color:var(--green);">4 Working</strong>
+      </div>
+      <div class="stat-card">
+        <small>Excess Idle Alert</small>
+        <strong style="color:var(--amber);">1 Truck (>25m)</strong>
+      </div>
+      <div class="stat-card">
+        <small>Monthly Hardware Savings</small>
+        <strong style="color:#34d399;">$450 / mo ($0 Dongles)</strong>
+      </div>
+    </div>
+
+    <!-- Live Fleet Map Simulation -->
+    <div class="card">
+      <div class="card-title">
+        <span>🗺️ Live Medina County &amp; Cleveland Service Radar</span>
+        <button class="btn" onclick="refreshGps()">⚡ Ping Fleet GPS</button>
+      </div>
+      <div class="map-box" id="mapRadar">
+        <div style="color:var(--muted); font-size:12px; text-align:center;">
+          <div style="font-size:24px; margin-bottom:6px;">🛰️</div>
+          GPS Telemetry streaming live from driver smartphones • Zero $300 OBD boxes required
+        </div>
+        <div class="truck-pin" style="top:45px; left:120px;" onclick="showTruckInfo('Truck #1 (Medina Route)', 'In Transit to Rt 18 Spray Job')">🚚 Truck #1 (32 MPH)</div>
+        <div class="truck-pin" style="top:140px; left:380px; background:#0284c7;" onclick="showTruckInfo('Truck #2 (Brunswick Route)', 'On Jobsite: Termite Inspection')">📍 Truck #2 (Parked 42m)</div>
+        <div class="truck-pin" style="top:80px; right:150px; background:#f59e0b;" onclick="showTruckInfo('Truck #3 (Wadsworth Route)', '⚠️ Idling with AC for 28m')">⚠️ Truck #3 (Idle 0 MPH)</div>
+      </div>
+    </div>
+
+    <!-- Roster -->
+    <div class="card">
+      <div class="card-title">
+        <span>📋 Fleet Roster &amp; Maintenance Log</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Vehicle / Driver</th>
+            <th>Current Location</th>
+            <th>Speed / Status</th>
+            <th>Next Scheduled Service</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>2023 Ford F-150 (Truck #1)</strong><br><small style="color:var(--muted);">Driver: Tyler M. (Medina East)</small></td>
+            <td>State Rd &amp; Granger Rd</td>
+            <td><span class="badge green">🟢 34 MPH (Active Route)</span></td>
+            <td>Oil change in 1,420 mi</td>
+            <td><button class="btn" onclick="alert('Pinging Tyler via in-app dispatch...')">Message</button></td>
+          </tr>
+          <tr>
+            <td><strong>2022 Chevy Silverado (Truck #2)</strong><br><small style="color:var(--muted);">Driver: Dave K. (Brunswick)</small></td>
+            <td>Center Rd Jobsite</td>
+            <td><span class="badge green">🟢 Parked (On Jobsite)</span></td>
+            <td>Brake inspection due</td>
+            <td><button class="btn" onclick="alert('Viewing jobsite geo-fence arrival slip...')">Job Slip</button></td>
+          </tr>
+          <tr>
+            <td><strong>2024 Ford Transit (Truck #3)</strong><br><small style="color:var(--muted);">Driver: Alex R. (Wadsworth)</small></td>
+            <td>High St Convenience Lot</td>
+            <td><span class="badge amber">🟡 Excessive Idle (28m)</span></td>
+            <td>Tire rotation OK</td>
+            <td><button class="btn" onclick="alert('Idle alert sent to driver phone!')">Send Ping</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function refreshGps() {
+      alert('🛰️ All 6 smartphone beacons polled in 280ms. GPS coordinates refreshed via Timey telemetry engine!');
+    }
+    function showTruckInfo(truck, status) {
+      alert('🚚 ' + truck + '\nStatus: ' + status + '\nCalculated mileage & fuel telemetry logged.');
+    }
+  </script>
+</body>
+</html>

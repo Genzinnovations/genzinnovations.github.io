@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TurfDoctor Pro — AI Lawn Disease Doctor, Satellite Measurement &amp; Fertilizer Calculator</title>
+  <style>
+    :root {
+      --bg: #07100b;
+      --card: #0f1f17;
+      --border: #1a3325;
+      --emerald: #10b981;
+      --lime: #84cc16;
+      --gold: #f59e0b;
+      --blue: #38bdf8;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #86a793;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 60px; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 20px 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #059669, #84cc16); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4); }
+    .license-badge { background: rgba(132, 204, 22, 0.15); border: 1px solid var(--lime); color: #bef264; padding: 6px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; overflow-x: auto; }
+    .tab-btn { background: #0c1811; border: 1px solid var(--border); color: var(--muted); padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; transition: 0.2s; white-space: nowrap; }
+    .tab-btn.active { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+    .card-title { font-size: 16px; font-weight: 900; margin-bottom: 14px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
+    input, select { width: 100%; background: #07100b; border: 1px solid var(--border); color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 13px; outline: none; }
+    input:focus, select:focus { border-color: var(--emerald); }
+    .btn { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border: none; padding: 12px 18px; border-radius: 10px; font-weight: 900; font-size: 13px; cursor: pointer; width: 100%; text-align: center; }
+    .result-box { background: #07100b; border: 1px solid var(--lime); border-radius: 12px; padding: 16px; margin-top: 14px; }
+    .weed-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .weed-card { background: #07100b; border: 1px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer; transition: 0.2s; }
+    .weed-card:hover { border-color: var(--lime); }
+    .round-pill { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #07100b; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border); font-size: 12.5px; }
+    .map-simulator { height: 260px; background: #0c1811; border: 2px dashed var(--border); border-radius: 12px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 14px; cursor: pointer; }
+    .proposal-box { background: #09140e; border: 2px solid var(--lime); border-radius: 14px; padding: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-badge">🌱</div>
+        <div>
+          <h1 style="font-size:22px; font-weight:900;">TurfDoctor Pro</h1>
+          <p style="font-size:11px; color:var(--lime); font-weight:700;">Medina Lawn Care Commercial Agronomic OS &amp; Estimator</p>
+        </div>
+      </div>
+      <div class="license-badge">
+        <span>📜 ODA Licensed Applicator Mode (Ohio Dept of Agriculture)</span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-satellite')">🛰️ Satellite Measure &amp; Estimate</button>
+      <button class="tab-btn" onclick="switchTab('tab-spreader')">⚖️ Granular Spreader Calculator</button>
+      <button class="tab-btn" onclick="switchTab('tab-skid')">🚛 Liquid Skid-Tank Mixer</button>
+      <button class="tab-btn" onclick="switchTab('tab-disease')">🌿 Weed &amp; Fungus Diagnoser</button>
+      <button class="tab-btn" onclick="switchTab('tab-calendar')">📅 Medina 5-Round Program</button>
+    </div>
+
+    <!-- TAB 1: SATELLITE MEASURE & CUSTOMER ESTIMATE -->
+    <div id="tab-satellite" class="tab-pane active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>🛰️ Property Satellite Boundary Tracing</span>
+            <span style="font-size:11px; color:var(--lime);">Sub-Foot Accuracy</span>
+          </div>
+          <div class="form-group">
+            <label>Medina County Customer Address</label>
+            <input type="text" id="custAddress" value="4812 Granger Rd, Medina, OH 44256" />
+          </div>
+          <div class="map-simulator" onclick="traceProperty()">
+            <div id="mapPrompt" style="text-align:center;">
+              <div style="font-size:32px; margin-bottom:8px;">🗺️</div>
+              <strong style="color:#fff; font-size:13px;">Click to Simulate Satellite Boundary Trace</strong>
+              <p style="font-size:11px; color:var(--muted); margin-top:4px;">Auto-detects parcel lot size and subtracts roof, driveway &amp; patio</p>
+            </div>
+            <div id="mapDrawn" style="display:none; text-align:center; padding:12px;">
+              <div style="font-size:24px; color:var(--lime); margin-bottom:4px;">✅ Property Boundary Traced!</div>
+              <div style="font-size:12px; color:#e2e8f0; line-height:1.5;">
+                • Total Lot: 0.48 Acres (20,908 sq ft)<br>
+                • Roof / Footprint: -3,200 sq ft<br>
+                • Concrete Driveway &amp; Patio: -2,450 sq ft<br>
+                • <b>Net Sprayable Turf: <span style="color:var(--lime); font-size:14px; font-weight:900;">15,258 sq ft</span></b>
+              </div>
+            </div>
+          </div>
+          <button class="btn" onclick="generateProposal()">📄 Generate Medina Lawn Care Customer Proposal</button>
+        </div>
+
+        <!-- Proposal Output -->
+        <div class="card">
+          <div class="card-title">
+            <span>📋 Customer Proposal Output</span>
+            <span style="font-size:11px; color:var(--lime);">Instant SMS / Print Ready</span>
+          </div>
+          <div id="proposalContainer">
+            <p style="font-size:12px; color:var(--muted);">Trace the property on the left and tap generate to build an official proposal for the homeowner.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: GRANULAR SPREADER CALCULATOR -->
+    <div id="tab-spreader" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>⚖️ Granular Spreader &amp; N-P-K Calibration</span>
+          <span style="font-size:11px; color:var(--lime);">Lesco &amp; Scott's Dials</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="form-group">
+              <label>Lawn Area (Square Feet)</label>
+              <input type="number" id="sqftInput" value="15258" />
+            </div>
+            <div class="form-group">
+              <label>Fertilizer Grade (Analysis)</label>
+              <select id="fertGrade">
+                <option value="0.24">24-0-4 (Standard Spring/Summer Feed - 24% N)</option>
+                <option value="0.30">30-0-10 (High-Nitrogen Fall Builder - 30% N)</option>
+                <option value="0.16">16-4-8 (Starter / Aeration Recovery - 16% N)</option>
+                <option value="0.19">19-0-6 with Dimension (Crabgrass Pre-Emergent)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Application Rate (Lbs Actual N / 1k Sq Ft)</label>
+              <select id="rateN" onchange="checkOdaLimit(this.value)">
+                <option value="0.75">0.75 lbs N / 1k sq ft (Recommended Maintenance)</option>
+                <option value="1.00">1.00 lbs N / 1k sq ft (Peak Spring Green-Up)</option>
+                <option value="0.50">0.50 lbs N / 1k sq ft (Mid-Summer Stress Rate)</option>
+                <option value="1.50">1.50 lbs N / 1k sq ft (⚠️ ODA High-Risk Warning)</option>
+              </select>
+            </div>
+            <div id="odaWarning" style="display:none; background:rgba(239,68,68,0.2); border:1px solid #ef4444; color:#f87171; padding:8px 12px; border-radius:8px; font-size:11px; font-weight:800; margin-bottom:12px;">
+              ⚠️ ODA COMPLIANCE ALERT: 1.50 lbs N per 1k sq ft exceeds single-application threshold. Risk of fertilizer burn and water runoff.
+            </div>
+            <button class="btn" onclick="calcSpreader()">⚡ Compute Bag Load &amp; Dial Setting</button>
+          </div>
+          <div>
+            <div id="spreaderResults" class="result-box" style="display:none;">
+              <div style="font-size:13px; font-weight:900; color:var(--lime); margin-bottom:8px;">📊 TRUCK LOAD SPECIFICATION:</div>
+              <div id="spreaderDetails" style="font-size:12px; line-height:1.6;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: LIQUID SKID-TANK MIXER -->
+    <div id="tab-skid" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🚛 Commercial Liquid Skid-Tank Calibration (Qwen Engine)</span>
+          <span style="font-size:11px; color:var(--blue);">100/200/300 Gal Tanks</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="form-group">
+              <label>Truck Skid-Tank Size</label>
+              <select id="tankSize">
+                <option value="200">200 Gallon Commercial Tank</option>
+                <option value="300">300 Gallon Heavy Route Tank</option>
+                <option value="100">100 Gallon Compact Skid</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Spray Gun Delivery Calibration (Gallons Per 1,000 Sq Ft)</label>
+              <select id="sprayRate">
+                <option value="2.0">2.0 Gallons / 1,000 sq ft (Standard Chemlawn Gun)</option>
+                <option value="1.5">1.5 Gallons / 1,000 sq ft (Low-Volume Spray)</option>
+                <option value="3.0">3.0 Gallons / 1,000 sq ft (High-Volume Drench)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Chemical Concentrate (Herbicide / Pesticide)</label>
+              <select id="chemChoice">
+                <option value="1.5|Trimec Classic (3-Way Broadleaf)">Trimec Classic (Broadleaf Herbicide - 1.5 oz / 1k sq ft)</option>
+                <option value="0.75|Drive XLR8 (Quinclorac Crabgrass)">Drive XLR8 Quinclorac (Post-Emergent - 0.75 oz / 1k sq ft)</option>
+                <option value="0.25|Acelepryn Grub Control">Acelepryn (Grub Preventative - 0.25 oz / 1k sq ft)</option>
+              </select>
+            </div>
+            <button class="btn" style="background:linear-gradient(135deg, #0284c7, #0d9488);" onclick="calcSkidTank()">⚡ Compute Tank Batch Mix</button>
+          </div>
+          <div>
+            <div id="skidResults" class="result-box" style="display:none; border-color:var(--blue);">
+              <div style="font-size:13px; font-weight:900; color:var(--blue); margin-bottom:8px;">🧪 LIQUID BATCH RECIPE:</div>
+              <div id="skidDetails" style="font-size:12px; line-height:1.6;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: WEED & FUNGUS DIAGNOSTIC -->
+    <div id="tab-disease" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🌿 Ohio Weed &amp; Fungus Diagnostic Protocols</span>
+          <span style="font-size:11px; color:var(--lime);">ODA Compliant Active Ingredients</span>
+        </div>
+        <div class="weed-grid">
+          <div class="weed-card" onclick="diagnoseIssue('Crabgrass', 'Pre-Emergent: Dithiopyr (Dimension) in April. Post-Emergent: Quinclorac (Drive XLR8) with methylated seed oil.')">
+            <strong style="color:#fff; font-size:12px;">🌾 Crabgrass</strong><br><small style="color:var(--muted); font-size:10px;">Annual Grass</small>
+          </div>
+          <div class="weed-card" onclick="diagnoseIssue('Brown Patch Fungus', 'Fungicide Protocol: Azoxystrobin (Heritage) or Propiconazole. Reduce evening irrigation; avoid excessive nitrogen in July.')">
+            <strong style="color:#fff; font-size:12px;">🍄 Brown Patch</strong><br><small style="color:var(--muted); font-size:10px;">Summer Fungus</small>
+          </div>
+          <div class="weed-card" onclick="diagnoseIssue('White Grubs', 'Preventative: Chlorantraniliprole (Acelepryn) in June. Curative: Trichlorfon (Dylox) with immediate 1/2 inch irrigation.')">
+            <strong style="color:#fff; font-size:12px;">🪲 White Grubs</strong><br><small style="color:var(--muted); font-size:10px;">Root Destroyer</small>
+          </div>
+          <div class="weed-card" onclick="diagnoseIssue('Creeping Charlie (Ground Ivy)', 'Herbicidal Control: Triclopyr (Turflon Ester) in fall during active carbohydrate root transfer.')">
+            <strong style="color:#fff; font-size:12px;">🍃 Ground Ivy</strong><br><small style="color:var(--muted); font-size:10px;">Hard-to-Kill</small>
+          </div>
+          <div class="weed-card" onclick="diagnoseIssue('Dollar Spot', 'Fungicide Protocol: Boscalid or Myclobutanil. Increase nitrogen fertility to help turf outgrow mycelium lesions.')">
+            <strong style="color:#fff; font-size:12px;">🪙 Dollar Spot</strong><br><small style="color:var(--muted); font-size:10px;">Fungal Blight</small>
+          </div>
+          <div class="weed-card" onclick="diagnoseIssue('Dandelion / Clover', 'Broadleaf Herbicide: 3-Way Mix (2,4-D + Dicamba + Mecoprop-p). Apply when morning dew dries.')">
+            <strong style="color:#fff; font-size:12px;">🌼 Dandelion</strong><br><small style="color:var(--muted); font-size:10px;">Broadleaf Weed</small>
+          </div>
+        </div>
+        <div id="diagResult" class="result-box" style="display:none; margin-top:14px;">
+          <div id="diagTitle" style="font-size:12px; font-weight:900; color:#38bdf8; margin-bottom:4px;"></div>
+          <div id="diagBody" style="font-size:11.5px; color:#e2e8f0; line-height:1.5;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: MEDINA 5-ROUND CALENDAR -->
+    <div id="tab-calendar" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>📅 Medina Lawn Care — Commercial 5-Round Agronomic Schedule</span>
+          <span style="font-size:11px; color:var(--lime);">Turnkey Business Model</span>
+        </div>
+        <div class="round-pill">
+          <div><strong>Round 1 (Early Spring - April):</strong> Pre-Emergent Crabgrass Barrier + High-Quick N Green-Up</div>
+          <span style="color:var(--lime); font-weight:800;">Target: Soil Temp 55°F</span>
+        </div>
+        <div class="round-pill">
+          <div><strong>Round 2 (Late Spring - May/June):</strong> Broadleaf Weed Knockout (2,4-D) + Controlled-Release N</div>
+          <span style="color:var(--lime); font-weight:800;">Weed Eradication</span>
+        </div>
+        <div class="round-pill">
+          <div><strong>Round 3 (Mid Summer - July):</strong> Grub Prevention (Acelepryn) + Slow-Release Iron &amp; Potassium</div>
+          <span style="color:var(--gold); font-weight:800;">Drought Defense</span>
+        </div>
+        <div class="round-pill">
+          <div><strong>Round 4 (Early Fall - Sept):</strong> Core Aeration &amp; Overseeding + Balanced Starter Fertilizer</div>
+          <span style="color:var(--lime); font-weight:800;">Peak Recovery</span>
+        </div>
+        <div class="round-pill">
+          <div><strong>Round 5 (Late Fall - Nov):</strong> Heavy Potassium Winterizer (Root carbohydrate storage)</div>
+          <span style="color:#38bdf8; font-weight:800;">Winter Hardiness</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function traceProperty() {
+      document.getElementById('mapPrompt').style.display = 'none';
+      document.getElementById('mapDrawn').style.display = 'block';
+    }
+
+    function generateProposal() {
+      const container = document.getElementById('proposalContainer');
+      const addr = document.getElementById('custAddress').value;
+      const sqFt = 15258;
+      const pricePerRound = Math.max(55, Math.round((sqFt / 1000) * 4.80));
+      const annualTotal = pricePerRound * 5;
+      const prepayDiscount = Math.round(annualTotal * 0.90);
+
+      container.innerHTML = '<div class="proposal-box">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1a3325; padding-bottom:10px; margin-bottom:12px;">' +
+          '<div><strong style="color:#fff; font-size:16px;">MEDINA LAWN CARE</strong><br><small style="color:var(--muted); font-size:11px;">Licensed Applicator #ODA-44256 • Medina, OH</small></div>' +
+          '<div style="text-align:right;"><span style="color:var(--lime); font-weight:900; font-size:18px;">$' + pricePerRound + '</span><small style="color:var(--muted); display:block; font-size:10px;">/ treatment</small></div>' +
+        '</div>' +
+        '<div style="font-size:12px; color:#e2e8f0; line-height:1.6; margin-bottom:14px;">' +
+          '• <b>Property Address:</b> ' + addr + '<br>' +
+          '• <b>Verified Sprayable Turf:</b> ' + sqFt.toLocaleString() + ' sq ft<br>' +
+          '• <b>Program:</b> 5-Round Professional Weed &amp; Feed Program<br>' +
+          '• <b>Includes:</b> Crabgrass Pre-Emergent, Broadleaf Weed Control, Grub Defense, Fall Recovery' +
+        '</div>' +
+        '<div style="background:#07100b; border:1px solid #1a3325; border-radius:10px; padding:12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">' +
+          '<div><div style="font-size:11px; color:var(--muted);">Annual Pay-in-Advance (10% Off)</div><strong style="color:var(--lime); font-size:16px;">$' + prepayDiscount + ' / year</strong></div>' +
+          '<div><div style="font-size:11px; color:var(--muted);">Pay-As-You-Go</div><strong style="color:#fff; font-size:14px;">$' + pricePerRound + ' / round</strong></div>' +
+        '</div>' +
+        '<button class="btn" onclick="alert(\'📲 Official Medina Lawn Care Estimate dispatched via SMS to customer!\')">📱 Text Official Proposal to Homeowner</button>' +
+      '</div>';
+    }
+
+    function checkOdaLimit(val) {
+      const warn = document.getElementById('odaWarning');
+      warn.style.display = (parseFloat(val) > 1.0) ? 'block' : 'none';
+    }
+
+    function calcSpreader() {
+      const sqFt = parseFloat(document.getElementById('sqftInput').value);
+      const nPercent = parseFloat(document.getElementById('fertGrade').value);
+      const targetN = parseFloat(document.getElementById('rateN').value);
+
+      const lbsProductPer1k = targetN / nPercent;
+      const totalLbsNeeded = (sqFt / 1000) * lbsProductPer1k;
+      const bagsNeeded50lb = (totalLbsNeeded / 50).toFixed(1);
+
+      document.getElementById('spreaderResults').style.display = 'block';
+      document.getElementById('spreaderDetails').innerHTML =
+        '• <b>Net Turf Area:</b> ' + sqFt.toLocaleString() + ' sq ft<br>' +
+        '• <b>Application Rate:</b> ' + lbsProductPer1k.toFixed(2) + ' lbs of granular fertilizer per 1,000 sq ft<br>' +
+        '• <b>Total Product Needed:</b> ' + totalLbsNeeded.toFixed(1) + ' lbs total<br>' +
+        '• <b>50-lb Bags to Load on Truck:</b> ' + bagsNeeded50lb + ' bags (load ' + Math.ceil(bagsNeeded50lb) + ' full bags)<br>' +
+        '• <b>Lesco Commercial Spreader:</b> Dial <b>#15 / Letter G</b><br>' +
+        '• <b>Scott\'s Commercial Pro:</b> Dial <b>#4 3/4</b>';
+    }
+
+    function calcSkidTank() {
+      const tankGal = parseFloat(document.getElementById('tankSize').value);
+      const sprayGpm = parseFloat(document.getElementById('sprayRate').value);
+      const [rateOz, chemName] = document.getElementById('chemChoice').value.split('|');
+      const ozPer1k = parseFloat(rateOz);
+
+      const coverageSqFt = (tankGal / sprayGpm) * 1000;
+      const totalOzNeeded = (coverageSqFt / 1000) * ozPer1k;
+      const totalGalNeeded = (totalOzNeeded / 128).toFixed(2);
+
+      document.getElementById('skidResults').style.display = 'block';
+      document.getElementById('skidDetails').innerHTML =
+        '• <b>Chemical Target:</b> ' + chemName + '<br>' +
+        '• <b>Tank Capacity:</b> ' + tankGal + ' Gallons (' + sprayGpm + ' gal/1k delivery)<br>' +
+        '• <b>Total Acreage Covered by Tank:</b> ' + (coverageSqFt / 43560).toFixed(2) + ' Acres (' + coverageSqFt.toLocaleString() + ' sq ft)<br>' +
+        '• <b>Chemical Concentrate to Pour in Tank:</b> <span style="color:#38bdf8; font-weight:900; font-size:14px;">' + totalOzNeeded.toFixed(1) + ' fl oz (' + totalGalNeeded + ' Gallons)</span><br>' +
+        '• <b>Mixing Order:</b> Fill tank 1/2 with water ➔ Start mechanical agitation ➔ Add ' + totalGalNeeded + ' gal ' + chemName + ' ➔ Top off with water.';
+    }
+
+    function diagnoseIssue(title, prescription) {
+      const box = document.getElementById('diagResult');
+      const t = document.getElementById('diagTitle');
+      const b = document.getElementById('diagBody');
+      box.style.display = 'block';
+      t.innerHTML = '🔍 ' + title + ' Treatment Protocol:';
+      b.innerHTML = prescription;
+    }
+  </script>
+</body>
+</html>

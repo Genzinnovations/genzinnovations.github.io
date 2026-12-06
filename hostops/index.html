@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HostOps — Airbnb Turnover Dispatch & Damage Escrow Guard</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --border: #1e293b;
+      --rose: #f43f5e;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 60px; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 20px 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #e11d48, #f43f5e); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 16px rgba(244, 63, 94, 0.3); }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .stat-card small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; }
+    .stat-card strong { font-size: 24px; font-weight: 900; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 24px; }
+    .card-title { font-size: 17px; font-weight: 800; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px 12px; background: #090e17; color: var(--muted); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge.green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid #10b981; }
+    .badge.amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid #f59e0b; }
+    .badge.rose { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid #f43f5e; }
+    .btn { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .photo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; }
+    .photo-box { height: 80px; background: #090e17; border: 1px dashed #334155; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-badge">🏡</div>
+        <div>
+          <h1 style="font-size:22px; font-weight:900;">HostOps</h1>
+          <p style="font-size:11px; color:var(--rose); font-weight:700;">Airbnb &amp; VRBO Turnover Dispatch &amp; Damage Escrow Guard</p>
+        </div>
+      </div>
+      <div style="background:rgba(244,63,94,0.15); border:1px solid #f43f5e; color:#fb7185; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:800;">
+        ⚡ iCal Auto-Sync: 8 Properties Connected
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <small>Total Short-Term Rentals</small>
+        <strong style="color:var(--blue);">8 Units</strong>
+      </div>
+      <div class="stat-card">
+        <small>Today's Turnovers</small>
+        <strong style="color:var(--rose);">3 Turnovers</strong>
+      </div>
+      <div class="stat-card">
+        <small>Ready for Check-In (4PM)</small>
+        <strong style="color:var(--green);">2 Inspected</strong>
+      </div>
+      <div class="stat-card">
+        <small>Damage Escrow Saved</small>
+        <strong style="color:#34d399;">$1,850 Claimed</strong>
+      </div>
+    </div>
+
+    <!-- Live Turnover Queue -->
+    <div class="card">
+      <div class="card-title">
+        <span>⏱️ Today's Turnover Window (10:00 AM Check-Out ➔ 4:00 PM Check-In)</span>
+        <button class="btn" onclick="alert('⚡ Auto-sync with Airbnb & VRBO iCal feeds verified. All cleaner notifications dispatched.')">🔄 Sync AirDNA &amp; iCal</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>Departing Guest</th>
+            <th>Cleaner Assigned</th>
+            <th>Turnover Status</th>
+            <th>Photo Proof &amp; Escrow</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>The Lakehouse Chalet</strong><br><small style="color:var(--muted);">Medina Lakefront • Unit #1</small></td>
+            <td>John D. (Out 10:00 AM)</td>
+            <td>Elena Cleaners LLC</td>
+            <td><span class="badge green">🟢 100% Inspected &amp; Clean</span></td>
+            <td><button class="btn" onclick="viewPhotoProof('The Lakehouse Chalet', '5/5 Photos Verified • No Damage')">View 5 Photos</button></td>
+          </tr>
+          <tr>
+            <td><strong>Historic Downtown Loft</strong><br><small style="color:var(--muted);">Public Square • Unit #4B</small></td>
+            <td>Claire M. (Out 10:30 AM)</td>
+            <td>SparklePro Cleaning</td>
+            <td><span class="badge amber">🟡 In Progress (Cleaning)</span></td>
+            <td><button class="btn" style="background:#b45309;" onclick="alert('Cleaner is currently uploading time-stamped room photos...')">In Progress</button></td>
+          </tr>
+          <tr>
+            <td><strong>Canyon View Cabin</strong><br><small style="color:var(--muted);">Hinkley Ridge • Unit #2</small></td>
+            <td>Brad K. (Out 10:00 AM)</td>
+            <td>RapidTurn Services</td>
+            <td><span class="badge rose">🔴 Damage Flagged</span></td>
+            <td><button class="btn" style="background:#991b1b;" onclick="viewPhotoProof('Canyon View Cabin', '⚠️ DAMAGE DETECTED: Burn mark on kitchen counter. Time-stamped photo uploaded by cleaner. $250 claim generated for Airbnb AirCover!')">View Claim ($250)</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mandatory 5-Point Photo Proof Checklist -->
+    <div class="card">
+      <div class="card-title">
+        <span>📸 The 5-Point Damage Escrow Checklist (Cleaner Payout Gated)</span>
+        <span style="font-size:11.5px; color:var(--muted);">Cleaners cannot be paid until all 5 photos pass</span>
+      </div>
+      <p style="font-size:12px; color:var(--muted);">Every photo is GPS and time-stamped to provide 100% bulletproof evidence for Airbnb AirCover and VRBO deposit retentions.</p>
+      <div class="photo-grid">
+        <div class="photo-box"><span>🛏️ Master Bed</span><span style="color:#34d399; font-weight:800;">✓ Verified</span></div>
+        <div class="photo-box"><span>🚿 Bathroom</span><span style="color:#34d399; font-weight:800;">✓ Verified</span></div>
+        <div class="photo-box"><span>🍳 Kitchen/Stove</span><span style="color:#34d399; font-weight:800;">✓ Verified</span></div>
+        <div class="photo-box"><span>🛋️ Living Room</span><span style="color:#34d399; font-weight:800;">✓ Verified</span></div>
+        <div class="photo-box"><span>🔑 Key Lockbox</span><span style="color:#34d399; font-weight:800;">✓ Verified</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function viewPhotoProof(property, msg) {
+      alert('🏡 ' + property + '\n\n' + msg);
+    }
+  </script>
+</body>
+</html>

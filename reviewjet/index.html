@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReviewJet Pro — Autonomous Google Review Harvester &amp; Reputation Shield</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --gold: #f59e0b;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 60px; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 20px 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #0284c7, #2563eb); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 16px rgba(56, 189, 248, 0.3); }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .stat-card small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; }
+    .stat-card strong { font-size: 24px; font-weight: 900; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 24px; }
+    .card-title { font-size: 17px; font-weight: 800; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px 12px; background: #090e17; color: var(--muted); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge.green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid #10b981; }
+    .badge.gold { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid #f59e0b; }
+    .btn { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 800; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .star-btn { font-size: 28px; cursor: pointer; filter: grayscale(1); transition: 0.2s; }
+    .star-btn.active { filter: grayscale(0); }
+    /* Doorstep QR Modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; padding: 20px; }
+    .qr-box { max-width: 440px; margin: 50px auto; background: #131b2e; border: 2px solid var(--accent); border-radius: 20px; padding: 30px; text-align: center; }
+    .qr-code-graphic { width: 220px; height: 220px; margin: 0 auto 16px auto; background: #fff; border-radius: 16px; padding: 14px; display: flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-badge">⭐</div>
+        <div>
+          <h1 style="font-size:22px; font-weight:900;">ReviewJet Pro</h1>
+          <p style="font-size:11px; color:var(--accent); font-weight:700;">Google Maps Review Harvester, Doorstep QR &amp; 1-Star Intercept Shield</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn" style="background:linear-gradient(135deg, #10b981, #059669);" onclick="openDoorstepQr()">
+          <span>📱</span> <span>Tech Doorstep QR Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <small>Total Review Requests</small>
+        <strong style="color:var(--accent);">428</strong>
+      </div>
+      <div class="stat-card">
+        <small>5-Star Reviews Generated</small>
+        <strong style="color:var(--green);">142 ⭐</strong>
+      </div>
+      <div class="stat-card">
+        <small>Negative Intercepts (Saved)</small>
+        <strong style="color:var(--gold);">11 Caught</strong>
+      </div>
+      <div class="stat-card">
+        <small>Google Maps Rating</small>
+        <strong style="color:#fbbf24;">4.9 ★ (Medina #1)</strong>
+      </div>
+    </div>
+
+    <!-- AI Review Reply Generator Card (SEO Booster) -->
+    <div class="card">
+      <div class="card-title">
+        <span>🤖 1-Click AI Local SEO Review Reply Drafter</span>
+        <span style="font-size:11.5px; color:var(--accent);">Boosts Google Maps Algorithm</span>
+      </div>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">
+        Google prioritizes businesses that reply quickly with localized keywords. Click to draft an instant keyword-optimized response:
+      </p>
+
+      <div style="background:#090e17; border-radius:12px; padding:16px; margin-bottom:12px;">
+        <div style="font-size:12px; color:#fff; font-weight:800; margin-bottom:4px;">New Review from Dave Kowalski (5 Stars):</div>
+        <p style="font-size:12px; color:var(--muted); font-style:italic;">"Jaime and Tyler came out to our home in Brunswick. Very professional, sprayed the perimeter and took care of our wasp problem immediately."</p>
+      </div>
+
+      <button class="btn" onclick="draftAiReply()">⚡ Generate Local SEO Reply</button>
+
+      <div id="aiReplyBox" style="display:none; background:#0c1811; border:1px solid var(--green); border-radius:12px; padding:16px; margin-top:14px;">
+        <div style="font-size:11.5px; font-weight:800; color:#34d399; margin-bottom:6px;">✅ AI Generated Local SEO Reply (Ready to post):</div>
+        <p id="replyText" style="font-size:12.5px; color:#e2e8f0; line-height:1.5;"></p>
+        <button class="btn" style="background:#10b981; margin-top:10px; padding:6px 14px; font-size:11px;" onclick="alert('Copied to clipboard and dispatched to Google Business Profile API!')">📋 1-Click Post to Google Profile</button>
+      </div>
+    </div>
+
+    <!-- Smart Negative Intercept Simulator -->
+    <div class="card">
+      <div class="card-title">
+        <span>🛡️ The "Smart Negative Intercept" Engine</span>
+        <span style="font-size:11.5px; color:var(--accent);">Zero Negative Stars Touch Google</span>
+      </div>
+      <div style="background:#090e17; border-radius:12px; padding:18px; text-align:center;">
+        <div style="font-size:13px; font-weight:800; margin-bottom:10px;">"How was your service with Medina Pest &amp; Lawn Care today?"</div>
+        <div style="display:flex; justify-content:center; gap:14px; margin-bottom:14px;">
+          <span class="star-btn" onclick="testRating(1)">⭐</span>
+          <span class="star-btn" onclick="testRating(2)">⭐</span>
+          <span class="star-btn" onclick="testRating(3)">⭐</span>
+          <span class="star-btn" onclick="testRating(4)">⭐</span>
+          <span class="star-btn" onclick="testRating(5)">⭐</span>
+        </div>
+        <div id="interceptResult" style="font-size:12.5px; font-weight:700; color:var(--accent); min-height:24px;">Tap a star to simulate customer response</div>
+      </div>
+    </div>
+
+    <!-- Doorstep QR Modal -->
+    <div id="qrModal" class="modal-overlay" onclick="closeDoorstepQr()">
+      <div class="qr-box" onclick="event.stopPropagation()">
+        <div style="font-size:18px; font-weight:900; color:#fff; margin-bottom:4px;">Scan to Review on Google</div>
+        <div style="font-size:12px; color:var(--accent); font-weight:700; margin-bottom:16px;">Medina Pest &amp; Lawn Care</div>
+
+        <div class="qr-code-graphic">
+          <!-- Stylized QR Code SVG -->
+          <svg viewBox="0 0 100 100" width="100%" height="100%">
+            <rect width="100" height="100" fill="#ffffff"/>
+            <!-- Corner Anchors -->
+            <rect x="10" y="10" width="25" height="25" fill="#0b0f19" rx="4"/>
+            <rect x="14" y="14" width="17" height="17" fill="#ffffff" rx="2"/>
+            <rect x="18" y="18" width="9" height="9" fill="#0b0f19" rx="1"/>
+            
+            <rect x="65" y="10" width="25" height="25" fill="#0b0f19" rx="4"/>
+            <rect x="69" y="14" width="17" height="17" fill="#ffffff" rx="2"/>
+            <rect x="73" y="18" width="9" height="9" fill="#0b0f19" rx="1"/>
+            
+            <rect x="10" y="65" width="25" height="25" fill="#0b0f19" rx="4"/>
+            <rect x="14" y="69" width="17" height="17" fill="#ffffff" rx="2"/>
+            <rect x="18" y="73" width="9" height="9" fill="#0b0f19" rx="1"/>
+
+            <!-- Data Dots -->
+            <rect x="42" y="15" width="6" height="6" fill="#0b0f19"/>
+            <rect x="52" y="22" width="6" height="6" fill="#0284c7"/>
+            <rect x="42" y="32" width="6" height="6" fill="#0b0f19"/>
+            <rect x="22" y="45" width="6" height="6" fill="#0b0f19"/>
+            <rect x="35" y="52" width="6" height="6" fill="#0284c7"/>
+            <rect x="50" y="50" width="12" height="12" fill="#0b0f19" rx="2"/>
+            <rect x="70" y="45" width="6" height="6" fill="#0b0f19"/>
+            <rect x="80" y="55" width="6" height="6" fill="#0b0f19"/>
+            <rect x="45" y="75" width="6" height="6" fill="#0b0f19"/>
+            <rect x="65" y="70" width="8" height="8" fill="#0284c7"/>
+            <rect x="80" y="80" width="8" height="8" fill="#0b0f19"/>
+          </svg>
+        </div>
+
+        <div style="font-size:12px; color:#e2e8f0; margin-bottom:14px;">
+          Hold your iPhone or Android camera up to scan.<br>
+          <span style="color:var(--green); font-weight:800;">⚡ Deep-links directly into native Google Maps app!</span>
+        </div>
+
+        <button class="btn" style="background:#1e293b; color:#fff;" onclick="closeDoorstepQr()">Close QR Window</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openDoorstepQr() {
+      document.getElementById('qrModal').style.display = 'block';
+    }
+    function closeDoorstepQr() {
+      document.getElementById('qrModal').style.display = 'none';
+    }
+
+    function testRating(stars) {
+      const res = document.getElementById('interceptResult');
+      if (stars >= 4) {
+        res.innerHTML = '<span style="color:#34d399;">🟢 5-STAR RATING DETECTED: Deep-linking customer straight into native Google Maps app with 5 stars pre-selected. Zero browser login required!</span>';
+      } else {
+        res.innerHTML = '<span style="color:#fbbf24;">🛡️ NEGATIVE REVIEW INTERCEPTED: Customer routes to private feedback form: <i>"We apologize! How can owner Jaime make this right?"</i> — Private SMS sent to Jaime. ZERO negative stars touch Google Maps!</span>';
+      }
+    }
+
+    function draftAiReply() {
+      const box = document.getElementById('aiReplyBox');
+      const text = document.getElementById('replyText');
+      box.style.display = 'block';
+      text.innerText = '"Hi Dave! Thank you for choosing Medina Pest & Lawn Care. Tyler and our team were glad to protect your home and eliminate the wasp nest in Brunswick, OH. Please give us a call if you ever need perimeter or lawn service again!"';
+    }
+  </script>
+</body>
+</html>
