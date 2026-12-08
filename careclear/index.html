@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>CareClear — Simple Medicare & Medicaid Navigator for Seniors</title>
   <style>
     :root {
@@ -21,6 +21,16 @@
       --font-scale: 1;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button, select, input, .btn, .card, .action-btn, .pill {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 44px;
+    }
+
     body {
       background: var(--bg);
       color: #1e293b;
@@ -406,6 +416,13 @@
   </div>
 
   <script>
+    // iOS Safari Web Speech Unlock on First User Touch
+    document.addEventListener('touchstart', function unlockSpeech() {
+      if (window.speechSynthesis) {
+        window.speechSynthesis.resume();
+      }
+    }, { once: true, passive: true });
+
     const COVERED_DATA = [
       {
         name: "👁️ Cataract Surgery",
