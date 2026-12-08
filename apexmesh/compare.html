@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Side-by-Side: Cardo Connect vs. ApexMesh™</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #090d14;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 60px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .header {
+      text-align: center;
+      padding: 30px 16px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: #0d121c;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: rgba(255, 42, 84, 0.15);
+      color: #ff2a54;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      border: 1px solid rgba(255, 42, 84, 0.3);
+    }
+    h1 {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+    .subtext {
+      color: #94a3b8;
+      font-size: 14px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+    .side-by-side-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    @media (max-width: 860px) {
+      .side-by-side-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .app-card {
+      background: #111723;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .app-header {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .app-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .app-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+    .tag-cardo {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .tag-apex {
+      background: linear-gradient(135deg, #ff2a54, #ff6b3d);
+      color: #ffffff;
+    }
+    .phone-viewport {
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0b0f17;
+      min-height: 480px;
+    }
+    .phone-mockup {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 36px;
+      padding: 24px 18px;
+      border: 8px solid #1e293b;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    .mockup-apex {
+      background: #0a0d14;
+      color: #f1f5f9;
+      border: 8px solid #1e293b;
+    }
+    .mockup-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .mockup-ride-btn {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .mockup-ride-btn-apex {
+      background: linear-gradient(135deg, #161f30, #111723);
+      border: 1.5px solid #2a374f;
+      color: #f1f5f9;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .mockup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .mockup-tile {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 24px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .mockup-tile-apex {
+      background: #121722;
+      border: 1.5px solid #1c2436;
+      color: #f1f5f9;
+    }
+    .tile-icon {
+      font-size: 32px;
+    }
+    .phone-img-wrap {
+      width: 100%;
+      max-width: 320px;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .phone-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .analysis-body {
+      padding: 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      background: #111723;
+      flex: 1;
+    }
+    .analysis-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .analysis-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .analysis-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+    .analysis-list li span.bullet {
+      color: #10b981;
+      font-weight: 900;
+    }
+    .analysis-list li span.warn {
+      color: #f59e0b;
+      font-weight: 900;
+    }
+
+    /* Comparison Table */
+    .table-section {
+      background: #111723;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 24px 20px;
+    }
+    .table-section h2 {
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .table-section p {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-bottom: 20px;
+    }
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .comp-table th {
+      text-align: left;
+      padding: 12px 14px;
+      background: #0d121c;
+      color: #cbd5e1;
+      font-weight: 800;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .comp-table td {
+      padding: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      vertical-align: top;
+      color: #94a3b8;
+    }
+    .comp-table td.feature {
+      font-weight: 800;
+      color: #f1f5f9;
+      width: 25%;
+    }
+    .comp-table td.cardo {
+      width: 37.5%;
+    }
+    .comp-table td.apex {
+      width: 37.5%;
+      color: #e2e8f0;
+      background: rgba(255, 42, 84, 0.03);
+    }
+    .win-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 6px;
+    }
+    .btn-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff2a54, #ff6b3d);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="badge">SOP-07 Benchmark Analysis</div>
+    <h1>Cardo Connect vs. ApexMesh™</h1>
+    <p class="subtext">Detailed UX layout comparison, glove-friendly ergonomics, and the competitive moat features engineered for Roger.</p>
+    <a href="/apexmesh/" class="btn-live">👉 Launch Live ApexMesh App</a>
+  </div>
+
+  <div class="container">
+    <div class="side-by-side-grid">
+      
+      <!-- Cardo Side -->
+      <div class="app-card">
+        <div class="app-header">
+          <div class="app-title">Cardo Connect (Official App)</div>
+          <span class="app-tag tag-cardo">Market Leader ($280–$400)</span>
+        </div>
+        <div class="phone-viewport">
+          <div class="phone-img-wrap">
+            <img src="cardo_connect_reference.png" alt="Cardo Connect App UI" />
+          </div>
+        </div>
+        <div class="analysis-body">
+          <div class="analysis-title">🔍 Cardo UX Architecture (What Works):</div>
+          <ul class="analysis-list">
+            <li><span class="bullet">✓</span> <strong>Glove-Friendly Touch Targets:</strong> 4 massive square buttons + 1 top riding mode banner, perfectly sized for leather riding gloves.</li>
+            <li><span class="bullet">✓</span> <strong>Color Coding:</strong> Instant peripheral vision recognition — Phone (Green), Intercom (Blue), Music (Magenta), FM Radio (Orange).</li>
+            <li><span class="bullet">✓</span> <strong>Persistent Status:</strong> Battery meter, paired device name ("Cardo Freecom"), and current track shown at all times.</li>
+            <li><span class="warn">⚠</span> <strong>The Limitations:</strong> 100% closed hardware ecosystem. Cannot talk to Sena riders over mesh. Zero police radar/speed trap awareness. No private scout whisper mode.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ApexMesh Side -->
+      <div class="app-card">
+        <div class="app-header">
+          <div class="app-title">ApexMesh™ (GenZ Innovations)</div>
+          <span class="app-tag tag-apex">Our Bespoke Software Moat</span>
+        </div>
+        <div class="phone-viewport">
+          <div class="phone-mockup mockup-apex">
+            <div class="mockup-top">
+              <span style="color: #ff2a54;">APEX MESH v1.2</span>
+              <span style="color: #10b981;">● 4 RIDERS ACTIVE</span>
+            </div>
+            <div class="mockup-ride-btn mockup-ride-btn-apex">
+              <span>🏍️</span>
+              <span>PACK COCKPIT (70+ MPH)</span>
+            </div>
+            <div class="mockup-grid">
+              <div class="mockup-tile mockup-tile-apex">
+                <span class="tile-icon" style="color: #10b981;">📞</span>
+                <span style="color: #10b981;">PHONE</span>
+              </div>
+              <div class="mockup-tile mockup-tile-apex">
+                <span class="tile-icon" style="color: #00d2ff;">📡</span>
+                <span style="color: #00d2ff;">MESH COMMS</span>
+              </div>
+              <div class="mockup-tile mockup-tile-apex">
+                <span class="tile-icon" style="color: #ff2a54;">🎵</span>
+                <span style="color: #ff2a54;">MUSIC -80%</span>
+              </div>
+              <div class="mockup-tile mockup-tile-apex">
+                <span class="tile-icon" style="color: #f59e0b;">🚨</span>
+                <span style="color: #f59e0b;">RADAR HUD</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="analysis-body">
+          <div class="analysis-title">🚀 How ApexMesh Wins (Our Defensible Moats):</div>
+          <ul class="analysis-list">
+            <li><span class="bullet">★</span> <strong>Adopted Familiar Layout:</strong> Mirrored Cardo's 4-quadrant muscle memory so riders never have to re-learn how to tap on handlebars.</li>
+            <li><span class="bullet">★</span> <strong>Universal Bridge:</strong> Cross-connects Cardo and Sena riders into a single seamless mesh via WebRTC audio bridge.</li>
+            <li><span class="bullet">★</span> <strong>Waze Police Radar Audio HUD:</strong> Automatically warns riders of speed traps, radar, and road debris 0.5 miles ahead directly in helmet speakers.</li>
+            <li><span class="bullet">★</span> <strong>-32dB Wind Squelch &amp; 80% Music Ducking:</strong> AI voice gate filters out heavy highway wind noise; auto-ducks Spotify volume when a rider speaks.</li>
+            <li><span class="bullet">★</span> <strong>1-Tap Private Whisper:</strong> Isolates comms between Lead Rider and Scout without leaving the pack channel.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Feature Comparison Table -->
+    <div class="table-section">
+      <h2>Deep Competitive Matrix: Cardo Connect vs. ApexMesh™</h2>
+      <p>Why Roger's product can disrupt the $1.2B motorcycle audio accessories market:</p>
+
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Cardo Connect (Hardware Lock-In)</th>
+            <th>ApexMesh™ (Software First &amp; Universal)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="feature">Core Layout &amp; Glove Usability</td>
+            <td class="cardo">4-Quadrant Grid + Top Riding Banner (Industry Standard)</td>
+            <td class="apex">Exact 4-Quadrant Spatial Layout + Night OLED High-Contrast Mode <span class="win-badge">TIE / FAMILIAR</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Hardware Interoperability</td>
+            <td class="cardo">Locked to Cardo units only ($250–$400 each). Incompatible with Sena mesh.</td>
+            <td class="apex">Universal software mesh — Bridges Cardo, Sena, and standard Bluetooth headsets seamlessly. <span class="win-badge">APEX WIN</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Highway Noise Squelch</td>
+            <td class="cardo">Fixed hardware DSP noise gate (struggles at 75+ MPH with wind buffet).</td>
+            <td class="apex">Dynamic -32dB AI VOX threshold tuned for 70+ MPH highway buffeting. <span class="win-badge">APEX WIN</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Music Volume Management</td>
+            <td class="cardo">Static audio parallel mixing (often drowns out quiet voices).</td>
+            <td class="apex">Intelligent 80% music ducking with 1.2s smooth return envelope. <span class="win-badge">APEX WIN</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Road Safety &amp; Police Radar</td>
+            <td class="cardo">None. Zero GPS hazard warnings or speed trap integration.</td>
+            <td class="apex">Live crowd hazard pins + Waze police radar audio broadcast 0.5 miles ahead. <span class="win-badge">KILLER MOAT</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Pack Sub-Channels</td>
+            <td class="cardo">Requires pulling over and navigating deep smartphone menus.</td>
+            <td class="apex">1-Tap "Private Whisper" toggle with Scout or Sweep rider from the main cockpit. <span class="win-badge">APEX WIN</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Cost to Consumer</td>
+            <td class="cardo">$279 – $449 per rider for hardware units.</td>
+            <td class="apex">Runs on existing smartphones &amp; existing helmets ($0 hardware cost, $4.99/mo or $29 lifetime). <span class="win-badge">10x PRICE ADVANTAGE</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</body>
+</html>
