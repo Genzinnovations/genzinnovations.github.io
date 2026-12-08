@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>DatePickerPro — Native Shopify Checkout Delivery & Pickup Date Picker</title>
   <style>
     :root {
@@ -19,6 +19,17 @@
       --danger: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button, select, input, .cal-day, .slot-pill, .btn, .mode-pill {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     body {
       background: var(--bg);
       color: var(--text);

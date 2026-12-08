@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ChillSentry — 24/7 Emergency Commercial Refrigeration & Walk-In Dispatch</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -21,6 +21,15 @@
       --green: #10b981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button, select, input, .btn, .card, .stat-card {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       background: var(--bg);
       color: var(--text);
@@ -446,7 +455,7 @@
       const restPos = [41.4880, -81.7950];
       const techPos = [41.5050, -81.7000];
 
-      map = L.map('techMap').setView([41.498, -81.745], 12);
+      map = L.map('techMap', { tap: false, touchZoom: true, tapTolerance: 15 }).setView([41.498, -81.745], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap'
       }).addTo(map);
