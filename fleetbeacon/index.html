@@ -2,9 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>FleetBeacon — Zero-Hardware Contractor Fleet & Vehicle Tracker</title>
   <style>
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button, select, input, .btn, .card {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     :root {
       --bg: #090e17;
       --card: #111a2d;
