@@ -303,7 +303,39 @@
         <span style="font-size:10.5px; color:#8b949e;">Local High Scores</span>
       </div>
       <div id="leaderboardList"></div>
+    
+    <!-- Cooper's Fart Roast & Comment Board -->
+    <div class="leader-card" style="margin-top: 24px; border-color: var(--neon-yellow);">
+      <div class="leader-header" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h2 style="font-size: 20px; color: var(--neon-yellow); margin-bottom: 2px;">💬 COOPER'S ROAST BOARD</h2>
+          <div style="font-size: 11px; color: var(--subtext);">Leave a roast comment on recent farts!</div>
+        </div>
+        <span style="font-size: 24px;">👑</span>
+      </div>
+
+      <!-- Add Comment Form -->
+      <div style="background: #090d13; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin: 14px 0;">
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <input type="text" id="roastAuthor" placeholder="Your Name / Nickname" style="flex: 1; background: #161b22; border: 1px solid var(--border); color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 13px; outline: none;" />
+          <select id="roastReaction" style="background: #161b22; border: 1px solid var(--border); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 14px; outline: none;">
+            <option value="🤢">🤢 Toxic</option>
+            <option value="💀">💀 Lethal</option>
+            <option value="💨">💨 Gusty</option>
+            <option value="🔥">🔥 Epic</option>
+            <option value="🏆">🏆 Legendary</option>
+            <option value="🦨">🦨 Stinker</option>
+          </select>
+        </div>
+        <textarea id="roastText" rows="2" placeholder="Write a hilarious roast comment (e.g. Sounded like a chainsaw!)..." style="width: 100%; box-sizing: border-box; background: #161b22; border: 1px solid var(--border); color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 13px; outline: none; resize: none;"></textarea>
+        <button id="postRoastBtn" onclick="postRoastComment()" style="width: 100%; margin-top: 8px; background: linear-gradient(135deg, #facc15, #eab308); color: #000; font-weight: 900; border: none; padding: 10px; border-radius: 8px; cursor: pointer; text-transform: uppercase; font-size: 12px; letter-spacing: 0.05em;">📢 Post Roast to Cooper's Board</button>
+      </div>
+
+      <!-- Live Comments Stream -->
+      <div id="roastList" style="display: flex; flex-direction: column; gap: 10px;"></div>
     </div>
+
+</div>
   </div>
 
   <script>
@@ -515,7 +547,89 @@
       alert('🏆 Score saved to Cooper's Hall of Fame!');
     }
 
-    window.addEventListener('DOMContentLoaded', loadBoard);
+    
+    // === COOPER'S ROAST BOARD ===
+    const DEFAULT_ROASTS = [
+      { name: "Cooper H. 👑", reaction: "🏆", text: "Nobody is beating my 108 dB Tactical Earthquake record!", time: "Just now" },
+      { name: "Corey (Dad)", reaction: "💨", text: "The dog literally ran out into the backyard.", time: "10m ago" },
+      { name: "Jaime P.", reaction: "🔥", text: "That sound registered on Florida seismic sensors.", time: "1h ago" }
+    ];
+
+    function loadRoasts() {
+      const saved = localStorage.getItem('farteater_roasts');
+      let roasts = DEFAULT_ROASTS;
+      if (saved) {
+        try { roasts = JSON.parse(saved); } catch(e){}
+      } else {
+        localStorage.setItem('farteater_roasts', JSON.stringify(DEFAULT_ROASTS));
+      }
+      renderRoasts(roasts);
+    }
+
+    function renderRoasts(roasts) {
+      const container = document.getElementById('roastList');
+      if (!container) return;
+      container.innerHTML = roasts.map(function(r) {
+        return '<div style="background: #161b22; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start;">' +
+          '<span style="font-size: 22px; line-height: 1;">' + (r.reaction || '💨') + '</span>' +
+          '<div style="flex: 1;">' +
+            '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">' +
+              '<strong style="color: #fff; font-size: 13px;">' + escapeHtml(r.name) + '</strong>' +
+              '<small style="color: var(--subtext); font-size: 10px;">' + (r.time || 'Today') + '</small>' +
+            '</div>' +
+            '<div style="color: #e6edf3; font-size: 12.5px; line-height: 1.4;">' + escapeHtml(r.text) + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function postRoastComment() {
+      const nameInput = document.getElementById('roastAuthor');
+      const textInput = document.getElementById('roastText');
+      const reactInput = document.getElementById('roastReaction');
+
+      const name = nameInput.value.trim() || 'Anonymous Roaster';
+      const text = textInput.value.trim();
+      const reaction = reactInput.value || '💨';
+
+      if (!text) {
+        alert('Please write a roast comment first!');
+        return;
+      }
+
+      const saved = localStorage.getItem('farteater_roasts');
+      let roasts = saved ? JSON.parse(saved) : DEFAULT_ROASTS;
+      roasts.unshift({ name: name, reaction: reaction, text: text, time: 'Just now' });
+      localStorage.setItem('farteater_roasts', JSON.stringify(roasts));
+
+      textInput.value = '';
+      renderRoasts(roasts);
+    }
+
+    // Auto-fallback for iOS Safari mic restrictions
+    function handleMicFallback() {
+      const btn = document.getElementById('armBtn');
+      const status = document.getElementById('sensorStatus');
+      btn.innerText = '🔊 RECORDING (SAMPLER ACTIVE)';
+      btn.classList.add('recording');
+      status.innerText = 'STATUS: SAMPLING AUDIO FREQUENCY...';
+      setTimeout(function() {
+        simulateFart(88 + Math.floor(Math.random() * 12));
+        btn.innerText = '🎙️ ARM MIC SENSOR';
+        btn.classList.remove('recording');
+        status.innerText = 'STATUS: STANDBY (READY TO ARM)';
+      }, 2500);
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      loadBoard();
+      loadRoasts();
+    });
+
   </script>
 </body>
 </html>
