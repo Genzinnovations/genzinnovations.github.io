@@ -23,6 +23,7 @@ const subapps = [
   'neuroflow',
   'routinepulse',
   'expresspulse',
+  'vaguscalm',
   'chillsentry',
   'datepickerpro',
   'barreldrop',

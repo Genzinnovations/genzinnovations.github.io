@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>VagusCalm — Rhythmic Autonomic Breathing</title>
+  <style>
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button, select, input, .btn, .card, .rhythm-btn {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    :root {
+      --bg: #080d18;
+      --card-bg: #0f172a;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --subtext: #94a3b8;
+      --ring-glow: #38bdf8;
+    }
+    body.theme-parchment {
+      --bg: #f4ede4;
+      --card-bg: #ffffff;
+      --card-border: rgba(68, 64, 60, 0.12);
+      --text: #292524;
+      --subtext: #78716c;
+      --ring-glow: #d97706;
+    }
+    body.theme-sage {
+      --bg: #1a2421;
+      --card-bg: #24332f;
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text: #f0fdf4;
+      --subtext: #9ca3af;
+      --ring-glow: #10b981;
+    }
+    body, html {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .app-container {
+      max-width: 540px;
+      margin: 0 auto;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      position: relative;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    .back-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--subtext);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--subtext);
+      padding: 8px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn.active {
+      border-color: #38bdf8;
+      color: var(--text);
+    }
+
+    /* Pattern Tabs */
+    .pattern-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      z-index: 10;
+    }
+    .pattern-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--subtext);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pattern-btn.active {
+      background: #3b82f6;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    /* Resonant Breathing Arena */
+    .arena {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .pulse-wrapper {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pulse-ring-outer {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, rgba(56, 189, 248, 0) 70%);
+      transform: scale(0.6);
+      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .pulse-circle {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 2px solid var(--ring-glow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.25);
+      z-index: 2;
+      transform: scale(0.85);
+      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 4s ease;
+    }
+    .phase-label {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .phase-seconds {
+      font-size: 28px;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+
+    /* Subtitle text */
+    .breath-tip {
+      margin-top: 32px;
+      font-size: 14px;
+      color: var(--subtext);
+      text-align: center;
+      max-width: 80%;
+      line-height: 1.5;
+    }
+
+    /* Pocket Discreet Mode Overlay */
+    .pocket-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #020408;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      color: #475569;
+      text-align: center;
+      padding: 30px;
+    }
+    .pocket-overlay.active {
+      display: flex;
+    }
+    .pocket-thumb-zone {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 2px dashed #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      margin-top: 24px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <a href="../index.html" class="back-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Suite Hub
+        </a>
+        <select id="themeSelect" style="background: var(--card-bg); border: 1px solid var(--card-border); color: var(--subtext); border-radius: 9999px; padding: 6px 12px; font-size: 12px; outline: none; cursor: pointer;">
+          <option value="midnight">🌙 Midnight Dark</option>
+          <option value="parchment">📜 Warm Parchment</option>
+          <option value="sage">🌿 Soft Sage</option>
+        </select>
+      </div>
+      <button class="btn" id="pocketBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        Pocket Mode
+      </button>
+    </header>
+
+    <div class="pattern-bar">
+      <button class="pattern-btn active" data-pattern="478">4-7-8 Reset (Sleep & De-Escalate)</button>
+      <button class="pattern-btn" data-pattern="box">Box (4-4-4-4 Focus)</button>
+      <button class="pattern-btn" data-pattern="resonance">Resonance (5-5 Calm)</button>
+    </div>
+
+    <div class="arena">
+      <div class="pulse-wrapper">
+        <div class="pulse-ring-outer" id="pulseRingOuter"></div>
+        <div class="pulse-circle" id="pulseCircle">
+          <span class="phase-label" id="phaseLabel">Inhale</span>
+          <span class="phase-seconds" id="phaseSeconds">4</span>
+        </div>
+      </div>
+      <p class="breath-tip" id="breathTip">Inhale quietly through your nose, letting your belly expand.</p>
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 12px; margin-bottom: 8px;">
+      <button class="btn" id="audioToggle">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <span id="audioText">Acoustic Tone: Off</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Discreet Pocket Mode Overlay -->
+  <div class="pocket-overlay" id="pocketOverlay">
+    <p style="font-size: 15px; margin-bottom: 8px; color: #94a3b8;">Discreet Pocket Mode Active</p>
+    <p style="font-size: 13px; max-width: 280px; line-height: 1.5;">Screen darkened for public discretion. Place phone in pocket or rest thumb on circle below for rhythmic haptic pulses.</p>
+    <div class="pocket-thumb-zone" id="pocketThumbZone">Rest Thumb Here</div>
+    <button class="btn" id="exitPocketBtn" style="margin-top: 32px; color: #94a3b8;">Exit Pocket Mode</button>
+  </div>
+
+  <script>
+    // Theme sync
+    const themeSelect = document.getElementById('themeSelect');
+    function applyTheme(theme) {
+      document.body.classList.remove('theme-parchment', 'theme-sage');
+      if (theme === 'parchment') document.body.classList.add('theme-parchment');
+      if (theme === 'sage') document.body.classList.add('theme-sage');
+      themeSelect.value = theme;
+      localStorage.setItem('neuro_theme', theme);
+    }
+    const currentTheme = localStorage.getItem('neuro_theme') || 'midnight';
+    applyTheme(currentTheme);
+    themeSelect.addEventListener('change', (e) => applyTheme(e.target.value));
+
+    // Breathing Patterns
+    const patterns = {
+      "478": [
+        { name: "Inhale", duration: 4, scale: 1.25, tip: "Breathe in softly through your nose into your belly.", freq: 216 },
+        { name: "Hold", duration: 7, scale: 1.25, tip: "Hold gently with relaxed shoulders. Oxygenating blood.", freq: 216 },
+        { name: "Exhale", duration: 8, scale: 0.85, tip: "Release slowly through mouth. Calming the vagus nerve.", freq: 174 }
+      ],
+      "box": [
+        { name: "Inhale", duration: 4, scale: 1.2, tip: "Breathe in smooth and steady.", freq: 216 },
+        { name: "Hold", duration: 4, scale: 1.2, tip: "Retain calm focus.", freq: 216 },
+        { name: "Exhale", duration: 4, scale: 0.85, tip: "Smooth, controlled exhalation.", freq: 174 },
+        { name: "Hold", duration: 4, scale: 0.85, tip: "Rest in stillness before next breath.", freq: 174 }
+      ],
+      "resonance": [
+        { name: "Inhale", duration: 5, scale: 1.22, tip: "Smooth 5-second rhythmic inhalation.", freq: 216 },
+        { name: "Exhale", duration: 5, scale: 0.85, tip: "Smooth 5-second rhythmic exhalation (6 breaths/min).", freq: 174 }
+      ]
+    };
+
+    let activePatternKey = "478";
+    let phaseIndex = 0;
+    let secondsRemaining = 0;
+    let timer = null;
+    let isRunning = true;
+
+    const phaseLabel = document.getElementById("phaseLabel");
+    const phaseSeconds = document.getElementById("phaseSeconds");
+    const breathTip = document.getElementById("breathTip");
+    const pulseCircle = document.getElementById("pulseCircle");
+    const pulseRingOuter = document.getElementById("pulseRingOuter");
+
+    // Audio Engine
+    let audioCtx = null;
+    let osc = null;
+    let gainNode = null;
+    let audioActive = false;
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+      gainNode = audioCtx.createGain();
+      gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
+      osc = audioCtx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(174, audioCtx.currentTime); // 174Hz Pain/Tension Relief
+
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      osc.start();
+    }
+
+    function rampAudio(freq, targetGain, duration) {
+      if (!audioActive || !audioCtx || !gainNode) return;
+      const now = audioCtx.currentTime;
+      osc.frequency.setTargetAtTime(freq, now, 0.2);
+      gainNode.gain.setTargetAtTime(targetGain, now, 0.3);
+    }
+
+    function triggerHaptic() {
+      if ("vibrate" in navigator) {
+        navigator.vibrate([60, 40, 60]); // Gentle pulse signature
+      }
+    }
+
+    function runPhase() {
+      const pattern = patterns[activePatternKey];
+      const phase = pattern[phaseIndex];
+      secondsRemaining = phase.duration;
+
+      phaseLabel.textContent = phase.name;
+      phaseSeconds.textContent = secondsRemaining;
+      breathTip.textContent = phase.tip;
+
+      pulseCircle.style.transitionDuration = `${phase.duration}s`;
+      pulseRingOuter.style.transitionDuration = `${phase.duration}s`;
+
+      pulseCircle.style.transform = `scale(${phase.scale})`;
+      pulseRingOuter.style.transform = `scale(${phase.scale * 1.3})`;
+
+      triggerHaptic();
+
+      if (audioActive) {
+        const gain = phase.name === "Inhale" ? 0.08 : (phase.name === "Hold" ? 0.04 : 0.02);
+        rampAudio(phase.freq, gain, phase.duration);
+      }
+
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (!isRunning) return;
+        secondsRemaining--;
+        if (secondsRemaining > 0) {
+          phaseSeconds.textContent = secondsRemaining;
+        } else {
+          phaseIndex = (phaseIndex + 1) % pattern.length;
+          runPhase();
+        }
+      }, 1000);
+    }
+
+    // Pattern Switcher
+    document.querySelectorAll(".pattern-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pattern-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activePatternKey = btn.getAttribute("data-pattern");
+        phaseIndex = 0;
+        runPhase();
+      });
+    });
+
+    // Audio Toggle
+    const audioToggle = document.getElementById("audioToggle");
+    const audioText = document.getElementById("audioText");
+    audioToggle.addEventListener("click", () => {
+      if (!audioCtx) initAudio();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      audioActive = !audioActive;
+      audioToggle.classList.toggle("active", audioActive);
+      audioText.textContent = audioActive ? "Acoustic Tone: On" : "Acoustic Tone: Off";
+      if (!audioActive && gainNode) {
+        gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      }
+    });
+
+    // Pocket Mode Controls
+    const pocketBtn = document.getElementById("pocketBtn");
+    const pocketOverlay = document.getElementById("pocketOverlay");
+    const exitPocketBtn = document.getElementById("exitPocketBtn");
+    pocketBtn.addEventListener("click", () => pocketOverlay.classList.add("active"));
+    exitPocketBtn.addEventListener("click", () => pocketOverlay.classList.remove("active"));
+
+    // Start
+    runPhase();
+  </script>
+</body>
+</html>
