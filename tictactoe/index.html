@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tic Tac Toe — Neon Matrix</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-container">
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="logo-icon">⚡</span>
+          <h1 class="logo-text">NEON<span>GRID</span></h1>
+        </div>
+        <!-- ☀️/🌙 ApexMesh Theme Toggle Button -->
+        <button id="themeToggleBtn" onclick="toggleDayNightMode()" class="apex-theme-btn" title="Toggle Daylight & Night Mode">
+          <span id="themeToggleIcon">☀️</span> <span id="themeToggleText">DAYLIGHT</span>
+        </button>
+      </div>
+
+      <!-- Mode Selector -->
+      <div class="mode-selector">
+        <button class="mode-btn active" data-mode="3x3">Classic 3x3</button>
+        <button class="mode-btn" data-mode="ultimate">Ultimate 9-Grid</button>
+        <button class="mode-btn" data-mode="4x4">Expanded 4x4</button>
+      </div>
+
+      <!-- Opponent Selector -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-label">OPPONENT</span>
+          <button id="btn-toggle-opp" class="subtle-toggle">🤖 SMART AI</button>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">SCORE (X : O)</span>
+          <span class="stat-val" id="score-val">0 : 0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">TURN</span>
+          <span class="stat-val turn-indicator" id="turn-val">X</span>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="btn-restart" class="action-btn" title="Reset Board">
+          <span class="btn-icon">↺</span>
+          <span class="btn-text">Reset</span>
+        </button>
+        <button id="btn-sound" class="action-btn active" title="Toggle Sound">
+          <span class="btn-icon">🔊</span>
+          <span class="btn-text">Sound</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="board-stage">
+      <div id="grid-container" class="grid-container mode-3x3"></div>
+    </main>
+
+    <footer class="footer">
+      <p class="tagline">OBSIDIAN MATRIX • TOURNAMENT ULTIMATE ENGINE</p>
+    </footer>
+
+    <!-- Result Banner Modal -->
+    <div id="result-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h2 id="result-title" class="victory-title">VICTORY</h2>
+        <p id="result-sub" class="victory-sub">Player X claims the matrix.</p>
+        <button id="btn-next-round" class="btn-primary">PLAY AGAIN ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleDayNightMode() {
+      const isLight = document.body.classList.toggle('light-mode');
+      const icon = document.getElementById('themeToggleIcon');
+      const text = document.getElementById('themeToggleText');
+      if (isLight) {
+        if (icon) icon.textContent = '🌙';
+        if (text) text.textContent = 'NIGHT';
+        localStorage.setItem('tictactoe_theme', 'light');
+      } else {
+        if (icon) icon.textContent = '☀️';
+        if (text) text.textContent = 'DAYLIGHT';
+        localStorage.setItem('tictactoe_theme', 'night');
+      }
+      if (window.navigator && window.navigator.vibrate) {
+        try { window.navigator.vibrate(12); } catch (e) {}
+      }
+    }
+
+    (function initApexTheme() {
+      const saved = localStorage.getItem('tictactoe_theme');
+      if (saved === 'light') {
+        document.body.classList.add('light-mode');
+        const icon = document.getElementById('themeToggleIcon');
+        const text = document.getElementById('themeToggleText');
+        if (icon) icon.textContent = '🌙';
+        if (text) text.textContent = 'NIGHT';
+      }
+    })();
+  </script>
+
+  <script src="game.js"></script>
+</body>
+</html>
