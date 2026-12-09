@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ZenTile — Obsidian Garden</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-container">
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="logo-icon">🪨</span>
+          <h1 class="logo-text">ZEN<span>TILE</span></h1>
+        </div>
+        <!-- ☀️/🌙 ApexMesh Theme Toggle Button -->
+        <button id="themeToggleBtn" onclick="toggleDayNightMode()" class="apex-theme-btn" title="Toggle Daylight & Night Mode">
+          <span id="themeToggleIcon">☀️</span> <span id="themeToggleText">DAYLIGHT</span>
+        </button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-label">LEVEL</span>
+          <span class="stat-val" id="level-num">1</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">REMAINING</span>
+          <span class="stat-val" id="tiles-remaining">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">MATCHES</span>
+          <span class="stat-val" id="match-count">0</span>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="btn-undo" class="action-btn" title="Undo Move">
+          <span class="btn-icon">↩</span>
+          <span class="btn-text">Undo</span>
+        </button>
+        <button id="btn-shuffle" class="action-btn" title="Shuffle Tiles">
+          <span class="btn-icon">🔀</span>
+          <span class="btn-text">Shuffle</span>
+        </button>
+        <button id="btn-sound" class="action-btn active" title="Toggle Sound">
+          <span class="btn-icon">🔊</span>
+          <span class="btn-text">Sound</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="garden-stage">
+      <div id="tile-board" class="tile-board"></div>
+    </main>
+
+    <div class="dock-container">
+      <div class="dock-label">HOLDING TRAY (<span id="dock-count">0</span>/7)</div>
+      <div id="dock-bar" class="dock-bar">
+        <div class="dock-slot"></div>
+        <div class="dock-slot"></div>
+        <div class="dock-slot"></div>
+        <div class="dock-slot"></div>
+        <div class="dock-slot"></div>
+        <div class="dock-slot"></div>
+        <div class="dock-slot"></div>
+      </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div id="victory-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-glow"></div>
+        <h2 class="victory-title">GARDEN HARMONIZED</h2>
+        <p class="victory-sub">All elements returned to perfect balance.</p>
+        <div class="victory-stats">
+          <div><span class="v-label">Total Matches:</span> <strong id="v-matches">0</strong></div>
+        </div>
+        <button id="btn-next-level" class="btn-primary">ENTER NEXT GARDEN ➔</button>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h2 class="gameover-title">TRAY OVERFLOW</h2>
+        <p class="victory-sub">The holding tray is full. Clear space or rewind.</p>
+        <div class="modal-actions">
+          <button id="btn-retry" class="btn-primary">TRY AGAIN ↺</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline ApexMesh Theme Script (Instant Execution) -->
+  <script>
+    function toggleDayNightMode() {
+      const isLight = document.body.classList.toggle('light-mode');
+      const icon = document.getElementById('themeToggleIcon');
+      const text = document.getElementById('themeToggleText');
+      if (isLight) {
+        if (icon) icon.textContent = '🌙';
+        if (text) text.textContent = 'NIGHT';
+        localStorage.setItem('zentile_theme', 'light');
+      } else {
+        if (icon) icon.textContent = '☀️';
+        if (text) text.textContent = 'DAYLIGHT';
+        localStorage.setItem('zentile_theme', 'night');
+      }
+      if (window.navigator && window.navigator.vibrate) {
+        try { window.navigator.vibrate(12); } catch (e) {}
+      }
+    }
+
+    (function initApexTheme() {
+      const saved = localStorage.getItem('zentile_theme');
+      if (saved === 'light') {
+        document.body.classList.add('light-mode');
+        const icon = document.getElementById('themeToggleIcon');
+        const text = document.getElementById('themeToggleText');
+        if (icon) icon.textContent = '🌙';
+        if (text) text.textContent = 'NIGHT';
+      }
+    })();
+  </script>
+
+  <script src="game.js"></script>
+</body>
+</html>

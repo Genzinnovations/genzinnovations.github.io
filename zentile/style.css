@@ -1,0 +1,443 @@
+/* =========================================================
+   ZENTILE — OBSIDIAN GARDEN (SOP-07 CLEAN-ROOM)
+   Tactile 3D Layered Tiles & Dual-Mode Visual Engine
+   ========================================================= */
+
+:root {
+  --bg-deep: #07090E;
+  --bg-surface: #0E121A;
+  --bg-card: #141A24;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-glow: rgba(0, 240, 255, 0.35);
+  
+  --text-main: #F0F4F8;
+  --text-muted: #8A99AD;
+  --accent-cyan: #00F0FF;
+  --accent-gold: #FFB800;
+
+  --tile-bg: #1B2230;
+  --tile-border: #2D3748;
+  --tile-shadow: 0 6px 0 #0D1117, 0 8px 16px rgba(0, 0, 0, 0.5);
+  --tile-blocked-filter: brightness(0.4) saturate(0.5);
+
+  --dock-bg: #0C1017;
+  --dock-border: #1E2636;
+  --slot-bg: #141A24;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background-image: 
+    radial-gradient(circle at 50% 15%, rgba(0, 240, 255, 0.04) 0%, transparent 60%),
+    radial-gradient(circle at 80% 85%, rgba(255, 184, 0, 0.03) 0%, transparent 50%);
+}
+
+.game-container {
+  width: 100%;
+  max-width: 460px;
+  height: 100vh;
+  max-height: 860px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 18px;
+  position: relative;
+}
+
+/* Header */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.logo-icon {
+  font-size: 1.4rem;
+  filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.6));
+}
+
+.logo-text {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #FFFFFF;
+}
+
+.logo-text span {
+  color: var(--accent-cyan);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+}
+
+.stat-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.action-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.action-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 6px 12px;
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+  border-color: var(--accent-cyan);
+  background: var(--bg-card);
+}
+
+.action-btn:active {
+  transform: scale(0.95);
+}
+
+.action-btn.active {
+  border-color: rgba(0, 240, 255, 0.4);
+  color: var(--accent-cyan);
+}
+
+/* Garden Stage (Tile Board) */
+.garden-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 10px 0;
+}
+
+.tile-board {
+  position: relative;
+  width: 380px;
+  height: 380px;
+}
+
+/* 3D Tactile Tile */
+.tile {
+  position: absolute;
+  width: 52px;
+  height: 64px;
+  background: var(--tile-bg);
+  border: 2px solid var(--tile-border);
+  border-radius: 10px;
+  box-shadow: var(--tile-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.15s ease;
+  z-index: 10;
+}
+
+.tile.blocked {
+  filter: var(--tile-blocked-filter);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.tile:not(.blocked):hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 10px 0 #0D1117, 0 12px 20px rgba(0, 240, 255, 0.25);
+}
+
+.tile:not(.blocked):active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #0D1117;
+}
+
+.tile-icon {
+  font-size: 1.6rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+}
+
+.tile-name {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Dock Holding Tray (7 Slots) */
+.dock-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.dock-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+}
+
+.dock-bar {
+  display: flex;
+  gap: 6px;
+  background: var(--dock-bg);
+  border: 2px solid var(--dock-border);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.dock-slot {
+  width: 48px;
+  height: 60px;
+  background: var(--slot-bg);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.dock-slot .tile {
+  position: relative;
+  width: 48px;
+  height: 60px;
+  box-shadow: 0 4px 0 #0D1117;
+  pointer-events: none;
+  animation: dockSnap 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes dockSnap {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Modals */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 9, 14, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.modal-overlay.hidden {
+  display: none;
+}
+
+.modal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--accent-cyan);
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.3);
+  border-radius: 16px;
+  padding: 30px 24px;
+  text-align: center;
+  max-width: 340px;
+  width: 90%;
+  animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.victory-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #FFFFFF;
+  margin-bottom: 6px;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+}
+
+.gameover-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #FF5400;
+  margin-bottom: 6px;
+}
+
+.victory-sub {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.victory-stats {
+  background: var(--bg-surface);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 20px;
+}
+
+.v-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-cyan), #00A3FF);
+  color: #07090E;
+  border: none;
+  border-radius: 24px;
+  padding: 12px 24px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+}
+
+/* =========================================================
+   ☀️ DAYLIGHT TEA ROOM THEME (ApexMesh Architecture)
+   ========================================================= */
+
+body.light-mode {
+  --bg-deep: #FAF8F5;
+  --bg-surface: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-glow: rgba(2, 132, 199, 0.35);
+
+  --text-main: #1A202C;
+  --text-muted: #64748B;
+  --accent-cyan: #0284C7;
+
+  --tile-bg: #FFFFFF;
+  --tile-border: #E2E8F0;
+  --tile-shadow: 0 5px 0 #CBD5E1, 0 8px 16px rgba(0, 0, 0, 0.08);
+  --tile-blocked-filter: brightness(0.7) opacity(0.5);
+
+  --dock-bg: #F1F5F9;
+  --dock-border: #CBD5E1;
+  --slot-bg: #FFFFFF;
+
+  background-color: var(--bg-deep);
+  background-image: 
+    radial-gradient(circle at 50% 15%, rgba(2, 132, 199, 0.06) 0%, transparent 60%);
+}
+
+body.light-mode .logo-text { color: #1A202C; }
+body.light-mode .logo-text span { color: #0284C7; text-shadow: none; }
+body.light-mode .stat-card { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
+body.light-mode .stat-val { color: #1A202C; }
+body.light-mode .action-btn { background: #FFFFFF; color: #1A202C; }
+body.light-mode .action-btn:hover { background: #F8FAFC; border-color: #0284C7; }
+body.light-mode .dock-slot { border-color: rgba(0, 0, 0, 0.1); }
+body.light-mode .dock-slot .tile { box-shadow: 0 3px 0 #CBD5E1; }
+body.light-mode .modal-card { background: #FFFFFF; border-color: #0284C7; }
+body.light-mode .victory-title { color: #1A202C; text-shadow: none; }
+
+
+/* Header Top Row & ApexMesh Theme Toggle */
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.apex-theme-btn {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--accent-cyan);
+  color: var(--text-main);
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.apex-theme-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+}
+
+.apex-theme-btn:active {
+  transform: scale(0.95);
+}
+
+body.light-mode .apex-theme-btn {
+  background: #FFFFFF;
+  border-color: #0284C7;
+  color: #0F172A;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15);
+}

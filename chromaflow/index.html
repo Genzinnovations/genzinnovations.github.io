@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ChromaFlow — Neon Alchemy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-container">
+    <header class="header">
+      <div class="brand">
+        <span class="logo-icon">⚗️</span>
+        <h1 class="logo-text">CHROMA<span>FLOW</span></h1>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-label">LEVEL</span>
+          <span class="stat-val" id="level-num">1</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">MOVES</span>
+          <span class="stat-val" id="move-count">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">PURITY</span>
+          <span class="stat-val" id="purity-pct">0%</span>
+        </div>
+      </div>
+      <div class="action-row">
+        <button id="btn-undo" class="action-btn" title="Undo Move">
+          <span class="btn-icon">↩</span>
+          <span class="btn-text">Undo</span>
+        </button>
+        <button id="btn-restart" class="action-btn" title="Restart Level">
+          <span class="btn-icon">↺</span>
+          <span class="btn-text">Reset</span>
+        </button>
+        <button id="btn-sound" class="action-btn active" title="Toggle Synth Audio">
+          <span class="btn-icon">🔊</span>
+          <span class="btn-text">Sound</span>
+        </button>
+        <button id="btn-theme" class="action-btn theme-toggle" title="Toggle Daylight & Night Mode">
+          <span id="themeToggleIcon" class="btn-icon">☀️</span>
+          <span id="themeToggleText" class="btn-text">Daylight</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="lab-stage">
+      <div id="vials-grid" class="vials-grid"></div>
+    </main>
+
+    <footer class="footer">
+      <p class="tagline">OBSIDIAN ALCHEMY • PURE HARMONIC LOGIC</p>
+    </footer>
+
+    <!-- Victory Modal -->
+    <div id="victory-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-glow"></div>
+        <h2 class="victory-title">SYNTHESIS COMPLETE</h2>
+        <p class="victory-sub">All elemental essences distilled to 100% purity.</p>
+        <div class="victory-stats">
+          <div><span class="v-label">Moves:</span> <strong id="v-moves">0</strong></div>
+        </div>
+        <button id="btn-next-level" class="btn-primary">CONTINUE SYNTHESIS ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
