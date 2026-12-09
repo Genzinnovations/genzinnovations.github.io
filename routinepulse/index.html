@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>RoutinePulse — Visual Transition Engine</title>
+  <style>
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button, select, input, .card, .btn, .step-item {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    
+    /* Sensory Themes */
+    :root {
+      --bg: #090d16;
+      --card-bg: #0f172a;
+      --hero-bg: linear-gradient(145deg, #131d2e, #0f172a);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --subtext: #94a3b8;
+      --timer-bg: rgba(255, 255, 255, 0.08);
+    }
+    body.theme-parchment {
+      --bg: #f4ede4;
+      --card-bg: #ffffff;
+      --hero-bg: linear-gradient(145deg, #ffffff, #fbf7f2);
+      --card-border: rgba(68, 64, 60, 0.15);
+      --text: #292524;
+      --subtext: #78716c;
+      --timer-bg: rgba(68, 64, 60, 0.1);
+    }
+    body.theme-sage {
+      --bg: #1a2421;
+      --card-bg: #24332f;
+      --hero-bg: linear-gradient(145deg, #24332f, #1b2623);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text: #f0fdf4;
+      --subtext: #9ca3af;
+      --timer-bg: rgba(255, 255, 255, 0.1);
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .app-container {
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+    /* Header & Navigation */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .back-btn {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--subtext);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .back-btn:hover {
+      background: #1e293b;
+      color: #fff;
+    }
+    .routine-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 24px;
+      scrollbar-width: none;
+    }
+    .routine-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-btn {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--subtext);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: #3b82f6;
+      border-color: #60a5fa;
+      color: var(--text);
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Active Step Hero Card */
+    .hero-card {
+      background: var(--hero-bg);
+      border: 2px solid #3b82f6;
+      border-radius: 24px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 24px;
+      position: relative;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .step-badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .step-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .step-desc {
+      font-size: 15px;
+      color: var(--subtext);
+      max-width: 85%;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    /* Circular Visual Timer */
+    .timer-container {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin-bottom: 24px;
+    }
+    .timer-svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+    .timer-bg {
+      fill: none; stroke: var(--timer-bg);
+      stroke-width: 10;
+    }
+    .timer-progress {
+      fill: none;
+      stroke: #38bdf8;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 471;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+    }
+    .timer-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    /* Action Controls */
+    .action-controls {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+    }
+    .complete-btn {
+      flex: 2;
+      background: #10b981;
+      border: none;
+      color: var(--text);
+      padding: 16px 20px;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+      transition: all 0.2s ease;
+    }
+    .complete-btn:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+    .pause-btn, .buffer-btn {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      padding: 16px 12px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pause-btn:hover, .buffer-btn:hover {
+      background: #334155;
+      color: var(--text);
+    }
+
+    /* Micro-Step Queue List */
+    .queue-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+    .step-item {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+    .step-item.done {
+      opacity: 0.45;
+      text-decoration: line-through;
+      border-color: transparent;
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .step-item.active {
+      border-color: #3b82f6;
+      background: #172554;
+    }
+    .step-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .step-number {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--subtext);
+    }
+    .step-item.done .step-number {
+      background: #10b981;
+      color: #fff;
+    }
+    .step-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+    .step-dur {
+      font-size: 13px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    
+    <header>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <a href="../index.html" class="back-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Suite Hub
+        </a>
+        <select id="themeSelect" style="background: var(--card-bg); border: 1px solid var(--card-border); color: var(--subtext); border-radius: 9999px; padding: 6px 12px; font-size: 12px; font-weight: 500; outline: none; cursor: pointer;">
+          <option value="midnight">🌙 Midnight Dark</option>
+          <option value="parchment">📜 Warm Parchment</option>
+          <option value="sage">🌿 Soft Sage</option>
+        </select>
+      </div>
+      <span style="font-size: 13px; color: var(--subtext); font-weight: 600;">RoutinePulse v1.0</span>
+    </header>
+
+
+    <div class="routine-tabs">
+      <button class="tab-btn active" data-routine="morning">☀️ Morning Launchpad</button>
+      <button class="tab-btn" data-routine="departure">🚗 Leaving The House</button>
+      <button class="tab-btn" data-routine="bedtime">🌙 Bedtime Sanctuary</button>
+    </div>
+
+    <!-- Active Step Card -->
+    <div class="hero-card" id="heroCard">
+      <span class="step-badge" id="stepBadge">Step 1 of 5</span>
+      <h2 class="step-title" id="stepTitle">Feet on Floor & Stretch</h2>
+      <p class="step-desc" id="stepDesc">Take a gentle breath. Place both feet flat on the ground and stretch your arms up.</p>
+
+      <div class="timer-container">
+        <svg class="timer-svg" viewBox="0 0 160 160">
+          <circle class="timer-bg" cx="80" cy="80" r="70"/>
+          <circle class="timer-progress" id="timerProgress" cx="80" cy="80" r="70"/>
+        </svg>
+        <div class="timer-text" id="timerText">01:30</div>
+      </div>
+
+      <div class="action-controls">
+        <button class="pause-btn" id="pauseBtn">Pause</button>
+        <button class="buffer-btn" id="bufferBtn">+1 Min</button>
+        <button class="complete-btn" id="completeBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Done
+        </button>
+      </div>
+    </div>
+
+    <!-- Queue List -->
+    <div class="queue-title">Upcoming Micro-Steps</div>
+    <div class="step-list" id="stepList"></div>
+  </div>
+
+  <script>
+    // --- Audio Feedback (Harmonic Bell Chime) ---
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playChime(success = false) {
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      // Fundamental 528Hz (Transformation/Success) or 432Hz
+      osc.frequency.setValueAtTime(success ? 528 : 432, now);
+      if (success) {
+        osc.frequency.exponentialRampToValueAtTime(792, now + 0.18); // Harmonic fifth
+      }
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.2, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + 1.2);
+    }
+
+    // --- Routine Data Store ---
+    const routines = {
+      morning: [
+        { title: "Feet on Floor & Stretch", desc: "Take a gentle breath. Place both feet flat on the ground and stretch arms.", seconds: 90 },
+        { title: "Pajamas into Basket", desc: "Take off pajamas and drop them gently into the hamper.", seconds: 60 },
+        { title: "Comfortable Clothes On", desc: "Put on seamless shirt and comfortable pants.", seconds: 120 },
+        { title: "Brush Teeth", desc: "Brush gently in small circles until the timer finishes.", seconds: 120 },
+        { title: "Hydrate & Breakfast", desc: "Drink a glass of water and enjoy your morning food.", seconds: 300 }
+      ],
+      departure: [
+        { title: "Shoes & Socks On", desc: "Slip into comfortable shoes and tighten straps.", seconds: 120 },
+        { title: "Sensory Gear Check", desc: "Grab headphones, sunglasses, and sensory fidgets.", seconds: 90 },
+        { title: "Bag & Water Bottle", desc: "Check backpack for water bottle and personal items.", seconds: 90 },
+        { title: "Quiet Breath at Door", desc: "Pause for three slow breaths before stepping outside.", seconds: 45 },
+        { title: "Seatbelt Click in Car", desc: "Settle into your seat and buckle up safely.", seconds: 60 }
+      ],
+      bedtime: [
+        { title: "Dim the Bedroom Lights", desc: "Switch off overhead lights. Turn on gentle amber floor lamp.", seconds: 60 },
+        { title: "Soft Pajamas On", desc: "Slip into your favorite comfortable night clothes.", seconds: 90 },
+        { title: "Evening Tooth Brushing", desc: "Brush teeth gently and wash face with warm water.", seconds: 120 },
+        { title: "Weighted Blanket Settle", desc: "Climb into bed, pull up weighted blanket, and relax.", seconds: 180 },
+        { title: "Restful Sleep Mode", desc: "Close eyes, listen to soothing sounds, and rest.", seconds: 300 }
+      ]
+    };
+
+    let currentRoutineKey = "morning";
+    let currentStepIndex = 0;
+    let timerSecondsLeft = 0;
+    let timerTotalSeconds = 0;
+    let timerInterval = null;
+    let isPaused = false;
+
+    const circumference = 2 * Math.PI * 70; // 439.82
+
+    const stepBadge = document.getElementById("stepBadge");
+    const stepTitle = document.getElementById("stepTitle");
+    const stepDesc = document.getElementById("stepDesc");
+    const timerText = document.getElementById("timerText");
+    const timerProgress = document.getElementById("timerProgress");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const bufferBtn = document.getElementById("bufferBtn");
+    const completeBtn = document.getElementById("completeBtn");
+    const stepList = document.getElementById("stepList");
+
+    timerProgress.style.strokeDasharray = circumference;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function updateTimerDisplay() {
+      timerText.textContent = formatTime(timerSecondsLeft);
+      const offset = circumference - (timerSecondsLeft / timerTotalSeconds) * circumference;
+      timerProgress.style.strokeDashoffset = offset;
+
+      if (timerSecondsLeft <= 30) {
+        timerProgress.style.stroke = "#f59e0b"; // Gentle amber warning
+      } else {
+        timerProgress.style.stroke = "#38bdf8";
+      }
+    }
+
+    function startTimer(seconds) {
+      clearInterval(timerInterval);
+      timerTotalSeconds = seconds;
+      timerSecondsLeft = seconds;
+      isPaused = false;
+      pauseBtn.textContent = "Pause";
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        if (!isPaused) {
+          if (timerSecondsLeft > 0) {
+            timerSecondsLeft--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            playChime(true);
+          }
+        }
+      }, 1000);
+    }
+
+    function renderCurrentStep() {
+      const steps = routines[currentRoutineKey];
+      if (currentStepIndex >= steps.length) {
+        // Routine completed celebration
+        stepBadge.textContent = "🎉 Routine Complete!";
+        stepTitle.textContent = "Outstanding Independence!";
+        stepDesc.textContent = "You completed all steps smoothly. Take a moment to enjoy your accomplishment.";
+        timerText.textContent = "00:00";
+        timerProgress.style.strokeDashoffset = 0;
+        timerProgress.style.stroke = "#10b981";
+        completeBtn.textContent = "Restart Routine";
+        pauseBtn.style.display = "none";
+        bufferBtn.style.display = "none";
+        renderList();
+        playChime(true);
+        return;
+      }
+
+      pauseBtn.style.display = "block";
+      bufferBtn.style.display = "block";
+      completeBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Done';
+
+      const step = steps[currentStepIndex];
+      stepBadge.textContent = `Step ${currentStepIndex + 1} of ${steps.length}`;
+      stepTitle.textContent = step.title;
+      stepDesc.textContent = step.desc;
+
+      startTimer(step.seconds);
+      renderList();
+    }
+
+    function renderList() {
+      const steps = routines[currentRoutineKey];
+      stepList.innerHTML = "";
+
+      steps.forEach((step, idx) => {
+        const item = document.createElement("div");
+        item.className = "step-item";
+        if (idx < currentStepIndex) item.classList.add("done");
+        if (idx === currentStepIndex) item.classList.add("active");
+
+        item.innerHTML = `
+          <div class="step-info">
+            <div class="step-number">${idx < currentStepIndex ? "✓" : idx + 1}</div>
+            <div class="step-name">${step.title}</div>
+          </div>
+          <div class="step-dur">${Math.floor(step.seconds / 60)}m</div>
+        `;
+        stepList.appendChild(item);
+      });
+    }
+
+    // Controls
+    completeBtn.addEventListener("click", () => {
+      const steps = routines[currentRoutineKey];
+      if (currentStepIndex >= steps.length) {
+        currentStepIndex = 0;
+        renderCurrentStep();
+        return;
+      }
+      playChime(true);
+      currentStepIndex++;
+      renderCurrentStep();
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+    });
+
+    bufferBtn.addEventListener("click", () => {
+      timerSecondsLeft += 60;
+      timerTotalSeconds += 60;
+      updateTimerDisplay();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentRoutineKey = btn.getAttribute("data-routine");
+        currentStepIndex = 0;
+        renderCurrentStep();
+      });
+    });
+
+    // Initialize first load
+    renderCurrentStep();
+  
+    // Theme sync
+    const themeSelect = document.getElementById('themeSelect');
+    function applyTheme(theme) {
+      document.body.classList.remove('theme-parchment', 'theme-sage');
+      if (theme === 'parchment') document.body.classList.add('theme-parchment');
+      if (theme === 'sage') document.body.classList.add('theme-sage');
+      themeSelect.value = theme;
+      localStorage.setItem('neuro_theme', theme);
+    }
+    const currentTheme = localStorage.getItem('neuro_theme') || 'midnight';
+    applyTheme(currentTheme);
+    themeSelect.addEventListener('change', (e) => applyTheme(e.target.value));
+  </script>
+</body>
+</html>

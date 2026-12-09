@@ -21,6 +21,8 @@ const subapps = [
   'purescan',
   'scenenavigator',
   'neuroflow',
+  'routinepulse',
+  'expresspulse',
   'chillsentry',
   'datepickerpro',
   'barreldrop',
