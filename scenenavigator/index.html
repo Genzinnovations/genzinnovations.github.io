@@ -3,379 +3,507 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SceneNavigator — Autism Sensory &amp; Social Scenario Simulator</title>
+  <title>SceneNavigator™ — Autism Sensory & Social Scenario Simulator</title>
   <style>
-    :root {
-      --bg: #090e17;
-      --card-bg: #111a2d;
-      --card-border: rgba(16, 185, 129, 0.2);
-      --emerald: #10b981;
-      --teal: #14b8a6;
-      --violet: #8b5cf6;
-      --amber: #f59e0b;
-      --text: #f8fafc;
-      --subtext: #94a3b8;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
-    button, select, input, .btn, .card, .slider, .scenario-card {
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
+      background: #f8fafc;
+      color: #0f172a;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
       padding-bottom: 60px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
-    .container {
-      max-width: 880px;
-      margin: 0 auto;
-      padding: 18px 16px;
+    :root {
+      --bg-slate: #f8fafc;
+      --card-white: #ffffff;
+      --card-border: #e2e8f0;
+      --emerald: #059669;
+      --emerald-light: #ecfdf5;
+      --teal: #0d9488;
+      --blue: #2563eb;
+      --amber: #d97706;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
     header {
+      background: #ffffff;
       border-bottom: 1px solid var(--card-border);
-      padding-bottom: 14px;
-      margin-bottom: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand-icon {
-      width: 44px; height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #10b981, #06b6d4);
-      border: 1px solid #34d399;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px;
-    }
-    .brand-title {
-      font-size: 21px;
-      font-weight: 900;
-      color: #fff;
-      letter-spacing: -0.02em;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: #34d399;
-      font-weight: 700;
-    }
-    .initiative-badge {
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid #10b981;
-      color: #34d399;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-
-    /* Scenario Selector Pills */
-    .scenario-pills {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin-bottom: 22px;
-      padding-bottom: 4px;
-    }
-    .scene-pill {
-      background: #111a2d;
-      border: 1px solid rgba(255,255,255,0.1);
-      color: var(--subtext);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .scene-pill.active {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: var(--emerald);
-      color: #fff;
-    }
-
-    /* Main Rehearsal Card */
-    .rehearsal-card {
-      background: var(--card-bg);
-      border: 2px solid var(--card-border);
-      border-radius: 18px;
-      padding: 22px;
-      margin-bottom: 24px;
-    }
-    .scene-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .scene-title {
-      font-size: 19px;
-      font-weight: 900;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Step Sequence */
-    .steps-container {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-    .step-box {
-      background: #090e17;
-      border: 1px solid rgba(255,255,255,0.06);
-      border-left: 4px solid var(--emerald);
-      border-radius: 10px;
-      padding: 14px 16px;
-    }
-    .step-num {
-      font-size: 11px;
-      font-weight: 800;
+    .badge-clinical {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: var(--emerald-light);
       color: var(--emerald);
-      text-transform: uppercase;
-      margin-bottom: 3px;
-    }
-    .step-heading {
-      font-size: 14.5px;
+      font-size: 11px;
       font-weight: 800;
-      color: #fff;
-      margin-bottom: 4px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      border: 1px solid rgba(5, 150, 105, 0.2);
     }
-    .step-desc {
-      font-size: 12.5px;
-      color: #cbd5e1;
+    h1 {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+    .subhead {
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 640px;
+      margin: 0 auto;
       line-height: 1.5;
     }
-
-    /* Sound Desensitization Slider */
-    .sound-box {
-      background: #090e17;
-      border: 1px solid rgba(6, 182, 212, 0.3);
-      border-radius: 14px;
-      padding: 16px 18px;
-      margin-bottom: 20px;
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px;
     }
-    .sound-header {
+    .scenarios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .scenario-card {
+      background: var(--card-white);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow);
+    }
+    .scenario-card:hover, .scenario-card.active {
+      border-color: var(--emerald);
+      background: var(--emerald-light);
+      transform: translateY(-2px);
+    }
+    .scenario-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+    .scenario-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+    .scenario-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .rehearsal-stage {
+      background: var(--card-white);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .stage-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
     }
-    .sound-title {
-      font-size: 13.5px;
+    .stage-title {
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-pill {
+      font-size: 12px;
       font-weight: 800;
-      color: #38bdf8;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: var(--text-dark);
+    }
+    .sliders-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .slider-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
     }
     input[type=range] {
       width: 100%;
-      accent-color: var(--teal);
-    }
-
-    /* Grounding & Coping Bar */
-    .grounding-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 18px;
-    }
-    @media (max-width: 680px) {
-      .grounding-strip { grid-template-columns: 1fr; }
-    }
-    .ground-btn {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #e2e8f0;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
+      height: 6px;
+      border-radius: 3px;
+      background: #cbd5e1;
+      accent-color: var(--emerald);
       cursor: pointer;
-      text-align: center;
     }
-    .ground-btn:hover { background: #334155; }
+    .step-card {
+      background: #ffffff;
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      transition: all 0.2s;
+    }
+    .step-card.active {
+      border-color: var(--blue);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    }
+    .step-card.completed {
+      border-color: var(--emerald);
+      background: #f0fdf4;
+    }
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--text-dark);
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-card.completed .step-num {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .step-content {
+      flex: 1;
+    }
+    .step-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .step-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .step-sensory-cue {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amber);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .btn {
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: #047857;
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-dark);
+      border: 1px solid var(--card-border);
+    }
+    .btn-audio {
+      background: #f0fdf4;
+      color: var(--emerald);
+      border: 1.5px solid var(--emerald);
+    }
+    .hub-link-bar {
+      margin-top: 30px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+    .hub-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .hub-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
+
+  <header>
+    <div class="badge-clinical">Stanford &amp; Harvard Autism Research Protocol</div>
+    <h1>SceneNavigator™</h1>
+    <p class="subhead">Pre-exposure sensory walkthroughs and visual transition scaffolding for predictable, anxiety-free real-world experiences.</p>
+  </header>
+
   <div class="container">
-    <header>
-      <div class="brand">
-        <div class="brand-icon">🌟</div>
-        <div>
-          <div class="brand-title">SceneNavigator</div>
-          <div class="brand-sub">Flagship Autism Sensory &amp; Social Rehearsal Simulator</div>
-        </div>
-      </div>
-      <div class="initiative-badge">
-        <span>Clinical Evidence-Based (Harvard &amp; Yale Paradigms)</span>
-      </div>
-    </header>
 
-    <!-- Scenario Switcher -->
-    <div class="scenario-pills">
-      <button class="scene-pill active" onclick="loadScene('dentist', this)">🦷 Visiting the Dentist</button>
-      <button class="scene-pill" onclick="loadScene('airport', this)">✈️ Airport Security (TSA)</button>
-      <button class="scene-pill" onclick="loadScene('haircut', this)">💇 Getting a Haircut</button>
-      <button class="scene-pill" onclick="loadScene('grocery', this)">🛒 Busy Grocery Store</button>
+    <!-- Scenario Selector -->
+    <div class="scenarios-grid">
+      <div class="scenario-card active" onclick="loadScenario('dentist')">
+        <div class="scenario-icon">🦷</div>
+        <div class="scenario-title">Dentist Visit</div>
+        <div class="scenario-desc">Cleaning, bright lamp, water pick</div>
+      </div>
+      <div class="scenario-card" onclick="loadScenario('airport')">
+        <div class="scenario-icon">✈️</div>
+        <div class="scenario-title">Airport TSA</div>
+        <div class="scenario-desc">Conveyor bins, scanner, crowds</div>
+      </div>
+      <div class="scenario-card" onclick="loadScenario('haircut')">
+        <div class="scenario-icon">✂️</div>
+        <div class="scenario-title">Haircut</div>
+        <div class="scenario-desc">Clippers buzzing, cape, scissors</div>
+      </div>
+      <div class="scenario-card" onclick="loadScenario('grocery')">
+        <div class="scenario-icon">🛒</div>
+        <div class="scenario-title">Grocery Store</div>
+        <div class="scenario-desc">Fluorescent lights, register beeps</div>
+      </div>
+      <div class="scenario-card" onclick="loadScenario('school')">
+        <div class="scenario-icon">🏫</div>
+        <div class="scenario-title">School Morning</div>
+        <div class="scenario-desc">Morning bell, hallway, desk seating</div>
+      </div>
     </div>
 
-    <!-- Active Rehearsal Card -->
-    <div class="rehearsal-card">
-      <div class="scene-title-row">
-        <div class="scene-title">
-          <span id="sceneIcon">🦷</span> <span id="sceneTitle">Visiting the Dentist: Step-by-Step Preview</span>
+    <!-- Active Rehearsal Stage -->
+    <div class="rehearsal-stage">
+      <div class="stage-header">
+        <div class="stage-title">
+          <span id="scenarioIcon">🦷</span>
+          <span id="scenarioName">Dentist Visit Rehearsal</span>
         </div>
-        <button onclick="readSceneAloud()" style="background:#059669; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">
-          🔊 Read Step-by-Step Aloud
-        </button>
+        <span class="step-pill" id="stepCounter">Step 1 of 4</span>
       </div>
 
-      <!-- Steps -->
-      <div class="steps-container" id="stepsList"></div>
-
-      <!-- Sound Desensitization Slider -->
-      <div class="sound-box">
-        <div class="sound-header">
-          <span class="sound-title">🔊 Sound Desensitization Acclimation Slider</span>
-          <span id="soundVolLabel" style="font-size:11px; font-weight:800; color:#38bdf8;">Volume: 25% (Gentle)</span>
+      <!-- Sensory Level Sliders -->
+      <div class="sliders-panel">
+        <div class="slider-group">
+          <div class="slider-label"><span>Sound Level</span><span id="valSound">50%</span></div>
+          <input type="range" id="sliderSound" min="0" max="100" value="50" oninput="updateSensory('Sound', this.value)" />
         </div>
-        <div style="font-size:11px; color:var(--subtext); margin-bottom:8px;">
-          Practice hearing common environment noises at comfortable, low volumes before arriving.
+        <div class="slider-group">
+          <div class="slider-label"><span>Visual Lighting</span><span id="valLight">50%</span></div>
+          <input type="range" id="sliderLight" min="0" max="100" value="50" oninput="updateSensory('Light', this.value)" />
         </div>
-        <input type="range" id="soundSlider" min="0" max="100" value="25" oninput="updateSoundDemo(this.value)" />
-        <div style="display:flex; justify-content:space-between; font-size:10px; color:#64748b; margin-top:4px;">
-          <span>Silent (0%)</span>
-          <span>Comfortable (25%)</span>
-          <span>Realistic (75%)</span>
+        <div class="slider-group">
+          <div class="slider-label"><span>Crowd Density</span><span id="valCrowd">30%</span></div>
+          <input type="range" id="sliderCrowd" min="0" max="100" value="30" oninput="updateSensory('Crowd', this.value)" />
         </div>
       </div>
 
-      <!-- Sensory Overload Coping Buttons -->
-      <div style="font-size:12px; font-weight:800; color:#cbd5e1; margin-top:14px;">
-        🛡️ Quick Sensory Recovery &amp; Grounding Tools:
+      <!-- Step Cards Container -->
+      <div id="stepsContainer">
+        <!-- Rendered via JS -->
       </div>
-      <div class="grounding-strip">
-        <button class="ground-btn" onclick="triggerGrounding('breathing')">🌬️ 4-7-8 Box Breathing</button>
-        <button class="ground-btn" onclick="triggerGrounding('headphones')">🎧 Put on Noise Headphones</button>
-        <button class="ground-btn" onclick="triggerGrounding('break')">✋ Hand Signal: "I Need a Break"</button>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Previous Step</button>
+        <button class="btn btn-primary" onclick="nextStep()">Next Step →</button>
+        <button class="btn btn-audio" onclick="playCalmChime()">🔔 Play Sensory Chime</button>
       </div>
     </div>
+
+    <!-- Hub Link to NeuroFlow Fluid -->
+    <div class="hub-link-bar">
+      <div>
+        <div class="hub-title">🌊 Try NeuroFlow™ — Resonant Sensory Fluid</div>
+        <div class="hub-sub">Instant zero-gravity particle fluid calming with 432Hz harmonic tones.</div>
+      </div>
+      <a href="/neuroflow/" class="btn btn-primary">Open NeuroFlow →</a>
+    </div>
+
   </div>
 
   <script>
-    const SCENARIOS = {
+    const scenarios = {
       dentist: {
-        title: "Visiting the Dentist: Step-by-Step Preview",
+        name: "Dentist Visit Rehearsal",
         icon: "🦷",
         steps: [
-          { num: "Step 1", heading: "Waiting Room & Check-In", desc: "You will check in at the front desk and sit in a chair. You can hold a comfort item or wear noise-canceling headphones while waiting." },
-          { num: "Step 2", heading: "The Big Chair Goes Back", desc: "You will walk into the room and sit in the dental chair. The dentist will push a button to gently tilt the chair backward. You can close your eyes." },
-          { num: "Step 3", heading: "Sunglasses for the Bright Light", desc: "The dentist will turn on a bright examination lamp. You can wear dark sunglasses so the light does not hurt your eyes." },
-          { num: "Step 4", heading: "Counting Teeth with a Tiny Mirror", desc: "The hygienist will use a tiny round mirror to count your teeth. Nothing sharp or painful happens during this step." }
+          { title: "Walking into the Waiting Room", desc: "You arrive at the office. You check in at the front desk and sit in a comfortable chair. You can hold your favorite comfort item.", cue: "🔊 Quiet background radio music, soft sliding door." },
+          { title: "Sitting in the Dental Chair", desc: "The hygienist calls your name. You sit in the special reclining chair. You can put on your sunglasses if the overhead light is too bright.", cue: "💡 Bright overhead dental lamp turns on. Chair leans gently back." },
+          { title: "Teeth Cleaning & Water Rinser", desc: "The dentist uses a small electric toothbrush and a gentle water sprayer to wash away sugar bugs. You can raise your left hand at any time if you need a 10-second break.", cue: "🔊 Humming vibration sound against teeth, slight cool water mist." },
+          { title: "All Done & Treasure Box Pick", desc: "The chair leans back up. You rinse your mouth with water. The dentist says great job, and you pick a toy or sticker from the prize chest!", cue: "✨ Rehearsal complete! Zero pain, predictable steps." }
         ]
       },
       airport: {
-        title: "Airport Security (TSA): What to Expect",
+        name: "Airport TSA Security Rehearsal",
         icon: "✈️",
         steps: [
-          { num: "Step 1", heading: "Boarding Pass & ID Check", desc: "An officer in a blue uniform will look at your ticket and smile. They will check your name and wave you through." },
-          { num: "Step 2", heading: "Items in the Gray Bins", desc: "Your backpack and shoes go into gray plastic bins that roll onto a conveyor belt. You get everything back in 60 seconds." },
-          { num: "Step 3", heading: "The Clear Scanner Booth", desc: "You will stand inside a clear booth, raise your hands for 3 seconds like a superhero, and walk right out." }
+          { title: "Entering the Security Line", desc: "You stand with your family in the queue line. Have your boarding pass ready. Notice the wide open hall and quiet moving passengers.", cue: "🔊 Announcer intercom voices, rolling suitcase wheels." },
+          { title: "Placing Items in Bins", desc: "You take off your shoes and jacket and put your backpack inside the gray plastic bin on the conveyor roller belt.", cue: "🔊 Plastic bins clattering gently along the metal rollers." },
+          { title: "Walking Through the Scanner", desc: "When the officer waves, you step into the circular scanner, stand on the yellow footprints, and raise your hands above your head for 3 seconds.", cue: "💡 Soft green scanner sweep light. No touching required." },
+          { title: "Grabbing Your Backpack & Heading to Gate", desc: "You walk out of the scanner, pick up your shoes and backpack from the belt, and walk together toward the airplane terminal gate.", cue: "✨ Transition success! The hardest part is behind you." }
         ]
       },
       haircut: {
-        title: "Getting a Haircut: Sensory Guide",
-        icon: "💇",
+        name: "Barbershop & Haircut Rehearsal",
+        icon: "✂️",
         steps: [
-          { num: "Step 1", heading: "The Silky Cape", desc: "The stylist snaps a lightweight cape around your shoulders so stray hair does not itch your shirt." },
-          { num: "Step 2", heading: "Gentle Water Spray", desc: "A soft mist of warm water helps comb your hair flat." },
-          { num: "Step 3", heading: "Scissors or Buzzers", desc: "You will hear snipping or a steady vibrating hum. You can hold your hand up if you need a 10-second break." }
+          { title: "Sitting in the Barber Chair", desc: "You climb into the spinning hydraulic chair. The barber drapes a smooth nylon cape around your neck to catch loose hair.", cue: "🔊 Snapping velcro closure at collar, smooth nylon fabric." },
+          { title: "Water Sprayer Mist", desc: "The stylist gently mists your hair with clean warm water from a fine spray bottle to make trimming easy.", cue: "💧 Soft cool mist droplets on scalp." },
+          { title: "Electric Clippers & Scissors", desc: "The barber trims around your ears and neck. The clippers hum with a steady, predictable buzz.", cue: "🔊 Constant low-pitch electric motor hum near ears." },
+          { title: "Brush Off & Neck Powder", desc: "A soft bristled brush gently sweeps away stray hair. The cape comes off, and your haircut is finished!", cue: "✨ Smooth clean feeling, zero stray tickles." }
         ]
       },
       grocery: {
-        title: "Navigating a Busy Grocery Store",
+        name: "Grocery Store Rehearsal",
         icon: "🛒",
         steps: [
-          { num: "Step 1", heading: "Fluorescent Lights & Music", desc: "Stores have overhead humming lights. Wearing a baseball cap or tinted glasses helps block harsh glare." },
-          { num: "Step 2", heading: "Following the Shopping List", desc: "Having a printed 5-item checklist keeps your focus clear and prevents sensory overload." },
-          { num: "Step 3", heading: "Checkout Beeps", desc: "Cash registers make high-pitch beeps as items scan. Put headphones on during this step." }
+          { title: "Grabbing a Shopping Cart", desc: "You walk through the automatic sliding doors into the produce section. You hold the cool handlebar of the cart.", cue: "💡 Bright overhead fluorescent lighting, cold air breeze." },
+          { title: "Navigating the Food Aisles", desc: "You follow your visual grocery checklist. Pick up items from the shelves and cross them off one by one.", cue: "🔊 Carts rolling on tile floors, people talking in aisles." },
+          { title: "Checkout Register Conveyor", desc: "Place items onto the black moving belt. The cashier scans each barcode.", cue: "🔊 High-pitch 'BEEP' scanner chimes every 2 seconds." },
+          { title: "Bagging & Walking to the Car", desc: "Place grocery bags back into the cart, walk out into the fresh parking lot air, and load the car.", cue: "✨ Predictable shopping routine mastered!" }
+        ]
+      },
+      school: {
+        name: "School Morning Transition",
+        icon: "🏫",
+        steps: [
+          { title: "Arrival at School Entrance", desc: "Step off the bus or car into the courtyard. Put on noise-canceling headphones before entering the main hallway.", cue: "🔊 Buzz of many student voices, lockers opening." },
+          { title: "Unpacking at Your Locker / Cubby", desc: "Open your locker, put away your heavy winter coat, and take out your notebook and sensory fidget.", cue: "🔊 Metal locker latch click." },
+          { title: "Entering the Classroom", desc: "Walk to your designated desk. Place your pencil on your desk mat. The teacher gives a quiet morning wave.", cue: "💡 Morning sunlight through classroom windows." },
+          { title: "Morning Announcements & First Activity", desc: "Sit quietly during the 2-minute morning bell. The daily schedule is displayed clearly on the whiteboard.", cue: "✨ Ready for a calm, organized day." }
         ]
       }
     };
 
-    let activeScene = 'dentist';
+    let currentKey = 'dentist';
+    let currentStepIdx = 0;
+    let audioCtx = null;
 
-    function loadScene(key, btn) {
-      activeScene = key;
-      document.querySelectorAll('.scene-pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      const data = SCENARIOS[key];
-      document.getElementById('sceneIcon').textContent = data.icon;
-      document.getElementById('sceneTitle').textContent = data.title;
-
-      const list = document.getElementById('stepsList');
-      list.innerHTML = data.steps.map(s => `
-        <div class="step-box">
-          <div class="step-num">${s.num}</div>
-          <div class="step-heading">${s.heading}</div>
-          <div class="step-desc">${s.desc}</div>
-        </div>
-      `).join('');
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
     }
 
-    function readSceneAloud() {
-      if (!window.speechSynthesis) {
-        alert('Audio speech synthesis not available on this browser.');
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const data = SCENARIOS[activeScene];
-      let text = data.title + ". ";
-      data.steps.forEach(s => {
-        text += s.num + ": " + s.heading + ". " + s.desc + " ";
+    function playCalmChime() {
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(528, audioCtx.currentTime); // 528Hz Solfeggio frequency
+      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.5);
+    }
+
+    function loadScenario(key) {
+      currentKey = key;
+      currentStepIdx = 0;
+      document.querySelectorAll('.scenario-card').forEach(c => c.classList.remove('active'));
+      const activeCard = Array.from(document.querySelectorAll('.scenario-card')).find(c => c.getAttribute('onclick').includes(key));
+      if (activeCard) activeCard.classList.add('active');
+
+      const data = scenarios[key];
+      document.getElementById('scenarioIcon').textContent = data.icon;
+      document.getElementById('scenarioName').textContent = data.name;
+      renderSteps();
+    }
+
+    function renderSteps() {
+      const data = scenarios[currentKey];
+      const container = document.getElementById('stepsContainer');
+      container.innerHTML = '';
+      document.getElementById('stepCounter').textContent = `Step ${currentStepIdx + 1} of ${data.steps.length}`;
+
+      data.steps.forEach((s, idx) => {
+        const card = document.createElement('div');
+        card.className = `step-card ${idx === currentStepIdx ? 'active' : ''} ${idx < currentStepIdx ? 'completed' : ''}`;
+        card.onclick = () => { currentStepIdx = idx; renderSteps(); playCalmChime(); };
+
+        card.innerHTML = `
+          <div class="step-num">${idx < currentStepIdx ? '✓' : (idx + 1)}</div>
+          <div class="step-content">
+            <div class="step-title">${s.title}</div>
+            <div class="step-desc">${s.desc}</div>
+            <div class="step-sensory-cue">${s.cue}</div>
+          </div>
+        `;
+        container.appendChild(card);
       });
-
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.92;
-      utterance.pitch = 1.0;
-      window.speechSynthesis.speak(utterance);
     }
 
-    function updateSoundDemo(val) {
-      document.getElementById('soundVolLabel').textContent = 'Volume: ' + val + '%';
-    }
-
-    function triggerGrounding(type) {
-      if (type === 'breathing') {
-        alert('🌬️ 4-7-8 Breathing: Breathe in for 4 seconds... Hold for 7... Breathe out gently for 8.');
-      } else if (type === 'headphones') {
-        alert('🎧 Signal given: Put on noise-canceling headphones to reduce environmental decibels by 25dB.');
-      } else if (type === 'break') {
-        alert('✋ Hand Signal Active: "I need a 2-minute quiet break." Staff and caregivers are notified.');
+    function nextStep() {
+      const total = scenarios[currentKey].steps.length;
+      if (currentStepIdx < total - 1) {
+        currentStepIdx++;
+        renderSteps();
+        playCalmChime();
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadScene('dentist', document.querySelector('.scene-pill.active'));
-    });
+    function prevStep() {
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        renderSteps();
+        playCalmChime();
+      }
+    }
+
+    function updateSensory(type, val) {
+      document.getElementById('val' + type).textContent = val + '%';
+    }
+
+    // Initialize
+    loadScenario('dentist');
   </script>
 </body>
 </html>

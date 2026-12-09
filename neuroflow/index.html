@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NeuroFlow — Resonant Sensory Fluid</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #080b10;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #e2e8f0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      touch-action: none;
+    }
+    /* Calming HUD Controls */
+    .hud {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hud-left, .hud-right {
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .btn {
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .btn:hover, .btn:active {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .btn.active {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+    .badge-bar {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-size: 13px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      pointer-events: auto;
+      z-index: 10;
+    }
+    .palette-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .palette-dot:hover, .palette-dot.active {
+      transform: scale(1.2);
+      border-color: #ffffff;
+    }
+    .instructions {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: rgba(148, 163, 184, 0.6);
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      transition: opacity 1.5s ease;
+      max-width: 80%;
+      line-height: 1.6;
+    }
+    .instructions.fade-out {
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="flowCanvas"></canvas>
+
+  <div class="hud">
+    <div class="hud-left">
+      <a href="../index.html" class="btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Suite Hub
+      </a>
+      <button id="audioToggle" class="btn">
+        <svg id="soundIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="audioText">432Hz Harmonic: Off</span>
+      </button>
+      <select id="themeSelect" class="btn" style="padding: 10px 14px; outline: none; cursor: pointer;">
+        <option value="midnight">🌙 Midnight</option>
+        <option value="parchment">📜 Parchment</option>
+        <option value="sage">🌿 Sage</option>
+      </select>
+    </div>
+    <div class="hud-right">
+      <button id="clearBtn" class="btn">Gentle Reset</button>
+      <button id="fullscreenBtn" class="btn">Fullscreen</button>
+    </div>
+  </div>
+
+  <div id="instructions" class="instructions">
+    Touch or glide across the screen.<br>
+    No rush, no scores. Pure resonant flow.
+  </div>
+
+  <div class="badge-bar">
+    <span>Sensory Tone:</span>
+    <div class="palette-dot active" style="background: linear-gradient(135deg, #10b981, #06b6d4);" data-palette="emerald" title="Aurora Emerald"></div>
+    <div class="palette-dot" style="background: linear-gradient(135deg, #f59e0b, #ec4899);" data-palette="amber" title="Sunset Amber"></div>
+    <div class="palette-dot" style="background: linear-gradient(135deg, #6366f1, #a855f7);" data-palette="violet" title="Cosmic Violet"></div>
+    <div class="palette-dot" style="background: linear-gradient(135deg, #0284c7, #38bdf8);" data-palette="ocean" title="Deep Ocean"></div>
+  </div>
+
+  <script>
+    // --- Canvas & Particle Fluid Physics ---
+    const canvas = document.getElementById("flowCanvas");
+    const ctx = canvas.getContext("2d");
+    const instructions = document.getElementById("instructions");
+
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const palettes = {
+      emerald: {
+        bg: "rgba(8, 15, 12, 0.08)",
+        colors: ["#10b981", "#34d399", "#06b6d4", "#67e8f9", "#059669"]
+      },
+      amber: {
+        bg: "rgba(18, 12, 8, 0.08)",
+        colors: ["#f59e0b", "#fbbf24", "#f97316", "#fb923c", "#f43f5e"]
+      },
+      violet: {
+        bg: "rgba(12, 10, 24, 0.08)",
+        colors: ["#6366f1", "#818cf8", "#a855f7", "#c084fc", "#e879f9"]
+      },
+      ocean: {
+        bg: "rgba(6, 12, 22, 0.08)",
+        colors: ["#0284c7", "#38bdf8", "#0ea5e9", "#7dd3fc", "#2563eb"]
+      }
+    };
+
+    let currentPalette = "emerald";
+
+    class Particle {
+      constructor(x, y, vx, vy) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx + (Math.random() - 0.5) * 1.5;
+        this.vy = vy + (Math.random() - 0.5) * 1.5;
+        this.radius = Math.random() * 6 + 3;
+        this.baseRadius = this.radius;
+        this.life = 1.0;
+        this.decay = Math.random() * 0.005 + 0.003;
+        const colorSet = palettes[currentPalette].colors;
+        this.color = colorSet[Math.floor(Math.random() * colorSet.length)];
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vx *= 0.985; // Viscous drag
+        this.vy *= 0.985;
+        this.life -= this.decay;
+        this.radius = this.baseRadius * (this.life > 0.3 ? 1 : this.life / 0.3);
+      }
+
+      draw(context) {
+        context.save();
+        context.globalAlpha = Math.max(0, this.life * 0.7);
+        context.shadowBlur = 16;
+        context.shadowColor = this.color;
+        context.fillStyle = this.color;
+        context.beginPath();
+        context.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        context.fill();
+        context.restore();
+      }
+    }
+
+    let particles = [];
+    const maxParticles = 450;
+
+    let isInteracting = false;
+    let lastX = 0, lastY = 0;
+
+    function addParticlesAt(x, y, dx, dy, count = 4) {
+      if (instructions && !instructions.classList.contains("fade-out")) {
+        instructions.classList.add("fade-out");
+      }
+      for (let i = 0; i < count; i++) {
+        if (particles.length > maxParticles) {
+          particles.shift();
+        }
+        particles.push(new Particle(x, y, dx * 0.4, dy * 0.4));
+      }
+    }
+
+    // --- Web Audio 432Hz Harmonic Synthesizer ---
+    let audioCtx = null;
+    let masterGain = null;
+    let osc1 = null, osc2 = null, osc3 = null;
+    let isAudioActive = false;
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+
+      // Lowpass filter to ensure silky, non-jarring acoustics
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(650, audioCtx.currentTime);
+
+      // 432Hz Fundamental (A4 = 432Hz)
+      osc1 = audioCtx.createOscillator();
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(216, audioCtx.currentTime); // Sub-harmonic A3
+
+      // 528Hz Transformation Frequency
+      osc2 = audioCtx.createOscillator();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(432, audioCtx.currentTime); // Root A4
+
+      // Gentle fifth above (648Hz)
+      osc3 = audioCtx.createOscillator();
+      osc3.type = "sine";
+      osc3.frequency.setValueAtTime(648, audioCtx.currentTime); // E5 fifth
+
+      const gain1 = audioCtx.createGain();
+      gain1.gain.value = 0.5;
+      const gain2 = audioCtx.createGain();
+      gain2.gain.value = 0.35;
+      const gain3 = audioCtx.createGain();
+      gain3.gain.value = 0.15;
+
+      osc1.connect(gain1).connect(filter);
+      osc2.connect(gain2).connect(filter);
+      osc3.connect(gain3).connect(filter);
+
+      filter.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      osc1.start();
+      osc2.start();
+      osc3.start();
+    }
+
+    function setAudioEnergy(level) {
+      if (!isAudioActive || !audioCtx || !masterGain) return;
+      // Level ranges from 0 to 1
+      const targetGain = Math.min(0.25, Math.max(0.015, level * 0.22));
+      masterGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.15);
+    }
+
+    function silenceAudio() {
+      if (!isAudioActive || !audioCtx || !masterGain) return;
+      masterGain.gain.setTargetAtTime(0.01, audioCtx.currentTime, 0.4);
+    }
+
+    // --- Interaction Listeners (Touch & Mouse) ---
+    function handlePointerDown(e) {
+      isInteracting = true;
+      const x = e.clientX || (e.touches && e.touches[0].clientX);
+      const y = e.clientY || (e.touches && e.touches[0].clientY);
+      lastX = x;
+      lastY = y;
+      addParticlesAt(x, y, 0, 0, 8);
+      if (isAudioActive) setAudioEnergy(0.5);
+    }
+
+    function handlePointerMove(e) {
+      if (!isInteracting && e.type.startsWith("touch")) return;
+      const x = e.clientX || (e.touches && e.touches[0].clientX);
+      const y = e.clientY || (e.touches && e.touches[0].clientY);
+      if (x === undefined || y === undefined) return;
+
+      const dx = x - lastX;
+      const dy = y - lastY;
+      const speed = Math.sqrt(dx * dx + dy * dy);
+
+      if (isInteracting || speed > 1) {
+        addParticlesAt(x, y, dx, dy, Math.min(8, Math.max(2, Math.floor(speed / 4))));
+        if (isAudioActive) {
+          setAudioEnergy(Math.min(1.0, speed / 30));
+        }
+      }
+
+      lastX = x;
+      lastY = y;
+    }
+
+    function handlePointerUp() {
+      isInteracting = false;
+      silenceAudio();
+    }
+
+    canvas.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("mousemove", handlePointerMove);
+    window.addEventListener("mouseup", handlePointerUp);
+
+    canvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      handlePointerDown(e);
+    }, { passive: false });
+
+    window.addEventListener("touchmove", (e) => {
+      handlePointerMove(e);
+    }, { passive: true });
+
+    window.addEventListener("touchend", handlePointerUp);
+
+    // --- Animation Loop ---
+    
+    // Adapt canvas background clear color to theme
+    function getThemeBg() {
+      const theme = localStorage.getItem('neuro_theme') || 'midnight';
+      if (theme === 'parchment') return "rgba(244, 237, 228, 0.12)";
+      if (theme === 'sage') return "rgba(26, 36, 33, 0.12)";
+      return palettes[currentPalette].bg;
+    }
+
+    function animate() {
+      ctx.fillStyle = getThemeBg();
+      ctx.fillRect(0, 0, width, height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.update();
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+        } else {
+          p.draw(ctx);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // --- Controls Wiring ---
+    const audioToggle = document.getElementById("audioToggle");
+    const audioText = document.getElementById("audioText");
+
+    audioToggle.addEventListener("click", () => {
+      if (!audioCtx) initAudio();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      isAudioActive = !isAudioActive;
+      if (isAudioActive) {
+        audioToggle.classList.add("active");
+        audioText.textContent = "432Hz Harmonic: On";
+        silenceAudio();
+      } else {
+        audioToggle.classList.remove("active");
+        audioText.textContent = "432Hz Harmonic: Off";
+        if (masterGain) masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      }
+    });
+
+    document.querySelectorAll(".palette-dot").forEach(dot => {
+      dot.addEventListener("click", () => {
+        document.querySelectorAll(".palette-dot").forEach(d => d.classList.remove("active"));
+        dot.classList.add("active");
+        currentPalette = dot.getAttribute("data-palette");
+      });
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      particles = [];
+      ctx.clearRect(0, 0, width, height);
+    });
+
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+  
+    const themeSelect = document.getElementById('themeSelect');
+    const savedTheme = localStorage.getItem('neuro_theme') || 'midnight';
+    themeSelect.value = savedTheme;
+    themeSelect.addEventListener('change', (e) => {
+      localStorage.setItem('neuro_theme', e.target.value);
+    });
+  </script>
+</body>
+</html>

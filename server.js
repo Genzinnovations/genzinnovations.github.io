@@ -20,6 +20,7 @@ const subapps = [
   'compliancegrid',
   'purescan',
   'scenenavigator',
+  'neuroflow',
   'chillsentry',
   'datepickerpro',
   'barreldrop',
