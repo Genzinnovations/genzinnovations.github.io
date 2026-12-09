@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>QuantumGrid™ — Obsidian Neon Block Puzzle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    :root {
+      --bg: #090D16;
+      --card-bg: rgba(17, 24, 39, 0.75);
+      --board-bg: #0D1322;
+      --cell-empty: #141C2E;
+      --cell-border: rgba(255, 255, 255, 0.04);
+      --sector-border: rgba(99, 102, 241, 0.25);
+      --cyan: #06B6D4;
+      --amber: #F59E0B;
+      --emerald: #10B981;
+      --purple: #A855F7;
+      --rose: #F43F5E;
+      --indigo: #6366F1;
+      --text: #F8FAFC;
+      --muted: #64748B;
+    }
+    body {
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.15), transparent 45%),
+        radial-gradient(circle at 10% 90%, rgba(6, 182, 212, 0.1), transparent 35%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 12px;
+      overflow: hidden;
+    }
+    header {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--indigo), var(--cyan));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+    }
+    .brand-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: #fff;
+    }
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(to right, #FFF, #94A3B8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand span {
+      font-size: 0.65rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--cyan);
+      display: block;
+      letter-spacing: 0.05em;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+    }
+    .stat-pill {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 6px 14px;
+      text-align: right;
+      min-width: 75px;
+      backdrop-filter: blur(8px);
+    }
+    .stat-label {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #FFF;
+      line-height: 1.1;
+    }
+    .stat-value.glow {
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(6, 182, 212, 0.6);
+    }
+    /* Controls / Mode bar */
+    .mode-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34D399;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .mode-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34D399;
+      box-shadow: 0 0 8px #34D399;
+    }
+    .btn-icon {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-icon:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.1);
+    }
+    /* The 9x9 Board Canvas Container */
+    #board-container {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      aspect-ratio: 1;
+      background: var(--board-bg);
+      border: 2px solid rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    #game-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    /* Hand Tray for 3 Pieces */
+    #hand-tray {
+      width: 100%;
+      max-width: 440px;
+      height: 110px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      padding: 6px 12px;
+      margin-top: 14px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .piece-slot {
+      width: 90px;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+    }
+    .piece-slot:active {
+      cursor: grabbing;
+    }
+    .piece-slot canvas {
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+      transition: transform 0.15s ease-out;
+    }
+    .piece-slot:hover canvas {
+      transform: scale(1.05);
+    }
+    /* Footer info */
+    footer {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+      padding: 4px 4px;
+    }
+    footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    /* Combo notification overlay */
+    #combo-banner {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
+      opacity: 0;
+      pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #FFF;
+      text-shadow: 0 0 20px var(--cyan), 0 0 40px var(--indigo);
+      white-space: nowrap;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 50;
+    }
+    #combo-banner.show {
+      transform: translate(-50%, -50%) scale(1.1);
+      opacity: 1;
+    }
+    /* Game Over Modal */
+    #gameover-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+    }
+    #gameover-modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #gameover-modal h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #FFF;
+    }
+    #gameover-modal p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+    .modal-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 24px;
+      text-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+    }
+    .btn-restart {
+      background: linear-gradient(135deg, var(--indigo), var(--cyan));
+      border: none;
+      color: #FFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 14px 32px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+      transition: transform 0.15s;
+    }
+    .btn-restart:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z"/></svg>
+      </div>
+      <div>
+        <h1>QuantumGrid</h1>
+        <span>SOP-07 CLEAN-ROOM</span>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">
+        <div class="stat-label">Score</div>
+        <div class="stat-value glow" id="score-val">0</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Best</div>
+        <div class="stat-value" id="best-val">0</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="mode-bar">
+    <div class="mode-badge" id="mode-badge">ZEN FLOW • ZERO ADS</div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-icon" id="sound-btn" title="Toggle Sound">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+      </button>
+      <button class="btn-icon" id="reset-btn" title="Restart">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="board-container">
+    <canvas id="game-canvas"></canvas>
+    <div id="combo-banner">COMBO 2X!</div>
+    <div id="gameover-modal">
+      <h2>Grid Locked</h2>
+      <p>No valid moves remaining for current pieces.</p>
+      <div class="modal-score" id="final-score">0</div>
+      <button class="btn-restart" id="modal-restart">Play Again</button>
+    </div>
+  </div>
+
+  <div id="hand-tray">
+    <div class="piece-slot" id="slot-0"></div>
+    <div class="piece-slot" id="slot-1"></div>
+    <div class="piece-slot" id="slot-2"></div>
+  </div>
+
+  <footer>
+    <span>GenZ Innovations LLC</span>
+    <span>40Gbps Thunderbolt Cluster Built</span>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       QUANTUMGRID — Clean-Room 9x9 Block Engine (SOP-07)
+       100% Original Code • Web Audio Procedural Synthesis • 60 FPS Particle FX
+       ========================================================================== */
+
+    // 1. Procedural Audio Synthesizer (No external sound files, 0ms latency)
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playPickup() {
+        if (!this.enabled || !this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.06);
+        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.06);
+      }
+      playPlace() {
+        if (!this.enabled || !this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, this.ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.08);
+      }
+      playClear(comboCount = 1) {
+        if (!this.enabled || !this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C Major pentatonic
+        const baseFreq = notes[Math.min(comboCount - 1, notes.length - 1)];
+        
+        [baseFreq, baseFreq * 1.5].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.05);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.25, this.ctx.currentTime + i * 0.05 + 0.25);
+          gain.gain.setValueAtTime(0.15, this.ctx.currentTime + i * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.05 + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + i * 0.05);
+          osc.stop(this.ctx.currentTime + i * 0.05 + 0.35);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // 2. Color Palette for Neon Obsidian Polyominoes
+    const PALETTE = [
+      { fill: '#06B6D4', glow: 'rgba(6, 182, 212, 0.6)', border: '#67E8F9' }, // Cyan
+      { fill: '#F59E0B', glow: 'rgba(245, 158, 11, 0.6)', border: '#FCD34D' }, // Amber
+      { fill: '#10B981', glow: 'rgba(16, 185, 129, 0.6)', border: '#6EE7B7' }, // Emerald
+      { fill: '#A855F7', glow: 'rgba(168, 85, 247, 0.6)', border: '#D8B4FE' }, // Purple
+      { fill: '#F43F5E', glow: 'rgba(244, 63, 94, 0.6)', border: '#FDA4AF' },  // Rose
+      { fill: '#6366F1', glow: 'rgba(99, 102, 241, 0.6)', border: '#A5B4FC' }  // Indigo
+    ];
+
+    // 3. Polyomino Shapes Definition
+    const SHAPES = [
+      { name: 'dot', matrix: [[1]] },
+      { name: 'line2h', matrix: [[1, 1]] },
+      { name: 'line2v', matrix: [[1], [1]] },
+      { name: 'line3h', matrix: [[1, 1, 1]] },
+      { name: 'line3v', matrix: [[1], [1], [1]] },
+      { name: 'line4h', matrix: [[1, 1, 1, 1]] },
+      { name: 'line4v', matrix: [[1], [1], [1], [1]] },
+      { name: 'line5h', matrix: [[1, 1, 1, 1, 1]] },
+      { name: 'line5v', matrix: [[1], [1], [1], [1], [1]] },
+      { name: 'square2', matrix: [[1, 1], [1, 1]] },
+      { name: 'square3', matrix: [[1, 1, 1], [1, 1, 1], [1, 1, 1]] },
+      { name: 'L3_1', matrix: [[1, 0], [1, 0], [1, 1]] },
+      { name: 'L3_2', matrix: [[0, 1], [0, 1], [1, 1]] },
+      { name: 'L3_3', matrix: [[1, 1, 1], [1, 0, 0]] },
+      { name: 'L3_4', matrix: [[1, 1, 1], [0, 0, 1]] },
+      { name: 'T_1', matrix: [[1, 1, 1], [0, 1, 0]] },
+      { name: 'T_2', matrix: [[0, 1, 0], [1, 1, 1]] },
+      { name: 'Z_1', matrix: [[1, 1, 0], [0, 1, 1]] },
+      { name: 'Z_2', matrix: [[0, 1, 1], [1, 1, 0]] }
+    ];
+
+    // 4. Game State
+    class QuantumGridGame {
+      constructor() {
+        this.board = Array(9).fill(null).map(() => Array(9).fill(null));
+        this.score = 0;
+        this.bestScore = parseInt(localStorage.getItem('quantumgrid_best') || '0', 10);
+        this.comboStreak = 0;
+        this.hand = [null, null, null];
+        this.particles = [];
+        this.animatingClears = [];
+        this.isGameOver = false;
+
+        this.canvas = document.getElementById('game-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.container = document.getElementById('board-container');
+        this.resize();
+
+        // Dragging state
+        this.dragState = null;
+
+        this.bindEvents();
+        this.initGame();
+        this.loop = this.loop.bind(this);
+        requestAnimationFrame(this.loop);
+      }
+
+      resize() {
+        const rect = this.container.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        this.width = rect.width;
+        this.height = rect.height;
+        this.canvas.width = this.width * dpr;
+        this.canvas.height = this.height * dpr;
+        this.ctx.scale(dpr, dpr);
+        this.cellSize = (this.width - 24) / 9;
+        this.offsetX = 12;
+        this.offsetY = 12;
+      }
+
+      initGame() {
+        this.board = Array(9).fill(null).map(() => Array(9).fill(null));
+        this.score = 0;
+        this.comboStreak = 0;
+        this.isGameOver = false;
+        document.getElementById('score-val').textContent = '0';
+        document.getElementById('best-val').textContent = this.bestScore;
+        document.getElementById('gameover-modal').classList.remove('active');
+        this.refillHand();
+      }
+
+      refillHand() {
+        for (let i = 0; i < 3; i++) {
+          const shapeObj = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+          const colorObj = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+          this.hand[i] = {
+            id: 'p_' + Date.now() + '_' + i,
+            shape: shapeObj.matrix,
+            color: colorObj
+          };
+        }
+        this.renderHandUI();
+        this.checkGameOver();
+      }
+
+      renderHandUI() {
+        for (let i = 0; i < 3; i++) {
+          const slot = document.getElementById('slot-' + i);
+          slot.innerHTML = '';
+          const piece = this.hand[i];
+          if (!piece) continue;
+
+          const pCanvas = document.createElement('canvas');
+          const rows = piece.shape.length;
+          const cols = piece.shape[0].length;
+          const miniCell = 16;
+          const dpr = window.devicePixelRatio || 1;
+
+          pCanvas.width = cols * miniCell * dpr;
+          pCanvas.height = rows * miniCell * dpr;
+          pCanvas.style.width = (cols * miniCell) + 'px';
+          pCanvas.style.height = (rows * miniCell) + 'px';
+
+          const pCtx = pCanvas.getContext('2d');
+          pCtx.scale(dpr, dpr);
+
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (piece.shape[r][c] === 1) {
+                pCtx.fillStyle = piece.color.fill;
+                pCtx.strokeStyle = piece.color.border;
+                pCtx.lineWidth = 1.5;
+                pCtx.beginPath();
+                pCtx.roundRect(c * miniCell + 1, r * miniCell + 1, miniCell - 2, miniCell - 2, 3);
+                pCtx.fill();
+                pCtx.stroke();
+              }
+            }
+          }
+          slot.appendChild(pCanvas);
+        }
+      }
+
+      canPlace(matrix, targetRow, targetCol) {
+        const rows = matrix.length;
+        const cols = matrix[0].length;
+        if (targetRow < 0 || targetCol < 0 || targetRow + rows > 9 || targetCol + cols > 9) {
+          return false;
+        }
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (matrix[r][c] === 1 && this.board[targetRow + r][targetCol + c] !== null) {
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      placePiece(pieceIndex, targetRow, targetCol) {
+        const piece = this.hand[pieceIndex];
+        if (!piece || !this.canPlace(piece.shape, targetRow, targetCol)) return false;
+
+        sound.playPlace();
+        let placedCount = 0;
+        const rows = piece.shape.length;
+        const cols = piece.shape[0].length;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (piece.shape[r][c] === 1) {
+              this.board[targetRow + r][targetCol + c] = piece.color;
+              placedCount++;
+            }
+          }
+        }
+
+        this.score += placedCount * 10;
+        this.hand[pieceIndex] = null;
+        this.renderHandUI();
+
+        // Check for completed rows, columns, and 3x3 sectors
+        this.evaluateBoardClears();
+
+        // Check if hand empty
+        if (this.hand.every(p => p === null)) {
+          this.refillHand();
+        } else {
+          this.checkGameOver();
+        }
+
+        this.updateScoreUI();
+        return true;
+      }
+
+      evaluateBoardClears() {
+        const rowsToClear = [];
+        const colsToClear = [];
+        const sectorsToClear = [];
+
+        // Check 9 rows
+        for (let r = 0; r < 9; r++) {
+          if (this.board[r].every(cell => cell !== null)) {
+            rowsToClear.push(r);
+          }
+        }
+
+        // Check 9 cols
+        for (let c = 0; c < 9; c++) {
+          let full = true;
+          for (let r = 0; r < 9; r++) {
+            if (this.board[r][c] === null) { full = false; break; }
+          }
+          if (full) colsToClear.push(c);
+        }
+
+        // Check 9 sectors (3x3)
+        for (let sr = 0; sr < 3; sr++) {
+          for (let sc = 0; sc < 3; sc++) {
+            let full = true;
+            for (let r = sr * 3; r < sr * 3 + 3; r++) {
+              for (let c = sc * 3; c < sc * 3 + 3; c++) {
+                if (this.board[r][c] === null) { full = false; break; }
+              }
+              if (!full) break;
+            }
+            if (full) sectorsToClear.push({ sr, sc });
+          }
+        }
+
+        const totalClears = rowsToClear.length + colsToClear.length + sectorsToClear.length;
+
+        if (totalClears > 0) {
+          this.comboStreak++;
+          const bonus = (totalClears * 100) * this.comboStreak;
+          this.score += bonus;
+          sound.playClear(this.comboStreak);
+          this.showCombo(this.comboStreak, totalClears);
+
+          // Spawn particle explosions and clear cells
+          const clearedCoords = new Set();
+
+          rowsToClear.forEach(r => {
+            for (let c = 0; c < 9; c++) clearedCoords.add(r + ',' + c);
+          });
+          colsToClear.forEach(c => {
+            for (let r = 0; r < 9; r++) clearedCoords.add(r + ',' + c);
+          });
+          sectorsToClear.forEach(({ sr, sc }) => {
+            for (let r = sr * 3; r < sr * 3 + 3; r++) {
+              for (let c = sc * 3; c < sc * 3 + 3; c++) clearedCoords.add(r + ',' + c);
+            }
+          });
+
+          clearedCoords.forEach(coord => {
+            const [r, c] = coord.split(',').map(Number);
+            const color = this.board[r][c];
+            this.spawnParticles(r, c, color);
+            this.board[r][c] = null;
+          });
+        } else {
+          this.comboStreak = 0;
+        }
+      }
+
+      spawnParticles(r, c, color) {
+        const x = this.offsetX + c * this.cellSize + this.cellSize / 2;
+        const y = this.offsetY + r * this.cellSize + this.cellSize / 2;
+        const fill = color ? color.fill : '#06B6D4';
+
+        for (let i = 0; i < 8; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 4 + 2;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: Math.random() * 4 + 2,
+            alpha: 1,
+            color: fill
+          });
+        }
+      }
+
+      showCombo(combo, lines) {
+        const banner = document.getElementById('combo-banner');
+        banner.textContent = combo > 1 ? `${lines}X COMBO ${combo}!` : `LINE CLEAR! +${lines * 100}`;
+        banner.classList.add('show');
+        setTimeout(() => banner.classList.remove('show'), 900);
+      }
+
+      checkGameOver() {
+        const availablePieces = this.hand.filter(p => p !== null);
+        if (availablePieces.length === 0) return;
+
+        let hasValidMove = false;
+        for (const piece of availablePieces) {
+          for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+              if (this.canPlace(piece.shape, r, c)) {
+                hasValidMove = true;
+                break;
+              }
+            }
+            if (hasValidMove) break;
+          }
+          if (hasValidMove) break;
+        }
+
+        if (!hasValidMove) {
+          this.isGameOver = true;
+          document.getElementById('final-score').textContent = this.score;
+          document.getElementById('gameover-modal').classList.add('active');
+        }
+      }
+
+      updateScoreUI() {
+        document.getElementById('score-val').textContent = this.score;
+        if (this.score > this.bestScore) {
+          this.bestScore = this.score;
+          localStorage.setItem('quantumgrid_best', this.bestScore.toString());
+          document.getElementById('best-val').textContent = this.bestScore;
+        }
+      }
+
+      bindEvents() {
+        window.addEventListener('resize', () => this.resize());
+
+        document.getElementById('modal-restart').addEventListener('click', () => {
+          sound.init();
+          this.initGame();
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+          sound.init();
+          this.initGame();
+        });
+
+        const soundBtn = document.getElementById('sound-btn');
+        soundBtn.addEventListener('click', () => {
+          sound.init();
+          sound.enabled = !sound.enabled;
+          soundBtn.style.opacity = sound.enabled ? '1' : '0.4';
+        });
+
+        // Pointer drag & drop handlers for the 3 slots
+        for (let i = 0; i < 3; i++) {
+          const slot = document.getElementById('slot-' + i);
+          slot.addEventListener('pointerdown', (e) => this.onDragStart(e, i));
+        }
+
+        window.addEventListener('pointermove', (e) => this.onDragMove(e));
+        window.addEventListener('pointerup', (e) => this.onDragEnd(e));
+        window.addEventListener('pointercancel', (e) => this.onDragEnd(e));
+      }
+
+      onDragStart(e, slotIndex) {
+        sound.init();
+        const piece = this.hand[slotIndex];
+        if (!piece) return;
+
+        sound.playPickup();
+        const rect = this.container.getBoundingClientRect();
+        this.dragState = {
+          slotIndex,
+          piece,
+          x: e.clientX,
+          y: e.clientY - 60 // Elevate piece above touch/pointer finger
+        };
+      }
+
+      onDragMove(e) {
+        if (!this.dragState) return;
+        this.dragState.x = e.clientX;
+        this.dragState.y = e.clientY - 60;
+      }
+
+      onDragEnd(e) {
+        if (!this.dragState) return;
+        const rect = this.container.getBoundingClientRect();
+        const relX = this.dragState.x - rect.left - this.offsetX;
+        const relY = this.dragState.y - rect.top - this.offsetY;
+
+        const targetCol = Math.round(relX / this.cellSize - this.dragState.piece.shape[0].length / 2);
+        const targetRow = Math.round(relY / this.cellSize - this.dragState.piece.shape.length / 2);
+
+        this.placePiece(this.dragState.slotIndex, targetRow, targetCol);
+        this.dragState = null;
+      }
+
+      loop() {
+        this.render();
+        requestAnimationFrame(this.loop);
+      }
+
+      render() {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+
+        // 1. Draw 9x9 Grid Background and 3x3 Sectors
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            const x = this.offsetX + c * this.cellSize;
+            const y = this.offsetY + r * this.cellSize;
+            const cellVal = this.board[r][c];
+
+            // Background cell
+            this.ctx.fillStyle = cellVal ? cellVal.fill : 'rgba(20, 28, 46, 0.7)';
+            this.ctx.beginPath();
+            this.ctx.roundRect(x + 2, y + 2, this.cellSize - 4, this.cellSize - 4, 6);
+            this.ctx.fill();
+
+            if (cellVal) {
+              this.ctx.strokeStyle = cellVal.border;
+              this.ctx.lineWidth = 2;
+              this.ctx.stroke();
+            } else {
+              this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+              this.ctx.lineWidth = 1;
+              this.ctx.stroke();
+            }
+          }
+        }
+
+        // 2. Draw 3x3 Sector Accents
+        this.ctx.lineWidth = 2;
+        this.ctx.strokeStyle = 'rgba(99, 102, 241, 0.35)';
+        for (let sr = 0; sr < 3; sr++) {
+          for (let sc = 0; sc < 3; sc++) {
+            const sx = this.offsetX + sc * (this.cellSize * 3);
+            const sy = this.offsetY + sr * (this.cellSize * 3);
+            this.ctx.beginPath();
+            this.ctx.roundRect(sx + 1, sy + 1, this.cellSize * 3 - 2, this.cellSize * 3 - 2, 8);
+            this.ctx.stroke();
+          }
+        }
+
+        // 3. Draw Dragged Piece Hover Shadow & Floating Piece
+        if (this.dragState) {
+          const rect = this.container.getBoundingClientRect();
+          const relX = this.dragState.x - rect.left - this.offsetX;
+          const relY = this.dragState.y - rect.top - this.offsetY;
+
+          const targetCol = Math.round(relX / this.cellSize - this.dragState.piece.shape[0].length / 2);
+          const targetRow = Math.round(relY / this.cellSize - this.dragState.piece.shape.length / 2);
+
+          const valid = this.canPlace(this.dragState.piece.shape, targetRow, targetCol);
+
+          // Draw placement preview ghost on the board if valid
+          if (valid) {
+            const pRows = this.dragState.piece.shape.length;
+            const pCols = this.dragState.piece.shape[0].length;
+            for (let r = 0; r < pRows; r++) {
+              for (let c = 0; c < pCols; c++) {
+                if (this.dragState.piece.shape[r][c] === 1) {
+                  const gx = this.offsetX + (targetCol + c) * this.cellSize;
+                  const gy = this.offsetY + (targetRow + r) * this.cellSize;
+                  this.ctx.fillStyle = this.dragState.piece.color.glow;
+                  this.ctx.beginPath();
+                  this.ctx.roundRect(gx + 2, gy + 2, this.cellSize - 4, this.cellSize - 4, 6);
+                  this.ctx.fill();
+                  this.ctx.strokeStyle = '#FFF';
+                  this.ctx.lineWidth = 2;
+                  this.ctx.stroke();
+                }
+              }
+            }
+          }
+
+          // Draw floating piece at cursor
+          const drawX = this.dragState.x - rect.left;
+          const drawY = this.dragState.y - rect.top;
+          const pRows = this.dragState.piece.shape.length;
+          const pCols = this.dragState.piece.shape[0].length;
+          const startX = drawX - (pCols * this.cellSize) / 2;
+          const startY = drawY - (pRows * this.cellSize) / 2;
+
+          for (let r = 0; r < pRows; r++) {
+            for (let c = 0; c < pCols; c++) {
+              if (this.dragState.piece.shape[r][c] === 1) {
+                const px = startX + c * this.cellSize;
+                const py = startY + r * this.cellSize;
+                this.ctx.shadowColor = this.dragState.piece.color.glow;
+                this.ctx.shadowBlur = 15;
+                this.ctx.fillStyle = this.dragState.piece.color.fill;
+                this.ctx.beginPath();
+                this.ctx.roundRect(px + 2, py + 2, this.cellSize - 4, this.cellSize - 4, 6);
+                this.ctx.fill();
+                this.ctx.strokeStyle = this.dragState.piece.color.border;
+                this.ctx.lineWidth = 2;
+                this.ctx.stroke();
+                this.ctx.shadowBlur = 0;
+              }
+            }
+          }
+        }
+
+        // 4. Update & Draw Particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= 0.025;
+          p.size *= 0.96;
+
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          this.ctx.save();
+          this.ctx.globalAlpha = p.alpha;
+          this.ctx.fillStyle = p.color;
+          this.ctx.shadowColor = p.color;
+          this.ctx.shadowBlur = 8;
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, Math.max(1, p.size), 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.restore();
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.game = new QuantumGridGame();
+    });
+  </script>
+</body>
+</html>
