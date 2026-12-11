@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SlopeSentry — Backcountry Companion & Rescue Radar</title>
+  <link rel="stylesheet" href="style.css?v=1797005142728">
+
+  <script>
+    // ☀️/🌙 1-Tap Daylight & Night Mode Controller (Instant Inline)
+    function toggleDayNightMode() {
+      var isDaylight = document.body.classList.toggle('daylight-mode');
+      var icon = document.getElementById('themeToggleIcon');
+      var text = document.getElementById('themeToggleText');
+      if (isDaylight) {
+        if (icon) icon.textContent = '🌙';
+        if (text) text.textContent = 'NIGHT';
+        try { localStorage.setItem('slopesentry_theme', 'daylight'); } catch(e) {}
+      } else {
+        if (icon) icon.textContent = '☀️';
+        if (text) text.textContent = 'DAYLIGHT';
+        try { localStorage.setItem('slopesentry_theme', 'night'); } catch(e) {}
+      }
+    }
+
+    // Auto-restore saved theme before render to eliminate flash
+    (function() {
+      try {
+        var saved = localStorage.getItem('slopesentry_theme');
+        if (saved === 'daylight') {
+          document.documentElement.classList.add('daylight-mode');
+          document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('daylight-mode');
+            var icon = document.getElementById('themeToggleIcon');
+            var text = document.getElementById('themeToggleText');
+            if (icon) icon.textContent = '🌙';
+            if (text) text.textContent = 'NIGHT';
+          });
+        }
+      } catch(e) {}
+    })();
+  </script>
+
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Alpine Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-badge">PRO</span>
+        <div class="brand-title">SLOPE<span>SENTRY</span></div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleDayNightMode()" title="Toggle Daylight / Night Mode">
+          <span id="themeToggleIcon">☀️</span> <span id="themeToggleText">DAYLIGHT</span>
+        </button>
+        <div class="status-pill" id="cluster-status">
+          <span class="status-dot pulse"></span>
+          <span class="status-text">OFF-GRID</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Avalanche Safety Warning Bar -->
+    <div class="safety-banner">
+      <span class="banner-icon">⚠️</span>
+      <span class="banner-text">AUXILIARY DIGITAL COMPANION. NOT A SUBSTITUTE FOR A 457kHz BEACON, PROBE & SHOVEL.</span>
+    </div>
+
+    <!-- Mode Selector Tabs -->
+    <nav class="mode-nav">
+      <button class="nav-tab active" data-tab="radar">
+        <span class="tab-icon">📡</span>
+        <span class="tab-label">GROUP RADAR</span>
+      </button>
+      <button class="nav-tab" data-tab="search">
+        <span class="tab-icon">🧭</span>
+        <span class="tab-label">UWB FINDER</span>
+      </button>
+      <button class="nav-tab" data-tab="beacon">
+        <span class="tab-icon">🚨</span>
+        <span class="tab-label">BEACON SOS</span>
+      </button>
+    </nav>
+
+    <!-- Main Tab Viewport -->
+    <main class="main-viewport">
+      
+      <!-- TAB 1: GROUP RADAR (DIGITAL LEASH) -->
+      <section id="tab-radar" class="tab-content active">
+        <div class="radar-card">
+          <div class="radar-header">
+            <div>
+              <div class="section-title">DIGITAL LEASH RADAR</div>
+              <div class="section-subtitle">Real-time peer-to-peer distance & separation alerts</div>
+            </div>
+            <div class="leash-limit">MAX DIST: <strong>50m</strong></div>
+          </div>
+
+          <div class="radar-display-wrapper">
+            <svg id="radar-svg" viewBox="0 0 300 300" class="radar-svg">
+              <!-- Concentric Range Rings -->
+              <circle cx="150" cy="150" r="130" class="radar-ring" />
+              <circle cx="150" cy="150" r="90" class="radar-ring" />
+              <circle cx="150" cy="150" r="50" class="radar-ring" />
+              <!-- Crosshairs -->
+              <line x1="150" y1="20" x2="150" y2="280" class="radar-line" />
+              <line x1="20" y1="150" x2="280" y2="150" class="radar-line" />
+              <!-- Sweep Beam -->
+              <line id="radar-sweep" x1="150" y1="150" x2="150" y2="20" class="radar-sweep" />
+              <!-- Center (You) -->
+              <circle cx="150" cy="150" r="6" class="radar-you" />
+              <text x="150" y="170" class="radar-you-label">YOU</text>
+              <!-- Group Member Blips (Injected via JS) -->
+              <g id="radar-blips"></g>
+            </svg>
+            <div class="radar-scale">
+              <span>10m</span>
+              <span>25m</span>
+              <span>50m</span>
+            </div>
+          </div>
+
+          <!-- Group Member Roster -->
+          <div class="roster-header">CONNECTED SKI PARTNERS (<span id="partner-count">3</span>)</div>
+          <div id="roster-list" class="roster-list">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: UWB / BLE PRECISION DIRECTIONAL FINDER -->
+      <section id="tab-search" class="tab-content">
+        <div class="search-card">
+          <div class="section-title">UWB PRECISION FINDER</div>
+          <div class="section-subtitle">Centimeter directional guidance for shallow burial / tree-well recovery</div>
+
+          <!-- Directional Compass & Pointer -->
+          <div class="compass-stage">
+            <div class="compass-ring">
+              <div id="compass-needle" class="compass-needle">
+                <div class="needle-arrow">▲</div>
+                <div class="needle-shaft"></div>
+              </div>
+              <div class="compass-crosshair"></div>
+            </div>
+            
+            <div class="distance-readout">
+              <span id="target-distance" class="dist-num">4.2</span>
+              <span class="dist-unit">METERS</span>
+            </div>
+            <div id="target-bearing" class="bearing-readout">34° NORTHEAST • STRONG UWB LOCK</div>
+          </div>
+
+          <!-- Search Mode Selector -->
+          <div class="target-selector-box">
+            <label class="selector-label">TRACKING TARGET:</label>
+            <select id="target-select" class="target-select">
+              <option value="liam">Liam Vance (Beacon Armed — 62m)</option>
+              <option value="marcus">Marcus Stone (Normal — 14m)</option>
+              <option value="elena">Elena Rostova (Normal — 38m)</option>
+            </select>
+          </div>
+
+          <div class="search-actions">
+            <button id="btn-audio-ping" class="action-btn secondary">
+              <span>🔊</span> TOGGLE SEARCH AUDIO PINGS
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BEACON SOS & AUTO-TUMBLE ENGINE -->
+      <section id="tab-beacon" class="tab-content">
+        <div class="beacon-card">
+          <div class="section-title">AVALANCHE EMERGENCY BEACON</div>
+          <div class="section-subtitle">Auto-tumble impact detection & high-frequency acoustic distress siren</div>
+
+          <div class="sos-box">
+            <button id="btn-master-sos" class="btn-master-sos">
+              <span class="sos-icon">🚨</span>
+              <span class="sos-title">ARM EMERGENCY BEACON</span>
+              <span class="sos-desc">Blasts 4kHz Acoustic Siren & UWB Broadcast</span>
+            </button>
+          </div>
+
+          <!-- Auto-Tumble & Motion State -->
+          <div class="motion-status-panel">
+            <div class="motion-header">
+              <span class="motion-icon">📉</span>
+              <span>AUTO-TUMBLE DETECTION ENGINE</span>
+            </div>
+            <p class="motion-desc">
+              Continuously monitors accelerometer & gyroscope. If violent tumbling is detected followed by 30 seconds of zero movement, the emergency beacon arms automatically.
+            </p>
+            <div class="motion-grid">
+              <div class="metric-card">
+                <span class="metric-label">CURRENT G-FORCE</span>
+                <span id="metric-gforce" class="metric-val">1.02 G</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">MOTION STATE</span>
+                <span id="metric-state" class="metric-val active">ACTIVE MOVEMENT</span>
+              </div>
+            </div>
+            <button id="btn-simulate-tumble" class="action-btn outline">
+              <span>🧪</span> SIMULATE AVALANCHE TUMBLE IMPACT
+            </button>
+          </div>
+
+          <!-- Satellite SOS Dispatch Box -->
+          <div class="satellite-box">
+            <div class="sat-header">
+              <span>🛰️</span>
+              <span class="sat-title">OFF-GRID SATELLITE DISPATCH PACKET</span>
+            </div>
+            <div class="sat-packet-preview">
+              <code>SOS: AVALANCHE BURIAL
+LAT: 45.9237° N | LON: 111.4429° W
+ALT: 9,420 FT (Big Sky Ridge)
+BATTERY: 87% | MEDICAL: O+ ALLERGY: NONE</code>
+            </div>
+            <button id="btn-open-satellite" class="action-btn primary">
+              <span>📡</span> DISPATCH TO FAMILY & SAR (SATELLITE / SMS)
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer Controls -->
+    <footer class="app-footer">
+      <button id="btn-open-legal-modal" class="legal-btn">⚖️ Legal, Safety & Privacy</button>
+      <span class="footer-tag">SLOPESENTRY v1.0 • GENZ INNOVATIONS</span>
+    </footer>
+
+    <!-- 15-SECOND AUTO-TUMBLE COUNTDOWN MODAL -->
+    <div id="countdown-modal" class="modal-overlay hidden">
+      <div class="modal-card emergency-card">
+        <div class="emergency-badge">⚠️ SEVERE TUMBLE & INACTIVITY DETECTED</div>
+        <h2 class="emergency-title">AVALANCHE BEACON ARMING IN:</h2>
+        <div id="countdown-timer" class="countdown-display">15</div>
+        <p class="countdown-warning">
+          If you are uninjured, tap CANCEL below to disarm. Otherwise, maximum-volume acoustic distress sirens will blast and emergency coordinates will be transmitted.
+        </p>
+        <button id="btn-cancel-tumble" class="btn-cancel-countdown">
+          I AM OK — CANCEL SOS
+        </button>
+      </div>
+    </div>
+
+    <!-- SATELLITE DISPATCH MODAL -->
+    <div id="satellite-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>🛰️ Emergency Satellite Dispatch</h3>
+          <button id="close-sat-modal" class="modal-close">&times;</button>
+        </div>
+        <p style="color: #a1a1aa; font-size: 13px;">Pre-formatted emergency telemetry ready for Apple Satellite SOS or Garmin inReach:</p>
+        <textarea id="sat-text-payload" class="sat-textarea" readonly></textarea>
+        <div class="modal-actions">
+          <button id="btn-copy-sat" class="action-btn primary">📋 COPY EMERGENCY PACKET</button>
+          <button id="btn-trigger-sms" class="action-btn secondary">📱 OPEN EMERGENCY SMS</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPLIANCE & LEGAL MODAL -->
+    <div id="genz-legal-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Legal, Safety & Data Control</h3>
+          <button id="close-legal-modal-btn" class="modal-close">&times;</button>
+        </div>
+        
+        <!-- Mandatory Avalanche Disclaimer -->
+        <div class="disclaimer-alert">
+          <h4>⚠️ LIFE SAFETY & AUXILIARY COMPANION DISCLAIMER</h4>
+          <p>
+            SlopeSentry is strictly an auxiliary digital companion tool designed to enhance situational awareness. It is <strong>NOT</strong> an avalanche transceiver, does <strong>NOT</strong> replace a certified 457kHz avalanche beacon (EN 300 718), probe, or shovel. Traveling in avalanche terrain requires certified avalanche education (AIARE / AST) and certified safety equipment.
+          </p>
+        </div>
+
+        <div class="legal-section">
+          <h4>🔒 Zero-Data Harvesting Guarantee</h4>
+          <p>
+            GenZ Innovations LLC operates on a 100% local-first, zero-telemetry architecture. We never collect, track, monetize, or sell your GPS locations, routes, or personal medical profiles. All data resides solely on your physical device.
+          </p>
+          <a href="https://genzinnovations.com/legal/" target="_blank" class="legal-link">View Full Master Privacy Policy &rarr;</a>
+        </div>
+
+        <div class="legal-section danger-zone">
+          <h4>🗑️ User Data Control (Google Play Mandate)</h4>
+          <p>Under Google Play User Data policies, you may permanently purge all cached maps, offline waypoints, and local settings at any time.</p>
+          <button id="btn-purge-user-data" class="btn-danger">
+            Delete All My Data & Reset App
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js?v=1797005142728"></script>
+</body>
+</html>
