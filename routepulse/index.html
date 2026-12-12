@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RoutePulse — Highway Corridor Travel & Attraction Planner</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #131b2e;
+      --card-border: #22314e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-orange: #f97316;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-cyan: #06b6d4;
+      --accent-purple: #8b5cf6;
+      --route-line: #38bdf8;
+      --badge-bg: #0a1120;
+    }
+
+    [data-theme="daylight"] {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-orange: #ea580c;
+      --accent-amber: #d97706;
+      --accent-emerald: #059669;
+      --accent-cyan: #0284c7;
+      --accent-purple: #7c3aed;
+      --route-line: #0284c7;
+      --badge-bg: #f1f5f9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Header */
+    header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--card-border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-amber));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 16px rgba(249, 115, 22, 0.4);
+    }
+
+    .brand-text h1 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .route-badge {
+      background: var(--accent-orange);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-toggle, .btn-trip-drawer {
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .trip-badge-count {
+      background: var(--accent-orange);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    /* Route Overview Card */
+    .route-hero {
+      padding: 16px 20px 8px 20px;
+    }
+
+    .route-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .route-select-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .route-select {
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+      max-width: 70%;
+    }
+
+    .corridor-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .stat-item .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-orange);
+    }
+
+    .stat-item .stat-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    /* Interactive Corridor Map */
+    .map-section {
+      padding: 10px 20px;
+    }
+
+    .map-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .map-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .corridor-slider-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-orange);
+    }
+
+    .corridor-slider-box input[type="range"] {
+      accent-color: var(--accent-orange);
+      width: 100px;
+    }
+
+    /* Interactive SVG Map Canvas */
+    .route-canvas-svg {
+      width: 100%;
+      height: 180px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 50% 50%, rgba(249, 115, 22, 0.08) 0%, transparent 80%);
+      border: 1px solid var(--card-border);
+    }
+
+    /* Elevation Profile Bar */
+    .elevation-chart-container {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .elevation-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Filter Controls Section */
+    .filters-section {
+      padding: 10px 20px;
+    }
+
+    .search-box-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-box {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 12px 14px 12px 40px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent-orange);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: var(--text-muted);
+    }
+
+    /* Category Filter Tabs (Roger's Pillars) */
+    .category-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+      margin-bottom: 10px;
+    }
+
+    .category-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .cat-btn.active {
+      background: var(--accent-orange);
+      color: #fff;
+      border-color: var(--accent-orange);
+    }
+
+    /* Secondary Controls: Price & Nightlife Toggle */
+    .secondary-controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .price-selector {
+      display: flex;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .price-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .price-btn.active {
+      background: var(--accent-orange);
+      color: #fff;
+    }
+
+    .nightlife-toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Attractions Cards Grid */
+    .attractions-grid {
+      padding: 10px 20px 90px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .attraction-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    .attraction-card:hover {
+      border-color: var(--accent-orange);
+    }
+
+    .card-badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .category-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-nature { background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); }
+    .tag-food { background: rgba(249, 115, 22, 0.15); color: var(--accent-orange); }
+    .tag-amusements { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
+    .tag-nightlife { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); }
+    .tag-family { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
+
+    .detour-pill {
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: var(--accent-orange);
+    }
+
+    .attraction-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .attraction-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .meta-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .meta-pill {
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-card {
+      flex: 1;
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 10px 0;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-card.add-trip {
+      background: var(--accent-orange);
+      color: #fff;
+      border-color: var(--accent-orange);
+    }
+
+    .btn-card.added {
+      background: var(--accent-emerald);
+      color: #fff;
+      border-color: var(--accent-emerald);
+    }
+
+    /* Trip Itinerary Drawer Modal */
+    .drawer-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .drawer-overlay.active {
+      display: flex;
+    }
+
+    .drawer-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.4);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 10px;
+    }
+
+    .drawer-header h2 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 16px 0;
+      position: relative;
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 12px;
+      position: relative;
+    }
+
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      box-shadow: 0 0 8px var(--accent-orange);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .timeline-content {
+      flex: 1;
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+
+    .timeline-content h4 {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .timeline-content p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-export-maps {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-amber));
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(249, 115, 22, 0.4);
+      margin-top: 14px;
+    }
+
+    /* Toast notice */
+    .toast-box {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #10b981;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🧭</div>
+      <div class="brand-text">
+        <h1>RoutePulse <span class="route-badge">CORRIDOR IQ</span></h1>
+        <p>Highway Attraction Planner & Trip Legs</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-trip-drawer" id="openTripDrawerBtn">
+        <span>🗺️ My Trip</span>
+        <span class="trip-badge-count" id="tripStopsBadge">0</span>
+      </button>
+      <button class="theme-toggle" id="themeToggleBtn" title="Toggle Daylight/Night Mode">☀️</button>
+    </div>
+  </header>
+
+  <!-- Route Selection Hero -->
+  <section class="route-hero">
+    <div class="route-card">
+      <div class="route-select-row">
+        <div>
+          <span style="font-size: 11px; text-transform: uppercase; font-weight: 800; color: var(--accent-orange);">Active Scenic Corridor</span>
+          <h2 id="activeRouteName" style="font-size: 17px; font-weight: 800; margin-top: 2px;">Great Lakes Shoreline & Heritage Trail</h2>
+        </div>
+        <select class="route-select" id="routeSelector">
+          <option value="route_great_lakes">Great Lakes Scenic Byway (OH)</option>
+          <option value="route_pacific_coast">Pacific Coast Highway (CA-1)</option>
+          <option value="route_blue_ridge">Blue Ridge Mountain Parkway (VA)</option>
+        </select>
+      </div>
+
+      <p id="activeRouteTagline" style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+        Lake Erie Coastal Byway from Rocky River to Geneva-on-the-Lake
+      </p>
+
+      <div class="corridor-stats-grid">
+        <div class="stat-item">
+          <div class="stat-val" id="statMiles">54.2</div>
+          <div class="stat-lbl">Base Miles</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" id="statHours">1.2h</div>
+          <div class="stat-lbl">Drive Time</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" id="statStopsCount">0</div>
+          <div class="stat-lbl">Added Stops</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" id="statBufferVal">15 mi</div>
+          <div class="stat-lbl">Corridor Buffer</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Map & Elevation Corridor -->
+  <section class="map-section">
+    <div class="map-box">
+      <div class="map-header">
+        <span class="map-title">Route Corridor Radar & Waypoints</span>
+        <div class="corridor-slider-box">
+          <span>Buffer: <strong id="bufferDisplay">15 mi</strong></span>
+          <input type="range" id="bufferSlider" min="5" max="25" step="5" value="15">
+        </div>
+      </div>
+
+      <!-- Interactive SVG Route Visualization -->
+      <svg class="route-canvas-svg" id="routeSvg" viewBox="0 0 500 180">
+        <!-- SVG content rendered dynamically by JS -->
+      </svg>
+
+      <!-- Elevation Profile -->
+      <div class="elevation-chart-container">
+        <div class="elevation-label">
+          <span>Elevation Profile (Corridor Altitude Gradient)</span>
+          <span id="elevationRangeLabel">580ft — 690ft</span>
+        </div>
+        <svg id="elevationSvg" width="100%" height="40" viewBox="0 0 500 40">
+          <!-- Elevation line rendered dynamically -->
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roger's Categorization Filters -->
+  <section class="filters-section">
+    <div class="search-box-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-box" id="poiSearchInput" placeholder="Search waterfalls, diners, breweries, arcades along route...">
+    </div>
+
+    <!-- Roger's 4 Category Pillars -->
+    <div class="category-pills">
+      <button class="cat-btn active" data-cat="all">🌟 All Spots</button>
+      <button class="cat-btn" data-cat="nature">🌲 Nature & Hikes</button>
+      <button class="cat-btn" data-cat="food">🍔 Food & Dining</button>
+      <button class="cat-btn" data-cat="amusements">🎢 Amusements</button>
+      <button class="cat-btn" data-cat="nightlife">🌙 Nightlife</button>
+      <button class="cat-btn" data-cat="family">👨‍👩‍👧 Family-Friendly</button>
+    </div>
+
+    <!-- Secondary Price & Mode Filters -->
+    <div class="secondary-controls-row">
+      <div class="price-selector">
+        <button class="price-btn active" data-price="all">ALL $</button>
+        <button class="price-btn" data-price="$">$</button>
+        <button class="price-btn" data-price="$$">$$</button>
+        <button class="price-btn" data-price="$$$">$$$</button>
+      </div>
+
+      <div class="nightlife-toggle-group" id="familyNightToggle">
+        <span id="modeIcon">👨‍👩‍👧</span>
+        <span id="modeText">Family Mode</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Attractions Cards Stream -->
+  <main class="attractions-grid" id="attractionsContainer">
+    <!-- Populated dynamically via JS -->
+  </main>
+
+  <!-- Trip Itinerary Drawer Modal -->
+  <div class="drawer-overlay" id="tripDrawerModal">
+    <div class="drawer-box">
+      <div class="drawer-header">
+        <h2>🗺️ Trip Itinerary Timeline</h2>
+        <button style="background:none; border:none; font-size:24px; color:var(--text-muted); cursor:pointer;" id="closeDrawerBtn">&times;</button>
+      </div>
+
+      <div id="drawerSummaryBox" style="background:var(--badge-bg); border:1px solid var(--card-border); padding:12px; border-radius:10px; font-size:12px;">
+        <!-- Trip totals rendered dynamically -->
+      </div>
+
+      <div class="timeline-list" id="timelineList">
+        <!-- Timeline items -->
+      </div>
+
+      <button class="btn-export-maps" id="exportMapsBtn">
+        <span>🚗 Launch in Google Maps Navigation</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-box" id="toastNotice">Added to Trip</div>
+
+  <script>
+    // Embedded Seed Data for 100% Offline Resilience
+    const EMBEDDED_ROUTES = [
+      {
+        id: "route_great_lakes",
+        name: "Great Lakes Shoreline & Heritage Trail",
+        tagline: "Lake Erie Coastal Byway from Rocky River to Geneva-on-the-Lake",
+        origin: { name: "Downtown Cleveland, OH", lat: 41.4993, lng: -81.6944 },
+        destination: { name: "Geneva-on-the-Lake, OH", lat: 41.8598, lng: -80.9701 },
+        totalMiles: 54.2,
+        driveHours: 1.2,
+        waypoints: [
+          { name: "Edgewater Beach Pier", lat: 41.4883, lng: -81.7356, stopOrder: 1 },
+          { name: "Cleveland Cultural Gardens", lat: 41.5235, lng: -81.6190, stopOrder: 2 },
+          { name: "Headlands Beach State Park", lat: 41.7580, lng: -81.2882, stopOrder: 3 },
+          { name: "Ashtabula Harbor Lift Bridge", lat: 41.9015, lng: -80.7995, stopOrder: 4 }
+        ],
+        elevationProfile: [
+          { mile: 0, elevationFt: 580 },
+          { mile: 12, elevationFt: 620 },
+          { mile: 25, elevationFt: 690 },
+          { mile: 38, elevationFt: 640 },
+          { mile: 54, elevationFt: 595 }
+        ]
+      },
+      {
+        id: "route_pacific_coast",
+        name: "Pacific Coast Highway (CA-1) Scenic Corridor",
+        tagline: "Monterey Bay Cliffs through Big Sur to San Simeon",
+        origin: { name: "Monterey, CA", lat: 36.6002, lng: -121.8947 },
+        destination: { name: "San Simeon, CA", lat: 35.6433, lng: -121.1894 },
+        totalMiles: 92.4,
+        driveHours: 2.5,
+        waypoints: [
+          { name: "Carmel-by-the-Sea Village", lat: 36.5552, lng: -121.9233, stopOrder: 1 },
+          { name: "Bixby Creek Bridge Overlook", lat: 36.3714, lng: -121.9018, stopOrder: 2 },
+          { name: "Pfeiffer Beach Keyhole Arch", lat: 36.2381, lng: -121.8139, stopOrder: 3 },
+          { name: "McWay Falls Cove", lat: 36.1578, lng: -121.6721, stopOrder: 4 }
+        ],
+        elevationProfile: [
+          { mile: 0, elevationFt: 20 },
+          { mile: 20, elevationFt: 280 },
+          { mile: 45, elevationFt: 1100 },
+          { mile: 70, elevationFt: 840 },
+          { mile: 92, elevationFt: 50 }
+        ]
+      },
+      {
+        id: "route_blue_ridge",
+        name: "Blue Ridge Mountain Parkway & Shenandoah",
+        tagline: "Autumn Crest Ridge Drive from Afton to Roanoke Overlooks",
+        origin: { name: "Afton Overlook, VA", lat: 38.0315, lng: -78.8986 },
+        destination: { name: "Roanoke Mountain Star, VA", lat: 37.2707, lng: -79.9414 },
+        totalMiles: 112.8,
+        driveHours: 2.8,
+        waypoints: [
+          { name: "Humpback Rocks Pioneer Farm", lat: 37.9691, lng: -78.9022, stopOrder: 1 },
+          { name: "Otter Creek Mill Pond", lat: 37.5894, lng: -79.3512, stopOrder: 2 },
+          { name: "Peaks of Otter Lodge & Lake", lat: 37.4475, lng: -79.6083, stopOrder: 3 }
+        ],
+        elevationProfile: [
+          { mile: 0, elevationFt: 1900 },
+          { mile: 30, elevationFt: 3100 },
+          { mile: 65, elevationFt: 2450 },
+          { mile: 90, elevationFt: 3800 },
+          { mile: 112, elevationFt: 1150 }
+        ]
+      }
+    ];
+
+    const EMBEDDED_ATTRACTIONS = [
+      {
+        id: "att_001",
+        name: "Brandywine Falls Scenic Boardwalk",
+        category: "nature",
+        subcategory: "waterfall",
+        tag: "Scenic Waterfalls & Gorge Trail",
+        routeId: "route_great_lakes",
+        address: "8176 Brandywine Rd, Sagamore Hills, OH",
+        lat: 41.2764,
+        lng: -81.5381,
+        corridorDistanceMiles: 3.8,
+        detourMinutes: 7,
+        priceTier: "$",
+        admission: "Free",
+        familyFriendly: true,
+        nightlife: false,
+        rating: 4.9,
+        reviewsCount: 1420,
+        description: "65-foot roaring gorge waterfall with dual-level wooden boardwalk canyon views and shaded hemlock nature trails."
+      },
+      {
+        id: "att_002",
+        name: "Headlands Dunes State Nature Preserve",
+        category: "nature",
+        subcategory: "coastal_dunes",
+        tag: "Lake Erie Coastal Beach & Dunes",
+        routeId: "route_great_lakes",
+        address: "9601 Headlands Rd, Mentor, OH",
+        lat: 41.7580,
+        lng: -81.2882,
+        corridorDistanceMiles: 1.2,
+        detourMinutes: 3,
+        priceTier: "$",
+        admission: "Free",
+        familyFriendly: true,
+        nightlife: false,
+        rating: 4.8,
+        reviewsCount: 890,
+        description: "Last remaining coastal dune habitat in Ohio featuring native switchgrass, rare migratory monarch butterflies, and panoramic sunset beaches."
+      },
+      {
+        id: "att_003",
+        name: "McWay Falls Coastal Overlook",
+        category: "nature",
+        subcategory: "tidefall",
+        tag: "Pristine Pacific Tidefall & Cove",
+        routeId: "route_pacific_coast",
+        address: "Highway 1, Big Sur, CA",
+        lat: 36.1578,
+        lng: -121.6721,
+        corridorDistanceMiles: 0.2,
+        detourMinutes: 1,
+        priceTier: "$",
+        admission: "Free overlook ($10 park lot)",
+        familyFriendly: true,
+        nightlife: false,
+        rating: 4.9,
+        reviewsCount: 3200,
+        description: "80-foot waterfall cascading directly onto untouched turquoise ocean sands framed by towering eucalyptus and granite sea stacks."
+      },
+      {
+        id: "att_004",
+        name: "Humpback Rocks Summit Trail",
+        category: "nature",
+        subcategory: "mountain_ridge",
+        tag: "Panoramic 360° Appalachian Overlook",
+        routeId: "route_blue_ridge",
+        address: "Blue Ridge Pkwy MP 5.8, VA",
+        lat: 37.9691,
+        lng: -78.9022,
+        corridorDistanceMiles: 0.5,
+        detourMinutes: 2,
+        priceTier: "$",
+        admission: "Free National Park Access",
+        familyFriendly: true,
+        nightlife: false,
+        rating: 4.8,
+        reviewsCount: 1100,
+        description: "Steep 1.0-mile climb rewarding hikers with dramatic 3,080-foot rocky outcrop vistas overlooking Shenandoah and Rockfish Valleys."
+      },
+      {
+        id: "att_005",
+        name: "Slyman's Historic Deli & Corned Beef",
+        category: "food",
+        subcategory: "diner",
+        tag: "Legendary Overstuffed Deli",
+        routeId: "route_great_lakes",
+        address: "3106 St Clair Ave NE, Cleveland, OH",
+        lat: 41.5164,
+        lng: -81.6669,
+        corridorDistanceMiles: 1.8,
+        detourMinutes: 4,
+        priceTier: "$$",
+        admission: "Menu item average $16",
+        familyFriendly: true,
+        nightlife: false,
+        rating: 4.8,
+        reviewsCount: 2650,
+        description: "World-renowned hot corned beef stacked four inches high on fresh rye bread since 1964. An essential midwestern road trip rite of passage."
+      },
+      {
+        id: "att_006",
+        name: "Pier W Waterfront Seafood Dining",
+        category: "food",
+        subcategory: "fine_dining",
+        tag: "Lakefront Fine Dining & Fresh Catch",
+        routeId: "route_great_lakes",
+        address: "12700 Lake Ave, Lakewood, OH",
+        lat: 41.4921,
+        lng: -81.7779,
+        corridorDistanceMiles: 0.8,
+        detourMinutes: 2,
+        priceTier: "$$$",
+        admission: "Entrees $38 - $65",
+        familyFriendly: false,
+        nightlife: true,
+        rating: 4.7,
+        reviewsCount: 1840,
+        description: "Cantilevered over Lake Erie cliffside offering floor-to-ceiling skyline views, sustainably harvested Hawaiian swordfish, and award-winning wine pairings."
+      },
+      {
+        id: "att_007",
+        name: "Nepenthe Cliffside Grill & Terrace",
+        category: "food",
+        subcategory: "coastal_grill",
+        tag: "800ft Ocean Cliff Terrace Dining",
+        routeId: "route_pacific_coast",
+        address: "48510 Highway 1, Big Sur, CA",
+        lat: 36.2209,
+        lng: -121.7588,
+        corridorDistanceMiles: 0.1,
+        detourMinutes: 1,
+        priceTier: "$$",
+        admission: "Ambrosia Burger $22",
+        familyFriendly: true,
+        nightlife: true,
+        rating: 4.7,
+        reviewsCount: 4100,
+        description: "Perched 800 feet above the crashing Pacific surf with world-famous outdoor redwood bench firepits, famous Ambrosia burgers, and artisanal California Pinot Noir."
+      },
+      {
+        id: "att_008",
+        name: "Peaks of Otter Country Fare & Cider House",
+        category: "food",
+        subcategory: "rustic_eats",
+        tag: "Lakeside Mountain Country Skillet",
+        routeId: "route_blue_ridge",
+        address: "Blue Ridge Pkwy MP 86, Bedford, VA",
+        lat: 37.4475,
+        lng: -79.6083,
+        corridorDistanceMiles: 0.1,
+        detourMinutes: 1,
+        priceTier: "$$",
+        admission: "Southern buffet $19",
+        familyFriendly: true,
+        nightlife: false,
+        rating: 4.6,
+        reviewsCount: 780,
+        description: "Locally sourced Virginia trout, skillet corn bread, blackberry cobbler, and chilled mountain cider served right along Abbot Lake."
+      },
+      {
+        id: "att_009",
+        name: "A Christmas Story House & Museum",
+        category: "amusements",
+        subcategory: "movie_landmark",
+        tag: "Iconic Cult Movie Set & Prop Museum",
+        routeId: "route_great_lakes",
+        address: "3159 W 11th St, Cleveland, OH",
+        lat: 41.4691,
+        lng: -81.6880,
+        corridorDistanceMiles: 2.1,
+        detourMinutes: 5,
+        priceTier: "$",
+        admission: "$15 adults / $11 kids",
+        familyFriendly: true,
+        nightlife: false,
+        rating: 4.8,
+        reviewsCount: 3100,
+        description: "Fully restored 1940s Victorian home from the classic holiday film. See the original leg lamp in the window, BB gun crates, and wardrobe props."
+      },
+      {
+        id: "att_0010",
+        name: "Geneva-on-the-Lake Retro Arcade & Strip",
+        category: "amusements",
+        subcategory: "retro_arcade",
+        tag: "1950s Vintage Boardwalk & Skee-Ball",
+        routeId: "route_great_lakes",
+        address: "5475 Lake Rd E, Geneva-on-the-Lake, OH",
+        lat: 41.8598,
+        lng: -80.9701,
+        corridorDistanceMiles: 0.1,
+        detourMinutes: 1,
+        priceTier: "$",
+        admission: "Free entry / Nickel games",
+        familyFriendly: true,
+        nightlife: true,
+        rating: 4.6,
+        reviewsCount: 1540,
+        description: "America's longest-running summer resort strip with mechanical fortune tellers, 1960s electromechanical pinball machines, saltwater taffy, and miniature golf."
+      },
+      {
+        id: "att_0011",
+        name: "Bixby Creek Bridge Architectural Span",
+        category: "amusements",
+        subcategory: "historic_engineering",
+        tag: "World-Renowned Open-Spandrel Arch",
+        routeId: "route_pacific_coast",
+        address: "CA-1 Coast Highway, Monterey County, CA",
+        lat: 36.3714,
+        lng: -121.9018,
+        corridorDistanceMiles: 0.1,
+        detourMinutes: 1,
+        priceTier: "$",
+        admission: "Free Public Overlook",
+        familyFriendly: true,
+        nightlife: false,
+        rating: 4.9,
+        reviewsCount: 5400,
+        description: "Opened in 1932, this 714-foot reinforced concrete arch soaring 260 feet above Bixby Canyon is one of the most photographed road trip spans on Earth."
+      },
+      {
+        id: "att_0012",
+        name: "Great Lakes Brewing Co. & Historic Taproom",
+        category: "nightlife",
+        subcategory: "craft_brewery",
+        tag: "Pioneer Craft Brewery & Beer Hall",
+        routeId: "route_great_lakes",
+        address: "2516 Market Ave, Cleveland, OH",
+        lat: 41.4842,
+        lng: -81.7047,
+        corridorDistanceMiles: 1.5,
+        detourMinutes: 3,
+        priceTier: "$$",
+        admission: "No cover / Pints $7",
+        familyFriendly: false,
+        nightlife: true,
+        rating: 4.7,
+        reviewsCount: 3900,
+        description: "Historic Victorian beer cellar with bullet holes from Eliot Ness shootout era, serving world-class Edmund Fitzgerald Porter and fresh Dortmunder Gold."
+      },
+      {
+        id: "att_0013",
+        name: "Greater Cleveland Aquarium & Powerhouse",
+        category: "family",
+        subcategory: "aquarium",
+        tag: "Historic Powerhouse Marine Discovery",
+        routeId: "route_great_lakes",
+        address: "2000 Sycamore St, Cleveland, OH",
+        lat: 41.4984,
+        lng: -81.7042,
+        corridorDistanceMiles: 0.9,
+        detourMinutes: 2,
+        priceTier: "$$",
+        admission: "$19.95 adults / $13.95 kids",
+        familyFriendly: true,
+        nightlife: false,
+        rating: 4.7,
+        reviewsCount: 2200,
+        description: "Historic 1892 brick smokestack powerhouse transformed into underwater walk-through shark tunnels, stingray touch tanks, and interactive river exhibits."
+      },
+      {
+        id: "att_0014",
+        name: "Old Log Cabin Distillery & Sunset Spirits",
+        category: "nightlife",
+        subcategory: "distillery",
+        tag: "Small-Batch Copper Still Speakeasy",
+        routeId: "route_great_lakes",
+        address: "38920 S Ridge Rd, Geneva, OH",
+        lat: 41.8021,
+        lng: -80.9520,
+        corridorDistanceMiles: 4.1,
+        detourMinutes: 8,
+        priceTier: "$$",
+        admission: "Tasting flight $12",
+        familyFriendly: false,
+        nightlife: true,
+        rating: 4.9,
+        reviewsCount: 520,
+        description: "Rustic oak-barrel tasting room in wine country featuring aged rye whiskeys, botanical gin cocktails, and live bluegrass patio performances on weekends."
+      }
+    ];
+
+    // State
+    let currentRouteId = "route_great_lakes";
+    let currentCategory = "all";
+    let currentBufferMiles = 15;
+    let currentPrice = "all";
+    let isNightlifeMode = false;
+    let searchQuery = "";
+    let myTripStops = [];
+
+    // Load saved trip
+    try {
+      const saved = localStorage.getItem('routepulse_saved_trip');
+      if (saved) myTripStops = JSON.parse(saved);
+    } catch(e){}
+
+    // Audio effects
+    function playCompassTick() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, ctx.currentTime);
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.08);
+      } catch(e){}
+    }
+
+    function playSuccessChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.15);
+        g.gain.setValueAtTime(0.18, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.35);
+      } catch(e){}
+    }
+
+    // Toast
+    function showToast(text) {
+      const t = document.getElementById('toastNotice');
+      t.textContent = text;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // Theme Switcher
+    const themeBtn = document.getElementById('themeToggleBtn');
+    themeBtn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      if (cur === 'daylight') {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.textContent = '☀️';
+        try { localStorage.setItem('routepulse_theme', 'night'); } catch(e){}
+      } else {
+        document.documentElement.setAttribute('data-theme', 'daylight');
+        themeBtn.textContent = '🌙';
+        try { localStorage.setItem('routepulse_theme', 'daylight'); } catch(e){}
+      }
+    });
+
+    if (localStorage.getItem('routepulse_theme') === 'daylight') {
+      document.documentElement.setAttribute('data-theme', 'daylight');
+      themeBtn.textContent = '🌙';
+    }
+
+    // Route Selector
+    const routeSelect = document.getElementById('routeSelector');
+    routeSelect.addEventListener('change', (e) => {
+      currentRouteId = e.target.value;
+      updateRouteView();
+    });
+
+    function updateRouteView() {
+      const route = EMBEDDED_ROUTES.find(r => r.id === currentRouteId) || EMBEDDED_ROUTES[0];
+      document.getElementById('activeRouteName').textContent = route.name;
+      document.getElementById('activeRouteTagline').textContent = route.tagline;
+      document.getElementById('statMiles').textContent = route.totalMiles;
+      document.getElementById('statHours').textContent = route.driveHours + 'h';
+      
+      renderSvgMap(route);
+      renderElevation(route);
+      renderAttractions();
+    }
+
+    // Render Corridor Map SVG
+    function renderSvgMap(route) {
+      const svg = document.getElementById('routeSvg');
+      svg.innerHTML = '';
+
+      // Corridor Buffer Halo
+      const pathHalo = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      pathHalo.setAttribute('d', 'M 40 100 Q 150 40, 250 110 T 460 70');
+      pathHalo.setAttribute('fill', 'none');
+      pathHalo.setAttribute('stroke', 'rgba(249, 115, 22, 0.15)');
+      pathHalo.setAttribute('stroke-width', (currentBufferMiles * 2.2).toString());
+      pathHalo.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(pathHalo);
+
+      // Highway Polyline
+      const pathLine = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      pathLine.setAttribute('d', 'M 40 100 Q 150 40, 250 110 T 460 70');
+      pathLine.setAttribute('fill', 'none');
+      pathLine.setAttribute('stroke', 'var(--route-line)');
+      pathLine.setAttribute('stroke-width', '4');
+      pathLine.setAttribute('stroke-dasharray', '6 3');
+      svg.appendChild(pathLine);
+
+      // Origin Pin
+      drawPin(svg, 40, 100, '#10b981', 'Origin: ' + route.origin.name);
+      // Destination Pin
+      drawPin(svg, 460, 70, '#ea580c', 'Dest: ' + route.destination.name);
+
+      // Plot Attractions along corridor
+      const activeAttractions = getFilteredAttractions();
+      const coords = [
+        { x: 120, y: 75 }, { x: 180, y: 55 }, { x: 230, y: 125 },
+        { x: 310, y: 95 }, { x: 380, y: 65 }, { x: 420, y: 90 }
+      ];
+
+      activeAttractions.forEach((att, idx) => {
+        const c = coords[idx % coords.length];
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', c.x);
+        circle.setAttribute('cy', c.y);
+        circle.setAttribute('r', '7');
+        circle.setAttribute('fill', '#f59e0b');
+        circle.setAttribute('stroke', '#ffffff');
+        circle.setAttribute('stroke-width', '1.5');
+        circle.style.cursor = 'pointer';
+
+        circle.addEventListener('click', () => {
+          const card = document.getElementById('card_' + att.id);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.style.outline = '2px solid var(--accent-orange)';
+            setTimeout(() => card.style.outline = 'none', 1800);
+          }
+        });
+
+        svg.appendChild(circle);
+      });
+    }
+
+    function drawPin(svg, x, y, color, title) {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', x);
+      circle.setAttribute('cy', y);
+      circle.setAttribute('r', '9');
+      circle.setAttribute('fill', color);
+      circle.setAttribute('stroke', '#fff');
+      circle.setAttribute('stroke-width', '2');
+      circle.setAttribute('title', title);
+      svg.appendChild(circle);
+    }
+
+    // Elevation Profile Render
+    function renderElevation(route) {
+      const svg = document.getElementById('elevationSvg');
+      svg.innerHTML = '';
+      const points = route.elevationProfile || [];
+      if (points.length < 2) return;
+
+      const minElev = Math.min(...points.map(p => p.elevationFt));
+      const maxElev = Math.max(...points.map(p => p.elevationFt));
+      document.getElementById('elevationRangeLabel').textContent = minElev + 'ft — ' + maxElev + 'ft';
+
+      let d = '';
+      points.forEach((p, i) => {
+        const x = (p.mile / route.totalMiles) * 480 + 10;
+        const norm = (p.elevationFt - minElev) / ((maxElev - minElev) || 1);
+        const y = 35 - (norm * 25);
+        d += (i === 0 ? 'M ' : 'L ') + x + ' ' + y;
+      });
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'var(--accent-emerald)');
+      path.setAttribute('stroke-width', '3');
+      path.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(path);
+    }
+
+    // Buffer Slider
+    const bufferSlider = document.getElementById('bufferSlider');
+    bufferSlider.addEventListener('input', (e) => {
+      currentBufferMiles = parseInt(e.target.value, 10);
+      document.getElementById('bufferDisplay').textContent = currentBufferMiles + ' mi';
+      document.getElementById('statBufferVal').textContent = currentBufferMiles + ' mi';
+      playCompassTick();
+      updateRouteView();
+    });
+
+    // Category Tabs
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCategory = btn.dataset.cat;
+        playCompassTick();
+        renderAttractions();
+      });
+    });
+
+    // Price Filter
+    document.querySelectorAll('.price-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.price-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentPrice = btn.dataset.price;
+        playCompassTick();
+        renderAttractions();
+      });
+    });
+
+    // Nightlife vs Family Toggle
+    const nightToggle = document.getElementById('familyNightToggle');
+    nightToggle.addEventListener('click', () => {
+      isNightlifeMode = !isNightlifeMode;
+      const icon = document.getElementById('modeIcon');
+      const text = document.getElementById('modeText');
+      if (isNightlifeMode) {
+        icon.textContent = '🌙';
+        text.textContent = 'Nightlife Mode';
+        nightToggle.style.borderColor = 'var(--accent-purple)';
+      } else {
+        icon.textContent = '👨‍👩‍👧';
+        text.textContent = 'Family Mode';
+        nightToggle.style.borderColor = 'var(--card-border)';
+      }
+      playCompassTick();
+      renderAttractions();
+    });
+
+    // Search Input
+    document.getElementById('poiSearchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value.toLowerCase().trim();
+      renderAttractions();
+    });
+
+    // Filter Logic
+    function getFilteredAttractions() {
+      let list = EMBEDDED_ATTRACTIONS.filter(a => a.routeId === currentRouteId);
+
+      if (currentCategory !== 'all') {
+        if (currentCategory === 'family') list = list.filter(a => a.familyFriendly);
+        else if (currentCategory === 'nightlife') list = list.filter(a => a.nightlife);
+        else list = list.filter(a => a.category === currentCategory);
+      }
+
+      list = list.filter(a => a.corridorDistanceMiles <= currentBufferMiles);
+
+      if (currentPrice !== 'all') {
+        list = list.filter(a => a.priceTier === currentPrice);
+      }
+
+      if (isNightlifeMode) {
+        list = list.filter(a => a.nightlife);
+      }
+
+      if (searchQuery) {
+        list = list.filter(a =>
+          a.name.toLowerCase().includes(searchQuery) ||
+          a.description.toLowerCase().includes(searchQuery) ||
+          a.tag.toLowerCase().includes(searchQuery) ||
+          a.address.toLowerCase().includes(searchQuery)
+        );
+      }
+
+      list.sort((a, b) => a.detourMinutes - b.detourMinutes);
+      return list;
+    }
+
+    // Render Attractions Cards
+    function renderAttractions() {
+      const container = document.getElementById('attractionsContainer');
+      container.innerHTML = '';
+      const items = getFilteredAttractions();
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+            <div style="font-size: 36px; margin-bottom: 8px;">🛣️</div>
+            <h3>No attractions within ${currentBufferMiles} miles of corridor</h3>
+            <p style="font-size: 13px; margin-top: 4px;">Expand the corridor buffer slider or adjust filters above.</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach(item => {
+        const isAdded = myTripStops.some(s => s.id === item.id);
+        const card = document.createElement('article');
+        card.className = 'attraction-card';
+        card.id = 'card_' + item.id;
+
+        card.innerHTML = `
+          <div class="card-badge-row">
+            <span class="category-tag tag-${item.category}">${item.tag}</span>
+            <span class="detour-pill">+${item.detourMinutes} min detour (${item.corridorDistanceMiles} mi off hwy)</span>
+          </div>
+
+          <h3 class="attraction-title">${item.name}</h3>
+          <p class="attraction-desc">${item.description}</p>
+
+          <div class="meta-pills-row">
+            <span class="meta-pill">💰 Price: <strong>${item.priceTier}</strong></span>
+            <span class="meta-pill">🎟️ ${item.admission}</span>
+            <span class="meta-pill">★ ${item.rating} (${item.reviewsCount} reviews)</span>
+            ${item.familyFriendly ? '<span class="meta-pill" style="color:var(--accent-amber);">👨‍👩‍👧 Family Friendly</span>' : ''}
+            ${item.nightlife ? '<span class="meta-pill" style="color:var(--accent-purple);">🌙 Nightlife</span>' : ''}
+          </div>
+
+          <div class="card-actions">
+            <button class="btn-card add-trip ${isAdded ? 'added' : ''}" onclick="toggleTripStop('${item.id}')">
+              <span>${isAdded ? '✓ Added to My Trip' : '+ Add to Trip Itinerary'}</span>
+            </button>
+            <button class="btn-card" onclick="openNav('${item.name.replace(/'/g, "")}', '${item.address.replace(/'/g, "")}')">
+              <span>📍 Directions</span>
+            </button>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // Toggle Trip Stops
+    window.toggleTripStop = function(id) {
+      const item = EMBEDDED_ATTRACTIONS.find(a => a.id === id);
+      if (!item) return;
+
+      const idx = myTripStops.findIndex(s => s.id === id);
+      if (idx >= 0) {
+        myTripStops.splice(idx, 1);
+        showToast('Removed ' + item.name + ' from Trip');
+      } else {
+        myTripStops.push(item);
+        playSuccessChime();
+        showToast('Added ' + item.name + ' to Trip (+ ' + item.detourMinutes + 'm)');
+      }
+
+      saveTrip();
+      updateTripBadges();
+      renderAttractions();
+    };
+
+    function saveTrip() {
+      try { localStorage.setItem('routepulse_saved_trip', JSON.stringify(myTripStops)); } catch(e){}
+    }
+
+    function updateTripBadges() {
+      document.getElementById('tripStopsBadge').textContent = myTripStops.length;
+      document.getElementById('statStopsCount').textContent = myTripStops.length;
+    }
+
+    window.openNav = function(name, address) {
+      const dest = encodeURIComponent(name + ', ' + address);
+      window.open('https://www.google.com/maps/dir/?api=1&destination=' + dest, '_blank');
+    };
+
+    // Trip Itinerary Drawer
+    const drawerModal = document.getElementById('tripDrawerModal');
+    document.getElementById('openTripDrawerBtn').addEventListener('click', () => {
+      renderDrawerTimeline();
+      drawerModal.classList.add('active');
+    });
+
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+      drawerModal.classList.remove('active');
+    });
+
+    function renderDrawerTimeline() {
+      const route = EMBEDDED_ROUTES.find(r => r.id === currentRouteId) || EMBEDDED_ROUTES[0];
+      const totalDetourMinutes = myTripStops.reduce((sum, s) => sum + (s.detourMinutes * 2), 0);
+      const totalDetourMiles = myTripStops.reduce((sum, s) => sum + (s.corridorDistanceMiles * 2), 0);
+      const totalMiles = (route.totalMiles + totalDetourMiles).toFixed(1);
+      const totalHours = (route.driveHours + (totalDetourMinutes / 60)).toFixed(2);
+
+      document.getElementById('drawerSummaryBox').innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <span><strong>Route:</strong> ${route.name}</span>
+          <span style="color:var(--accent-orange); font-weight:800;">${totalMiles} Total Miles</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
+          <span>Stops Selected: <strong>${myTripStops.length}</strong></span>
+          <span>Drive Time: <strong>${Math.floor(totalHours)}h ${Math.round((totalHours % 1) * 60)}m</strong></span>
+        </div>
+      `;
+
+      const list = document.getElementById('timelineList');
+      list.innerHTML = '';
+
+      // Origin
+      addTimelineItem(list, 'Departure: ' + route.origin.name, 'Mile 0.0 • Beginning of scenic drive', '#10b981');
+
+      // Stops
+      myTripStops.forEach((stop, i) => {
+        addTimelineItem(
+          list,
+          `Stop #${i+1}: ${stop.name}`,
+          `+${stop.detourMinutes} min detour • ${stop.priceTier} • ★ ${stop.rating}`,
+          '#f59e0b'
+        );
+      });
+
+      // Destination
+      addTimelineItem(list, 'Destination: ' + route.destination.name, `Mile ${totalMiles} • Trip Complete`, '#ea580c');
+    }
+
+    function addTimelineItem(container, title, subtitle, color) {
+      const item = document.createElement('div');
+      item.className = 'timeline-item';
+      item.innerHTML = `
+        <div class="timeline-dot" style="background:${color}; box-shadow:0 0 8px ${color};"></div>
+        <div class="timeline-content">
+          <h4>${title}</h4>
+          <p>${subtitle}</p>
+        </div>
+      `;
+      container.appendChild(item);
+    }
+
+    // Export to Google Maps Multi-Stop Link
+    document.getElementById('exportMapsBtn').addEventListener('click', () => {
+      const route = EMBEDDED_ROUTES.find(r => r.id === currentRouteId) || EMBEDDED_ROUTES[0];
+      const origin = encodeURIComponent(route.origin.name);
+      const dest = encodeURIComponent(route.destination.name);
+      const waypoints = myTripStops.map(s => encodeURIComponent(s.name + ', ' + s.address)).join('|');
+
+      let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}`;
+      if (waypoints) {
+        url += `&waypoints=${waypoints}`;
+      }
+      window.open(url, '_blank');
+    });
+
+    // Close on background click
+    window.addEventListener('click', (e) => {
+      if (e.target === drawerModal) drawerModal.classList.remove('active');
+    });
+
+    // Init
+    updateRouteView();
+    updateTripBadges();
+  </script>
+</body>
+</html>
