@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Angry Nerds — Campus Demolition (Physics Prototype)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-orange: #f97316;
+      --accent-green: #22c55e;
+      --accent-yellow: #eab308;
+      --accent-red: #ef4444;
+      --canvas-bg: #1e293b;
+    }
+
+    [data-theme="daylight"] {
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --canvas-bg: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
+    body { background: var(--bg); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 12px; }
+
+    header {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { font-size: 28px; }
+    .brand h1 { font-size: 19px; font-weight: 800; }
+    .badge { background: var(--accent-orange); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; margin-left: 6px; }
+
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .theme-btn, .btn-action {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .theme-btn:hover, .btn-action:hover { border-color: var(--accent-blue); }
+
+    /* Dashboard bar */
+    .dashboard-bar {
+      width: 100%;
+      max-width: 920px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-pill { display: flex; flex-direction: column; }
+    .stat-label { font-size: 10px; text-transform: uppercase; font-weight: 800; color: var(--text-muted); }
+    .stat-val { font-size: 18px; font-weight: 900; color: var(--accent-blue); }
+
+    .ammo-selector { display: flex; align-items: center; gap: 8px; }
+    .ammo-card {
+      background: var(--bg);
+      border: 1px solid var(--border-color);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+    .ammo-card.active { border-color: var(--accent-orange); background: rgba(249, 115, 22, 0.15); }
+    .ammo-card.spent { opacity: 0.35; pointer-events: none; }
+
+    /* Game Canvas Wrap */
+    .canvas-wrap {
+      width: 100%;
+      max-width: 920px;
+      height: 480px;
+      position: relative;
+      background: var(--canvas-bg);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+    /* Overlay Controls */
+    .canvas-overlay-ui {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .boost-btn {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(234, 88, 12, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+
+    .modal-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .puzzle-question { font-size: 26px; font-weight: 900; margin: 16px 0; color: var(--accent-orange); font-family: monospace; }
+    .puzzle-input {
+      width: 120px;
+      padding: 8px 12px;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      background: var(--bg);
+      color: var(--text-main);
+      margin-bottom: 16px;
+      outline: none;
+    }
+    .puzzle-input:focus { border-color: var(--accent-orange); }
+
+    .btn-submit-puzzle {
+      background: var(--accent-green);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Slingshot Instructions banner */
+    .help-banner {
+      width: 100%;
+      max-width: 920px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--card-bg);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--accent-blue);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <span class="brand-icon">🏹</span>
+      <div>
+        <h1>Angry Nerds <span class="badge">PROTOTYPE</span></h1>
+        <p style="font-size: 11px; color: var(--text-muted);">Campus Demolition & Math Siege Physics</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-action" id="btnRestart">🔄 Reset Level</button>
+      <button class="theme-btn" id="themeToggle" title="Toggle Day/Night Mode">☀️</button>
+    </div>
+  </header>
+
+  <!-- Dashboard Bar -->
+  <section class="dashboard-bar">
+    <div class="stat-pill">
+      <span class="stat-label">Frat House Target</span>
+      <span class="stat-val" style="font-size: 15px; color: var(--accent-orange);">ΔΚΒ Fraternity (Chad & Brad)</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-label">Demolition Score</span>
+      <span class="stat-val" id="scoreDisplay">0</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-label">Bros Standing</span>
+      <span class="stat-val" id="brosRemaining" style="color: var(--accent-red);">2</span>
+    </div>
+    <div class="ammo-selector">
+      <div class="ammo-card active" id="ammo_calculus" onclick="selectAmmo('calculus')">
+        <span>📘</span>
+        <div>
+          <div>Calculus III</div>
+          <small style="font-size: 9px; color: var(--text-muted);">Heavy (3.5kg)</small>
+        </div>
+      </div>
+      <div class="ammo-card" id="ammo_chemistry" onclick="selectAmmo('chemistry')">
+        <span>📙</span>
+        <div>
+          <div>Chemistry</div>
+          <small style="font-size: 9px; color: var(--text-muted);">Cluster Blast</small>
+        </div>
+      </div>
+      <div class="ammo-card" id="ammo_physics" onclick="selectAmmo('physics')">
+        <span>📗</span>
+        <div>
+          <div>Quantum</div>
+          <small style="font-size: 9px; color: var(--text-muted);">Piercer</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Canvas Wrap -->
+  <div class="canvas-wrap" id="canvasContainer">
+    <div class="canvas-overlay-ui">
+      <button class="boost-btn" id="btnMathBoost">
+        <span>⚡</span>
+        <span id="boostBtnText">Solve Math for 2X Kinetic Boost!</span>
+      </button>
+    </div>
+    <canvas id="gameCanvas" width="900" height="480"></canvas>
+  </div>
+
+  <!-- Help Banner -->
+  <footer class="help-banner">
+    <span>💡 <strong>How to Play:</strong> Click and drag the textbook on the slingshot backwards, aim trajectory at support pillars, and release!</span>
+    <span id="kineticStatus" style="font-weight: 700; color: var(--accent-blue);">Kinetic Power: Standard (1.0x)</span>
+  </footer>
+
+  <!-- Math Boost Modal -->
+  <div class="modal-overlay" id="mathModal">
+    <div class="modal-box">
+      <div class="modal-title">🧠 Study Hall Quick Drill</div>
+      <p style="font-size: 12px; color: var(--text-muted);">
+        Solve this fast math drill to infuse your textbook with a <strong>2X Kinetic Impact Boost</strong>!
+      </p>
+      <div class="puzzle-question" id="puzzleQuestion">14 × 7 = ?</div>
+      <form id="puzzleForm" onsubmit="handlePuzzleSubmit(event)">
+        <input type="number" id="puzzleAnswer" class="puzzle-input" autofocus required>
+        <button type="submit" class="btn-submit-puzzle">Verify & Charge Ammo ⚡</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div class="modal-overlay" id="victoryModal">
+    <div class="modal-box">
+      <div style="font-size: 40px; margin-bottom: 8px;">🏆</div>
+      <div class="modal-title" style="color: var(--accent-green);">Frat House Demolished!</div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+        Chad & Brad have abandoned the porch party! The campus library has prevailed.
+      </p>
+      <div style="font-size: 28px; font-weight: 900; color: var(--accent-orange); margin-bottom: 8px;" id="finalScoreVal">1,250 PTS</div>
+      <div style="font-size: 20px; margin-bottom: 20px;">⭐⭐⭐</div>
+      <button class="btn-submit-puzzle" onclick="resetGame()">Play Again / Reset Level</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toastNotice">Message</div>
+
+  <script>
+    // --- Web Audio Synthesizer (SOP-09 Bespoke Audio) ---
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      },
+      playTwang() {
+        try {
+          this.init();
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(320, this.ctx.currentTime + 0.12);
+          g.gain.setValueAtTime(0.12, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(); osc.stop(this.ctx.currentTime + 0.12);
+        } catch(e){}
+      },
+      playLaunch() {
+        try {
+          this.init();
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(450, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.25);
+          g.gain.setValueAtTime(0.2, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.25);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(); osc.stop(this.ctx.currentTime + 0.25);
+        } catch(e){}
+      },
+      playThud() {
+        try {
+          this.init();
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(120, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(40, this.ctx.currentTime + 0.18);
+          g.gain.setValueAtTime(0.3, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.18);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(); osc.stop(this.ctx.currentTime + 0.18);
+        } catch(e){}
+      },
+      playFanfare() {
+        try {
+          this.init();
+          const notes = [261.63, 329.63, 392.00, 523.25];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.12);
+            g.gain.setValueAtTime(0.18, this.ctx.currentTime + idx * 0.12);
+            g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.12 + 0.35);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(this.ctx.currentTime + idx * 0.12);
+            osc.stop(this.ctx.currentTime + idx * 0.12 + 0.35);
+          });
+        } catch(e){}
+      }
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toastNotice');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // --- Matter.js Physics Game Loop ---
+    const { Engine, Render, Runner, Bodies, Composite, Constraint, Mouse, MouseConstraint, Events, Vector, Body } = Matter;
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const WIDTH = 900;
+    const HEIGHT = 480;
+
+    let engine, runner;
+    let slingshotX = 150;
+    let slingshotY = 340;
+    let currentProjectile = null;
+    let slingConstraint = null;
+    let isDragging = false;
+    let currentAmmo = 'calculus';
+    let kineticMultiplier = 1.0;
+    let score = 0;
+    let brosAlive = 2;
+    let activeTargets = [];
+    let mathDrillSolution = null;
+
+    function initPhysics() {
+      engine = Engine.create({ enableSleeping: false });
+      engine.gravity.y = 0.95;
+
+      // Ground & Walls
+      const ground = Bodies.rectangle(WIDTH / 2, HEIGHT - 10, WIDTH, 30, {
+        isStatic: true,
+        render: { fillStyle: '#15803d' },
+        label: 'ground'
+      });
+
+      const backWall = Bodies.rectangle(WIDTH + 15, HEIGHT / 2, 30, HEIGHT, { isStatic: true });
+      const leftWall = Bodies.rectangle(-15, HEIGHT / 2, 30, HEIGHT, { isStatic: true });
+
+      Composite.add(engine.world, [ground, backWall, leftWall]);
+
+      // Construct Frat House (ΔΚΒ)
+      buildFratHouse();
+
+      // Spawn initial projectile in slingshot
+      spawnProjectile();
+
+      // Listen for collisions
+      Events.on(engine, 'collisionStart', handleCollisions);
+
+      // Start custom render loop
+      requestAnimationFrame(gameLoop);
+    }
+
+    function buildFratHouse() {
+      const blocks = [];
+      activeTargets = [];
+
+      // Foundation stone blocks
+      const base1 = Bodies.rectangle(570, 440, 90, 24, { label: 'stone', friction: 0.8, density: 0.005 });
+      const base2 = Bodies.rectangle(670, 440, 90, 24, { label: 'stone', friction: 0.8, density: 0.005 });
+      blocks.push(base1, base2);
+
+      // Pillars 1st Floor
+      const p1 = Bodies.rectangle(540, 380, 16, 95, { label: 'wood', friction: 0.4, density: 0.002 });
+      const p2 = Bodies.rectangle(600, 380, 16, 95, { label: 'wood', friction: 0.4, density: 0.002 });
+      const p3 = Bodies.rectangle(660, 380, 16, 95, { label: 'wood', friction: 0.4, density: 0.002 });
+      const p4 = Bodies.rectangle(720, 380, 16, 95, { label: 'wood', friction: 0.4, density: 0.002 });
+      blocks.push(p1, p2, p3, p4);
+
+      // Chad target 1 (1st floor Keg Master)
+      const chad = Bodies.circle(630, 400, 20, {
+        label: 'bro_chad',
+        friction: 0.5,
+        restitution: 0.3,
+        density: 0.0025
+      });
+      chad.targetName = 'Chad (Keg Master)';
+      chad.points = 500;
+      activeTargets.push(chad);
+      blocks.push(chad);
+
+      // 1st floor deck beam
+      const beam1 = Bodies.rectangle(630, 325, 210, 18, { label: 'wood', friction: 0.5, density: 0.0025 });
+      blocks.push(beam1);
+
+      // 2nd floor Glass & Wood
+      const g1 = Bodies.rectangle(570, 275, 14, 80, { label: 'glass', friction: 0.2, density: 0.0015 });
+      const g2 = Bodies.rectangle(690, 275, 14, 80, { label: 'glass', friction: 0.2, density: 0.0015 });
+      blocks.push(g1, g2);
+
+      // Brad target 2 (2nd floor Roof DJ)
+      const brad = Bodies.circle(630, 280, 18, {
+        label: 'bro_brad',
+        friction: 0.5,
+        restitution: 0.3,
+        density: 0.0025
+      });
+      brad.targetName = 'Brad (Roof DJ)';
+      brad.points = 750;
+      activeTargets.push(brad);
+      blocks.push(brad);
+
+      // Roof Pediment with Greek Letters
+      const roofBeam = Bodies.rectangle(630, 230, 180, 18, { label: 'wood', friction: 0.6, density: 0.003 });
+      const pediment = Bodies.polygon(630, 195, 3, 50, { label: 'roof_pediment', friction: 0.6, density: 0.003 });
+      blocks.push(roofBeam, pediment);
+
+      Composite.add(engine.world, blocks);
+      brosAlive = activeTargets.length;
+      document.getElementById('brosRemaining').textContent = brosAlive;
+    }
+
+    function spawnProjectile() {
+      let density = 0.004;
+      let width = 36;
+      let height = 26;
+      let label = 'calculus';
+
+      if (currentAmmo === 'chemistry') {
+        density = 0.0035;
+        label = 'chemistry';
+      } else if (currentAmmo === 'physics') {
+        density = 0.006;
+        width = 40;
+        height = 20;
+        label = 'physics';
+      }
+
+      currentProjectile = Bodies.rectangle(slingshotX, slingshotY, width, height, {
+        density: density * kineticMultiplier,
+        restitution: 0.35,
+        friction: 0.3,
+        label: label
+      });
+
+      slingConstraint = Constraint.create({
+        pointA: { x: slingshotX, y: slingshotY },
+        bodyB: currentProjectile,
+        stiffness: 0.12,
+        damping: 0.04,
+        render: { visible: false }
+      });
+
+      Composite.add(engine.world, [currentProjectile, slingConstraint]);
+    }
+
+    // Slingshot drag interaction
+    canvas.addEventListener('mousedown', startDrag);
+    canvas.addEventListener('mousemove', handleDrag);
+    window.addEventListener('mouseup', endDrag);
+
+    canvas.addEventListener('touchstart', (e) => {
+      const touch = e.touches[0];
+      const rect = canvas.getBoundingClientRect();
+      startDrag({ clientX: touch.clientX, clientY: touch.clientY });
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      const touch = e.touches[0];
+      handleDrag({ clientX: touch.clientX, clientY: touch.clientY });
+    }, { passive: false });
+
+    window.addEventListener('touchend', endDrag);
+
+    function startDrag(e) {
+      if (!currentProjectile) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = WIDTH / rect.width;
+      const scaleY = HEIGHT / rect.height;
+      const mouseX = (e.clientX - rect.left) * scaleX;
+      const mouseY = (e.clientY - rect.top) * scaleY;
+
+      const dist = Math.hypot(mouseX - currentProjectile.position.x, mouseY - currentProjectile.position.y);
+      if (dist < 50) {
+        isDragging = true;
+        AudioEngine.playTwang();
+      }
+    }
+
+    function handleDrag(e) {
+      if (!isDragging || !currentProjectile) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = WIDTH / rect.width;
+      const scaleY = HEIGHT / rect.height;
+      let mouseX = (e.clientX - rect.left) * scaleX;
+      let mouseY = (e.clientY - rect.top) * scaleY;
+
+      // Limit pull distance
+      const maxPull = 90;
+      const dx = mouseX - slingshotX;
+      const dy = mouseY - slingshotY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > maxPull) {
+        mouseX = slingshotX + (dx / dist) * maxPull;
+        mouseY = slingshotY + (dy / dist) * maxPull;
+      }
+
+      Body.setPosition(currentProjectile, { x: mouseX, y: mouseY });
+    }
+
+    function endDrag() {
+      if (!isDragging || !currentProjectile) return;
+      isDragging = false;
+
+      AudioEngine.playLaunch();
+      setTimeout(() => {
+        if (slingConstraint) {
+          Composite.remove(engine.world, slingConstraint);
+          slingConstraint = null;
+        }
+      }, 30);
+
+      // Reset for next shot after 3.2 seconds
+      setTimeout(() => {
+        currentProjectile = null;
+        spawnProjectile();
+      }, 3200);
+    }
+
+    function handleCollisions(event) {
+      const pairs = event.pairs;
+      pairs.forEach(pair => {
+        const bodyA = pair.bodyA;
+        const bodyB = pair.bodyB;
+        const relativeVelocity = Vector.magnitude(Vector.sub(bodyA.velocity, bodyB.velocity));
+
+        if (relativeVelocity > 2.5) {
+          AudioEngine.playThud();
+          score += Math.round(relativeVelocity * 10);
+          document.getElementById('scoreDisplay').textContent = score;
+        }
+
+        // Check if targets (Chad or Brad) suffered heavy collision
+        activeTargets.forEach((target, index) => {
+          if ((bodyA === target || bodyB === target) && relativeVelocity > 3.8) {
+            score += target.points;
+            showToast('💥 ' + target.targetName + ' KNOCKED DOWN! +' + target.points + ' PTS');
+            Composite.remove(engine.world, target);
+            activeTargets.splice(index, 1);
+            brosAlive = activeTargets.length;
+            document.getElementById('brosRemaining').textContent = brosAlive;
+            document.getElementById('scoreDisplay').textContent = score;
+
+            if (brosAlive === 0) {
+              AudioEngine.playFanfare();
+              setTimeout(() => {
+                document.getElementById('finalScoreVal').textContent = score + ' PTS';
+                document.getElementById('victoryModal').classList.add('active');
+              }, 800);
+            }
+          }
+        });
+      });
+    }
+
+    // --- Custom Canvas Rendering ---
+    function gameLoop() {
+      Engine.update(engine, 1000 / 60);
+
+      ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+      // Draw Campus Lawn & Sky
+      drawBackground();
+
+      // Draw Slingshot base & bands
+      drawSlingshot();
+
+      // Draw Physics bodies
+      const bodies = Composite.allBodies(engine.world);
+      bodies.forEach(body => {
+        if (body.label === 'ground') return;
+        ctx.save();
+        ctx.translate(body.position.x, body.position.y);
+        ctx.rotate(body.angle);
+
+        if (body.label === 'bro_chad' || body.label === 'bro_brad') {
+          drawFratBro(body);
+        } else if (body.label === 'calculus' || body.label === 'chemistry' || body.label === 'physics') {
+          drawTextbook(body);
+        } else if (body.label === 'roof_pediment') {
+          drawRoofPediment(body);
+        } else {
+          drawBlock(body);
+        }
+
+        ctx.restore();
+      });
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function drawBackground() {
+      // Ground
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(0, HEIGHT - 25, WIDTH, 25);
+      ctx.fillStyle = '#166534';
+      ctx.fillRect(0, HEIGHT - 8, WIDTH, 8);
+
+      // Campus trees & library silhouette in distance
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.fillRect(30, 200, 110, 255);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.beginPath();
+      ctx.arc(85, 200, 55, Math.PI, 0);
+      ctx.fill();
+
+      // Slingshot wooden fork
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(145, 350, 10, 105);
+    }
+
+    function drawSlingshot() {
+      // Elastic rubber bands
+      if (currentProjectile && slingConstraint) {
+        ctx.strokeStyle = '#ea580c';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(138, 340);
+        ctx.lineTo(currentProjectile.position.x, currentProjectile.position.y);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(162, 340);
+        ctx.lineTo(currentProjectile.position.x, currentProjectile.position.y);
+        ctx.stroke();
+
+        // Trajectory preview dots when dragging
+        if (isDragging) {
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.6)';
+          const vx = (slingshotX - currentProjectile.position.x) * 0.16;
+          const vy = (slingshotY - currentProjectile.position.y) * 0.16;
+          let px = currentProjectile.position.x;
+          let py = currentProjectile.position.y;
+          let simVy = vy;
+
+          for (let i = 0; i < 18; i++) {
+            px += vx;
+            py += simVy;
+            simVy += 0.95 * 0.35;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.5 - (i * 0.15), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+
+    function drawTextbook(body) {
+      let color = '#2563eb';
+      let title = 'CALC';
+      if (body.label === 'chemistry') { color = '#ea580c'; title = 'CHEM'; }
+      if (body.label === 'physics') { color = '#10b981'; title = 'PHYS'; }
+
+      ctx.fillStyle = color;
+      ctx.fillRect(-18, -13, 36, 26);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-15, -11, 4, 22); // spine
+      ctx.font = 'bold 9px monospace';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(title, -8, 3);
+
+      if (kineticMultiplier > 1.0) {
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-20, -15, 40, 30);
+      }
+    }
+
+    function drawBlock(body) {
+      const w = body.bounds.max.x - body.bounds.min.x;
+      const h = body.bounds.max.y - body.bounds.min.y;
+
+      if (body.label === 'stone') {
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(-w/2, -h/2, w, h);
+        ctx.strokeStyle = '#475569';
+        ctx.strokeRect(-w/2, -h/2, w, h);
+      } else if (body.label === 'glass') {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.4)';
+        ctx.fillRect(-w/2, -h/2, w, h);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.strokeRect(-w/2, -h/2, w, h);
+      } else {
+        // Wood
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(-w/2, -h/2, w, h);
+        ctx.strokeStyle = '#78350f';
+        ctx.strokeRect(-w/2, -h/2, w, h);
+      }
+    }
+
+    function drawFratBro(body) {
+      // Circle head
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(0, 0, body.circleRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ea580c';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Backwards red baseball cap
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(0, -5, body.circleRadius - 2, Math.PI, 0);
+      ctx.fill();
+      // Cap bill facing backwards
+      ctx.fillRect(body.circleRadius - 4, -8, 9, 3);
+
+      // Sunglasses
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-9, -2, 7, 5);
+      ctx.fillRect(2, -2, 7, 5);
+      ctx.fillRect(-2, -1, 4, 2);
+
+      // Smirk
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 5, 6, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+    }
+
+    function drawRoofPediment(body) {
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath();
+      ctx.moveTo(-50, 25);
+      ctx.lineTo(0, -25);
+      ctx.lineTo(50, 25);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#78350f';
+      ctx.stroke();
+
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillStyle = '#fef08a';
+      ctx.textAlign = 'center';
+      ctx.fillText('ΔΚΒ', 0, 15);
+    }
+
+    // --- UI Handlers & Math Drill ---
+    function selectAmmo(type) {
+      currentAmmo = type;
+      document.querySelectorAll('.ammo-card').forEach(c => c.classList.remove('active'));
+      document.getElementById('ammo_' + type).classList.add('active');
+      showToast('Swapped ammo: ' + type.toUpperCase());
+      if (currentProjectile && slingConstraint) {
+        Composite.remove(engine.world, currentProjectile);
+        spawnProjectile();
+      }
+    }
+
+    document.getElementById('btnMathBoost').addEventListener('click', () => {
+      const n1 = Math.floor(Math.random() * 12) + 6;
+      const n2 = Math.floor(Math.random() * 8) + 3;
+      mathDrillSolution = n1 * n2;
+      document.getElementById('puzzleQuestion').textContent = `${n1} × ${n2} = ?`;
+      document.getElementById('puzzleAnswer').value = '';
+      document.getElementById('mathModal').classList.add('active');
+    });
+
+    function handlePuzzleSubmit(e) {
+      e.preventDefault();
+      const ans = parseInt(document.getElementById('puzzleAnswer').value, 10);
+      if (ans === mathDrillSolution) {
+        kineticMultiplier = 2.0;
+        document.getElementById('kineticStatus').textContent = 'Kinetic Power: SUPERCHARGED (2.0x ⚡)';
+        document.getElementById('kineticStatus').style.color = 'var(--accent-orange)';
+        document.getElementById('boostBtnText').textContent = '⚡ AMMO SUPERCHARGED (2.0X)!';
+        document.getElementById('mathModal').classList.remove('active');
+        showToast('🎯 Correct! 2X Kinetic Boost Activated on Next Shot!');
+        AudioEngine.playFanfare();
+        if (currentProjectile) {
+          Body.setDensity(currentProjectile, currentProjectile.density * 2.0);
+        }
+      } else {
+        showToast('❌ Incorrect calculation. Try again!');
+      }
+    }
+
+    function resetGame() {
+      document.getElementById('victoryModal').classList.remove('active');
+      score = 0;
+      kineticMultiplier = 1.0;
+      document.getElementById('scoreDisplay').textContent = '0';
+      document.getElementById('kineticStatus').textContent = 'Kinetic Power: Standard (1.0x)';
+      document.getElementById('kineticStatus').style.color = 'var(--accent-blue)';
+      document.getElementById('boostBtnText').textContent = 'Solve Math for 2X Kinetic Boost!';
+
+      Composite.clear(engine.world);
+      initPhysics();
+      showToast('Level reset. Ready for launch!');
+    }
+
+    document.getElementById('btnRestart').addEventListener('click', resetGame);
+
+    // Daylight / Night theme switch
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      if (cur === 'daylight') {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.textContent = '☀️';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'daylight');
+        themeBtn.textContent = '🌙';
+      }
+    });
+
+    // Start engine on load
+    window.addEventListener('load', () => {
+      initPhysics();
+    });
+  </script>
+</body>
+</html>

@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "Official Flagship Website for GenZ Innovations LLC",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/test_website.js"
   },
   "dependencies": {
     "express": "^4.18.2"

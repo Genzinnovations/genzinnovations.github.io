@@ -884,6 +884,7 @@
 
     <div class="filter-chips">
       <button class="chip active" data-tag="all">All Spots</button>
+      <button class="chip" data-tag="retail_chain">🏪 Retail Chains (Home Depot, Lowe's, Starbucks, Target)</button>
       <button class="chip" data-tag="free">Free / Public</button>
       <button class="chip" data-tag="single_stall">Single Stall</button>
       <button class="chip" data-tag="changing_table">Changing Table</button>
@@ -1027,8 +1028,40 @@
           </div>
         </div>
 
+        
+        <div class="form-group" style="margin-top: 10px;">
+          <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">📷 Attach Condition / Keypad Photo:</label>
+          <input type="file" id="ratePhotoFile" accept="image/*" style="display:none;" onchange="handlePhotoSelect(event)">
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn-action" onclick="document.getElementById('ratePhotoFile').click()" style="flex: 1;">
+              <span>📸 Choose Photo / Snap Picture</span>
+            </button>
+            <button type="button" class="btn-action" onclick="useSamplePhoto()" style="flex: 1;">
+              <span>🖼️ Use Sample Clean Photo</span>
+            </button>
+          </div>
+          <div id="ratePhotoPreview" style="display:none; text-align: center; margin-top: 8px;">
+            <img id="ratePhotoImg" src="" style="max-height: 120px; border-radius: 8px; border: 1px solid var(--border-color); object-fit: cover;">
+            <div style="font-size: 11px; color: var(--accent-green); margin-top: 4px;">✓ Photo attached ready for submission</div>
+          </div>
+        </div>
+
         <button type="submit" class="btn-submit">Submit Verified Rating</button>
+
       </form>
+    </div>
+  </div>
+
+  
+  <!-- Restroom Photo Lightbox Modal -->
+  <div class="modal-overlay" id="photoModal">
+    <div class="modal-box" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 id="photoModalTitle">Verified Condition Photos</h2>
+        <button class="close-btn" id="closePhotoModal" onclick="closePhotoModal()">&times;</button>
+      </div>
+      <div id="photoModalGallery" style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px; max-height: 400px; overflow-y: auto;">
+      </div>
     </div>
   </div>
 
@@ -1412,7 +1445,20 @@
             <span class="tag-badge" style="color: var(--accent-cyan)">🕒 ${item.lastCleaned}</span>
           </div>
 
+          
+          <!-- Verified Photos Gallery Bar -->
+          <div class="photos-preview-bar" style="margin: 10px 0; display: flex; align-items: center; justify-content: space-between; background: var(--bg-surface); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 16px;">📷</span>
+              <span style="font-size: 12px; font-weight: 600;">Verified Photos (' + (item.photos ? item.photos.length : 0) + ')</span>
+            </div>
+            <button class="btn-action" style="padding: 4px 10px; font-size: 11px;" onclick="openPhotoViewer('' + item.id + '')">
+              <span>View Photos (' + (item.photos ? item.photos.length : 0) + ')</span>
+            </button>
+          </div>
+
           <!-- Actions -->
+
           <div class="card-action-bar">
             <button class="btn-action primary" onclick="startNavigation('${item.name.replace(/'/g, "")}', '${item.address.replace(/'/g, "")}')">
               <span>📍 Turn-by-Turn GPS</span>
@@ -1538,7 +1584,8 @@
           fetch('/api/restrooms/' + id + '/rate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ smell: s, cleanliness: c, privacy: p, accessEase: a })
+            body: JSON.stringify({
+            photoUrl: currentAttachedPhoto, smell: s, cleanliness: c, privacy: p, accessEase: a })
           }).catch(()=>{});
         } catch(err){}
       }
@@ -1611,6 +1658,54 @@
     // Initialize
     initDatabase();
     renderFiltered();
+  
+    // Photo handling logic
+    let currentAttachedPhoto = null;
+
+    function handlePhotoSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        currentAttachedPhoto = event.target.result;
+        document.getElementById('ratePhotoImg').src = currentAttachedPhoto;
+        document.getElementById('ratePhotoPreview').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function useSamplePhoto() {
+      currentAttachedPhoto = "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=80";
+      document.getElementById('ratePhotoImg').src = currentAttachedPhoto;
+      document.getElementById('ratePhotoPreview').style.display = 'block';
+      showToast('Sample verified photo attached!');
+    }
+
+    function openPhotoViewer(looId) {
+      const item = allRestrooms.find(r => r.id === looId);
+      if (!item) return;
+      const modal = document.getElementById('photoModal');
+      const gallery = document.getElementById('photoModalGallery');
+      document.getElementById('photoModalTitle').textContent = 'Photos: ' + item.name;
+      gallery.innerHTML = '';
+      
+      const photos = item.photos && item.photos.length > 0 ? item.photos : [
+        "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=80"
+      ];
+
+      photos.forEach((url, i) => {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); background: var(--bg-surface);';
+        wrap.innerHTML = '<img src="' + url + '" style="width: 100%; max-height: 260px; object-fit: cover; display: block;"><div style="padding: 8px 12px; font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between;"><span>Verified Condition & Keypad Lock #' + (i+1) + '</span><span style="color: var(--accent-green);">✓ Community Verified</span></div>';
+        gallery.appendChild(wrap);
+      });
+      modal.classList.add('active');
+    }
+
+    function closePhotoModal() {
+      document.getElementById('photoModal').classList.remove('active');
+    }
+
   </script>
 </body>
 </html>
