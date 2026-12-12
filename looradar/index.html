@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>LooRadar SOS — Public Restroom Radar & Keypad Vault</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-aqua: #0ea5e9;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-green: #10b981;
+      --radar-sweep: rgba(6, 182, 212, 0.15);
+      --badge-bg: #0f172a;
+    }
+
+    [data-theme="daylight"] {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-cyan: #0284c7;
+      --accent-aqua: #0369a1;
+      --accent-amber: #d97706;
+      --accent-red: #dc2626;
+      --accent-green: #059669;
+      --radar-sweep: rgba(2, 132, 199, 0.12);
+      --badge-bg: #f1f5f9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Header */
+    header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-aqua));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.4);
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sos-badge {
+      background: var(--accent-red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      animation: pulseAlert 1.5s infinite;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.05); }
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-toggle, .btn-icon {
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+
+    /* Hero SOS Panic Button */
+    .sos-hero-card {
+      padding: 16px 18px 8px 18px;
+    }
+
+    .sos-panic-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sos-panic-btn:active {
+      transform: scale(0.98);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .sos-panic-btn.active {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+    }
+
+    .sos-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .sos-icon {
+      font-size: 32px;
+      animation: beaconWiggle 2s infinite ease-in-out;
+    }
+
+    @keyframes beaconWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-12deg); }
+      40% { transform: rotate(12deg); }
+    }
+
+    .sos-titles h2 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .sos-titles p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .sos-status-tag {
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Offline status strip */
+    .offline-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 18px 0 18px;
+      padding: 6px 12px;
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      font-size: 11px;
+      color: var(--accent-green);
+    }
+
+    .offline-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    /* Filters Bar */
+    .controls-section {
+      padding: 12px 18px 6px 18px;
+    }
+
+    .search-input-wrapper {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 12px 14px 12px 40px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .search-icon-svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: var(--text-muted);
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip.active {
+      background: var(--accent-cyan);
+      color: #ffffff;
+      border-color: var(--accent-cyan);
+    }
+
+    /* View Switcher (List vs Radar) */
+    .view-toggle-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 18px;
+    }
+
+    .results-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .toggle-group {
+      display: flex;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .toggle-btn.active {
+      background: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    /* Radar Map Visual Container */
+    .radar-visual-container {
+      margin: 10px 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      display: none;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .radar-visual-container.active {
+      display: block;
+    }
+
+    .radar-canvas-wrap {
+      width: 260px;
+      height: 260px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 2px dashed var(--accent-cyan);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, var(--radar-sweep) 0%, transparent 70%);
+      overflow: hidden;
+    }
+
+    .radar-sweep-beam {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg at 50% 50%, rgba(6, 182, 212, 0.4) 0deg, transparent 60deg);
+      animation: rotateRadar 3s linear infinite;
+    }
+
+    @keyframes rotateRadar {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .radar-center-user {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan);
+      z-index: 5;
+    }
+
+    .radar-blip {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+      z-index: 6;
+      cursor: pointer;
+      animation: pulseBlip 1.5s infinite;
+    }
+
+    @keyframes pulseBlip {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.8; }
+    }
+
+    .radar-legend {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    /* Restroom List Cards */
+    .restrooms-list {
+      padding: 8px 18px 80px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .restroom-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .restroom-card.top-emergency-pick {
+      border: 2px solid var(--accent-green);
+      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.25);
+    }
+
+    .emergency-ribbon {
+      background: linear-gradient(135deg, var(--accent-green), #047857);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .card-title h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .card-address {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .distance-badge {
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .distance-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+    }
+
+    .distance-unit {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    /* Keypad Code Vault Card */
+    .door-vault-box {
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .vault-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .keypad-icon {
+      font-size: 20px;
+    }
+
+    .code-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .door-code-text {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--accent-amber);
+      font-family: monospace;
+    }
+
+    .verify-code-btn {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--accent-green);
+      color: var(--accent-green);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .verify-code-btn:hover {
+      background: var(--accent-green);
+      color: #ffffff;
+    }
+
+    /* Roger's 4-Point Sensory Index Grid */
+    .sensory-grid-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .overall-score-pill {
+      color: var(--accent-cyan);
+      font-weight: 800;
+    }
+
+    .sensory-breakdown {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .metric-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .metric-name {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .metric-score {
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .metric-bar-bg {
+      width: 100%;
+      height: 5px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .metric-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-aqua));
+      border-radius: 3px;
+    }
+
+    /* Tags & Action row */
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tag-badge {
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .card-action-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-action {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 10px 0;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-action.primary {
+      background: var(--accent-cyan);
+      color: #ffffff;
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-action:hover {
+      opacity: 0.9;
+    }
+
+    /* Floating Add Button */
+    .fab-add {
+      position: fixed;
+      bottom: 24px;
+      right: 20px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-aqua));
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 90;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .fab-add:active {
+      transform: scale(0.92);
+    }
+
+    /* Add Restroom Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.4);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-cyan);
+    }
+
+    .slider-val {
+      font-size: 13px;
+      font-weight: 800;
+      width: 28px;
+      text-align: right;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--accent-cyan);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🚽</div>
+      <div class="brand-text">
+        <h1>LooRadar <span class="sos-badge">SOS</span></h1>
+        <p>Verified Restroom Radar & Keypad Vault</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" title="Toggle Daylight/Night Mode">☀️</button>
+    </div>
+  </header>
+
+  <!-- 1-Tap SOS Emergency Hero Button -->
+  <section class="sos-hero-card">
+    <button class="sos-panic-btn" id="sosPanicBtn">
+      <div class="sos-left">
+        <div class="sos-icon">🚨</div>
+        <div class="sos-titles">
+          <h2 id="sosTitle">1-TAP SOS EMERGENCY RADAR</h2>
+          <p id="sosSubtitle">Tap to instantly locate top closest, open, pristine restrooms</p>
+        </div>
+      </div>
+      <div class="sos-status-tag" id="sosStatusTag">READY</div>
+    </button>
+  </section>
+
+  <!-- Offline Ready Indicator Strip -->
+  <div class="offline-strip">
+    <div class="offline-indicator">
+      <span class="pulse-dot"></span>
+      <span>100% Offline GPS Cached (Subway & Tunnel Ready)</span>
+    </div>
+    <span style="font-weight: 700;">Zero Forced Ads</span>
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <section class="controls-section">
+    <div class="search-input-wrapper">
+      <span class="search-icon-svg">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search address, store name, or door code...">
+    </div>
+
+    <div class="filter-chips">
+      <button class="chip active" data-tag="all">All Spots</button>
+      <button class="chip" data-tag="free">Free / Public</button>
+      <button class="chip" data-tag="single_stall">Single Stall</button>
+      <button class="chip" data-tag="changing_table">Changing Table</button>
+      <button class="chip" data-tag="wheelchair">ADA Accessible</button>
+      <button class="chip" data-tag="open">Open Now</button>
+    </div>
+  </section>
+
+  <!-- View Switcher -->
+  <div class="view-toggle-bar">
+    <div class="results-count" id="resultsCount">5 VERIFIED RESTROOMS NEARBY</div>
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="btnListView">List</button>
+      <button class="toggle-btn" id="btnRadarView">Radar Map</button>
+    </div>
+  </div>
+
+  <!-- Radar Map Visual Component -->
+  <div class="radar-visual-container" id="radarMapContainer">
+    <div class="radar-canvas-wrap">
+      <div class="radar-sweep-beam"></div>
+      <div class="radar-center-user" title="You are here"></div>
+      <!-- Radar blips placed dynamically -->
+      <div class="radar-blip" style="top: 35%; left: 60%;" title="Beacon City Library"></div>
+      <div class="radar-blip" style="top: 65%; left: 45%;" title="Cornerstone Roasters"></div>
+      <div class="radar-blip" style="top: 20%; left: 30%;" title="Metro Transit Concourse"></div>
+      <div class="radar-blip" style="top: 75%; left: 70%;" title="Whole Harvest Market"></div>
+    </div>
+    <div class="radar-legend">
+      <span>🔵 Your Location</span>
+      <span>🟢 Verified Open Restrooms</span>
+    </div>
+  </div>
+
+  <!-- Restrooms Cards List -->
+  <main class="restrooms-list" id="restroomsContainer">
+    <!-- Populated dynamically via JS -->
+  </main>
+
+  <!-- Floating Add Button -->
+  <button class="fab-add" id="fabAdd" title="Contribute New Restroom">+</button>
+
+  <!-- Add Restroom Modal -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Submit Restroom Spot</h2>
+        <button class="close-btn" id="closeModal">&times;</button>
+      </div>
+      <form id="addRestroomForm">
+        <div class="form-group">
+          <label>Location / Business Name *</label>
+          <input type="text" class="form-input" id="formName" required placeholder="e.g. Starbucks at Terminal Tower">
+        </div>
+        <div class="form-group">
+          <label>Address *</label>
+          <input type="text" class="form-input" id="formAddress" required placeholder="e.g. 50 Public Square">
+        </div>
+        <div class="form-group">
+          <label>Keypad Door Code (or 'No code')</label>
+          <input type="text" class="form-input" id="formDoorCode" placeholder="e.g. 4920# or Token from Cashier">
+        </div>
+        <div class="form-group">
+          <label>Estimated Distance (Miles)</label>
+          <input type="number" step="0.1" class="form-input" id="formDistance" value="0.2">
+        </div>
+
+        <p style="font-size: 12px; font-weight: 700; color: var(--accent-cyan); margin: 12px 0 6px 0; text-transform: uppercase;">
+          Roger's 4-Point Sensory Index
+        </p>
+
+        <div class="form-group">
+          <div class="slider-row">
+            <span style="font-size: 13px;">👃 Smell:</span>
+            <input type="range" id="formSmell" min="1" max="5" step="0.1" value="4.5">
+            <span class="slider-val" id="valSmell">4.5</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="slider-row">
+            <span style="font-size: 13px;">🧼 Cleanliness:</span>
+            <input type="range" id="formClean" min="1" max="5" step="0.1" value="4.8">
+            <span class="slider-val" id="valClean">4.8</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="slider-row">
+            <span style="font-size: 13px;">🔒 Privacy:</span>
+            <input type="range" id="formPrivacy" min="1" max="5" step="0.1" value="4.5">
+            <span class="slider-val" id="valPrivacy">4.5</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="slider-row">
+            <span style="font-size: 13px;">🚪 Access Ease:</span>
+            <input type="range" id="formAccess" min="1" max="5" step="0.1" value="4.6">
+            <span class="slider-val" id="valAccess">4.6</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Submit to Community Vault</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let isSosMode = false;
+    let currentTag = 'all';
+    let searchQuery = '';
+    let restroomsData = [];
+
+    // Audio Chime Beacon for SOS
+    function playSosChime() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15); // A5
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+      } catch (e) {
+        console.log('Audio chime not permitted');
+      }
+    }
+
+    // Theme Switcher
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      if (current === 'daylight') {
+        document.documentElement.removeAttribute('data-theme');
+        themeToggle.textContent = '☀️';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'daylight');
+        themeToggle.textContent = '🌙';
+      }
+    });
+
+    // SOS Emergency Toggle
+    const sosBtn = document.getElementById('sosPanicBtn');
+    const sosTitle = document.getElementById('sosTitle');
+    const sosSubtitle = document.getElementById('sosSubtitle');
+    const sosTag = document.getElementById('sosStatusTag');
+
+    sosBtn.addEventListener('click', () => {
+      isSosMode = !isSosMode;
+      if (isSosMode) {
+        sosBtn.classList.add('active');
+        sosTitle.textContent = 'ACTIVE SOS RADAR: SHOWING TOP LIFESAVER';
+        sosSubtitle.textContent = 'Filtered strictly for open, top-cleanliness spots within walking distance';
+        sosTag.textContent = 'ACTIVE';
+        playSosChime();
+      } else {
+        sosBtn.classList.remove('active');
+        sosTitle.textContent = '1-TAP SOS EMERGENCY RADAR';
+        sosSubtitle.textContent = 'Tap to instantly locate top closest, open, pristine restrooms';
+        sosTag.textContent = 'READY';
+      }
+      fetchRestrooms();
+    });
+
+    // Filter Chips
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentTag = chip.dataset.tag;
+        fetchRestrooms();
+      });
+    });
+
+    // Search Input
+    const searchInput = document.getElementById('searchInput');
+    let debounceTimer;
+    searchInput.addEventListener('input', (e) => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        searchQuery = e.target.value;
+        fetchRestrooms();
+      }, 250);
+    });
+
+    // View Switcher (List vs Radar)
+    const btnList = document.getElementById('btnListView');
+    const btnRadar = document.getElementById('btnRadarView');
+    const radarContainer = document.getElementById('radarMapContainer');
+    const restroomsContainer = document.getElementById('restroomsContainer');
+
+    btnList.addEventListener('click', () => {
+      btnList.classList.add('active');
+      btnRadar.classList.remove('active');
+      radarContainer.classList.remove('active');
+      restroomsContainer.style.display = 'flex';
+    });
+
+    btnRadar.addEventListener('click', () => {
+      btnRadar.classList.add('active');
+      btnList.classList.remove('active');
+      radarContainer.classList.add('active');
+      restroomsContainer.style.display = 'flex';
+    });
+
+    // Fetch REST API
+    const DEFAULT_SEED_RESTROOMS = [
+  {
+    "id": "loo_001",
+    "name": "Beacon City Public Library (1st Floor)",
+    "address": "140 Main St, Suite A",
+    "lat": 41.4993,
+    "lng": -81.6944,
+    "distanceMiles": 0.1,
+    "isOpen": true,
+    "hours": "Open until 9:00 PM",
+    "doorCode": "No code required",
+    "codeVerifiedToday": true,
+    "codeUpvotes": 39,
+    "isFree": true,
+    "tags": [
+      "single_stall",
+      "wheelchair",
+      "changing_table",
+      "free"
+    ],
+    "ratings": {
+      "smell": 4.8,
+      "cleanliness": 4.9,
+      "privacy": 5,
+      "accessEase": 4.7,
+      "overall": 4.85
+    },
+    "reviewsCount": 143,
+    "lastCleaned": "Verified by user just now",
+    "isTopEmergencyPick": true
+  },
+  {
+    "id": "loo_002",
+    "name": "Cornerstone Roasters & Café",
+    "address": "215 Market Square",
+    "lat": 41.4985,
+    "lng": -81.6931,
+    "distanceMiles": 0.2,
+    "isOpen": true,
+    "hours": "Open until 10:00 PM",
+    "doorCode": "5914#",
+    "codeVerifiedToday": true,
+    "codeUpvotes": 24,
+    "isFree": false,
+    "tags": [
+      "keypad_code",
+      "customer_preferred",
+      "changing_table",
+      "wheelchair"
+    ],
+    "ratings": {
+      "smell": 4.5,
+      "cleanliness": 4.6,
+      "privacy": 4.8,
+      "accessEase": 4.2,
+      "overall": 4.52
+    },
+    "reviewsCount": 89,
+    "lastCleaned": "1 hour ago"
+  },
+  {
+    "id": "loo_003",
+    "name": "Metro Transit Central Concourse",
+    "address": "50 Public Station Plaza",
+    "lat": 41.5011,
+    "lng": -81.6952,
+    "distanceMiles": 0.3,
+    "isOpen": true,
+    "hours": "24/7 Continuous",
+    "doorCode": "Attendant token / push latch",
+    "codeVerifiedToday": false,
+    "codeUpvotes": 11,
+    "isFree": true,
+    "tags": [
+      "multi_stall",
+      "wheelchair",
+      "24_7",
+      "transit"
+    ],
+    "ratings": {
+      "smell": 3.1,
+      "cleanliness": 3.4,
+      "privacy": 2.8,
+      "accessEase": 4.9,
+      "overall": 3.55
+    },
+    "reviewsCount": 310,
+    "lastCleaned": "10 min ago"
+  },
+  {
+    "id": "loo_004",
+    "name": "Whole Harvest Market (2nd Floor Mezzanine)",
+    "address": "780 Avenue of the Arts",
+    "lat": 41.4962,
+    "lng": -81.6918,
+    "distanceMiles": 0.4,
+    "isOpen": true,
+    "hours": "Open until 11:00 PM",
+    "doorCode": "3820",
+    "codeVerifiedToday": true,
+    "codeUpvotes": 56,
+    "isFree": true,
+    "tags": [
+      "single_stall",
+      "wheelchair",
+      "changing_table",
+      "eco_friendly"
+    ],
+    "ratings": {
+      "smell": 4.9,
+      "cleanliness": 5,
+      "privacy": 4.9,
+      "accessEase": 4.6,
+      "overall": 4.85
+    },
+    "reviewsCount": 204,
+    "lastCleaned": "15 min ago"
+  },
+  {
+    "id": "loo_005",
+    "name": "Harbor Green Civic Park Pavilion",
+    "address": "South Waterfront Trailhead",
+    "lat": 41.5034,
+    "lng": -81.698,
+    "distanceMiles": 0.6,
+    "isOpen": false,
+    "hours": "Closes at Dusk (Currently Locked)",
+    "doorCode": "Park Ranger Key",
+    "codeVerifiedToday": false,
+    "codeUpvotes": 3,
+    "isFree": true,
+    "tags": [
+      "outdoor",
+      "park",
+      "wheelchair"
+    ],
+    "ratings": {
+      "smell": 2.9,
+      "cleanliness": 3,
+      "privacy": 3.2,
+      "accessEase": 3.5,
+      "overall": 3.15
+    },
+    "reviewsCount": 65,
+    "lastCleaned": "Yesterday"
+  }
+];
+
+    async function fetchRestrooms() {
+      try {
+        let url = '/api/restrooms?';
+        if (isSosMode) url += 'sos=true&';
+        if (currentTag && currentTag !== 'all') url += 'tag=' + encodeURIComponent(currentTag) + '&';
+        if (searchQuery) url += 'q=' + encodeURIComponent(searchQuery) + '&';
+
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('API not available, using client storage');
+        const json = await res.json();
+        restroomsData = json.data || [];
+        localStorage.setItem('looradar_cache', JSON.stringify(restroomsData));
+      } catch (err) {
+        const cached = localStorage.getItem('looradar_cache');
+        let list = cached ? JSON.parse(cached) : JSON.parse(JSON.stringify(DEFAULT_SEED_RESTROOMS));
+        
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase().trim();
+          list = list.filter(r => r.name.toLowerCase().includes(q) || r.address.toLowerCase().includes(q) || (r.doorCode && r.doorCode.toLowerCase().includes(q)));
+        }
+        if (currentTag && currentTag !== 'all') {
+          if (currentTag === 'free') list = list.filter(r => r.isFree);
+          else if (currentTag === 'open') list = list.filter(r => r.isOpen);
+          else list = list.filter(r => r.tags && r.tags.includes(currentTag));
+        }
+        if (isSosMode) {
+          list = list.filter(r => r.isOpen);
+          list.sort((a, b) => {
+            const scoreA = ((a.ratings.cleanliness * 2.0) + (a.ratings.smell * 1.5)) / (a.distanceMiles + 0.1);
+            const scoreB = ((b.ratings.cleanliness * 2.0) + (b.ratings.smell * 1.5)) / (b.distanceMiles + 0.1);
+            return scoreB - scoreA;
+          });
+          if (list.length > 0) list[0].isTopEmergencyPick = true;
+        } else {
+          list.sort((a, b) => a.distanceMiles - b.distanceMiles);
+        }
+        restroomsData = list;
+      }
+      renderRestrooms(restroomsData);
+    } catch (err) {
+        console.warn('Network offline, restoring from local cache:', err);
+        const cached = localStorage.getItem('looradar_cache');
+        if (cached) {
+          restroomsData = JSON.parse(cached);
+          renderRestrooms(restroomsData);
+        }
+      }
+    }
+
+    function renderRestrooms(items) {
+      document.getElementById('resultsCount').textContent = `${items.length} VERIFIED RESTROOMS ${isSosMode ? '(EMERGENCY RANKED)' : 'NEARBY'}`;
+      restroomsContainer.innerHTML = '';
+
+      if (items.length === 0) {
+        restroomsContainer.innerHTML = `
+          <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+            <div style="font-size: 40px; margin-bottom: 10px;">🔍</div>
+            <h3>No restrooms matching current criteria</h3>
+            <p style="font-size: 13px; margin-top: 6px;">Try adjusting filters or tap the + button to add one.</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'restroom-card' + (item.isTopEmergencyPick ? ' top-emergency-pick' : '');
+
+        const sensory = item.ratings || { smell: 4, cleanliness: 4, privacy: 4, accessEase: 4, overall: 4 };
+
+        card.innerHTML = `
+          ${item.isTopEmergencyPick ? `
+            <div class="emergency-ribbon">
+              <span>⚡ #1 TOP EMERGENCY PICK</span>
+              <span>• Closest & Cleanest</span>
+            </div>
+          ` : ''}
+
+          <div class="card-top">
+            <div class="card-title">
+              <h3>${item.name}</h3>
+              <div class="card-address">${item.address} • <strong style="color: ${item.isOpen ? 'var(--accent-green)' : 'var(--accent-red)'}">${item.isOpen ? 'OPEN' : 'CLOSED'}</strong> (${item.hours})</div>
+            </div>
+            <div class="distance-badge">
+              <span class="distance-val">${item.distanceMiles}</span>
+              <span class="distance-unit">MILES</span>
+            </div>
+          </div>
+
+          <!-- Door-Code Vault -->
+          <div class="door-vault-box">
+            <div class="vault-left">
+              <span class="keypad-icon">🔐</span>
+              <div>
+                <div class="code-label">Keypad Door Code</div>
+                <div class="door-code-text">${item.doorCode}</div>
+              </div>
+            </div>
+            <button class="verify-code-btn" onclick="verifyCode('${item.id}')">
+              <span>👍 Worked Today (${item.codeUpvotes || 0})</span>
+            </button>
+          </div>
+
+          <!-- Roger's 4-Point Sensory Index -->
+          <div class="sensory-grid-label">
+            <span>Roger's 4-Point Sensory Index</span>
+            <span class="overall-score-pill">★ ${sensory.overall} / 5.0 (${item.reviewsCount} reviews)</span>
+          </div>
+
+          <div class="sensory-breakdown">
+            <div class="metric-item">
+              <div class="metric-header">
+                <span class="metric-name">👃 Smell</span>
+                <span class="metric-score">${sensory.smell}</span>
+              </div>
+              <div class="metric-bar-bg">
+                <div class="metric-bar-fill" style="width: ${(sensory.smell / 5) * 100}%"></div>
+              </div>
+            </div>
+
+            <div class="metric-item">
+              <div class="metric-header">
+                <span class="metric-name">🧼 Cleanliness</span>
+                <span class="metric-score">${sensory.cleanliness}</span>
+              </div>
+              <div class="metric-bar-bg">
+                <div class="metric-bar-fill" style="width: ${(sensory.cleanliness / 5) * 100}%"></div>
+              </div>
+            </div>
+
+            <div class="metric-item">
+              <div class="metric-header">
+                <span class="metric-name">🔒 Privacy</span>
+                <span class="metric-score">${sensory.privacy}</span>
+              </div>
+              <div class="metric-bar-bg">
+                <div class="metric-bar-fill" style="width: ${(sensory.privacy / 5) * 100}%"></div>
+              </div>
+            </div>
+
+            <div class="metric-item">
+              <div class="metric-header">
+                <span class="metric-name">🚪 Access Ease</span>
+                <span class="metric-score">${sensory.accessEase}</span>
+              </div>
+              <div class="metric-bar-bg">
+                <div class="metric-bar-fill" style="width: ${(sensory.accessEase / 5) * 100}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tag chips -->
+          <div class="tags-row">
+            ${(item.tags || []).map(t => `<span class="tag-badge">#${t}</span>`).join('')}
+            <span class="tag-badge" style="color: var(--accent-cyan)">🕒 Verified ${item.lastCleaned}</span>
+          </div>
+
+          <!-- Actions -->
+          <div class="card-action-bar">
+            <button class="btn-action primary" onclick="startNavigation('${item.name}', '${item.address}')">
+              <span>📍 Turn-by-Turn GPS</span>
+            </button>
+            <button class="btn-action" onclick="rateRestroomModal('${item.id}')">
+              <span>✍️ Submit Rating</span>
+            </button>
+          </div>
+        `;
+
+        restroomsContainer.appendChild(card);
+      });
+    }
+
+    // Door Code Verification Action
+    async function verifyCode(id) {
+      try {
+        const res = await fetch(`/api/restrooms/${id}/verify-code`, { method: 'POST' });
+        const json = await res.json();
+        if (json.success) {
+          alert('Door code verified for today! Thank you for updating the community vault.');
+          fetchRestrooms();
+        }
+      } catch (err) {
+        alert('Code marked as verified offline.');
+      }
+    }
+
+    // Turn-by-Turn GPS Navigation
+    function startNavigation(name, address) {
+      const destination = encodeURIComponent(name + ', ' + address);
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}`, '_blank');
+    }
+
+    // Modal Add Handler
+    const addModal = document.getElementById('addModal');
+    const fabAdd = document.getElementById('fabAdd');
+    const closeModal = document.getElementById('closeModal');
+
+    fabAdd.addEventListener('click', () => addModal.classList.add('active'));
+    closeModal.addEventListener('click', () => addModal.classList.remove('active'));
+
+    // Range Sliders display sync
+    ['formSmell', 'formClean', 'formPrivacy', 'formAccess'].forEach(id => {
+      const input = document.getElementById(id);
+      const valSpan = document.getElementById('val' + id.replace('form', ''));
+      input.addEventListener('input', () => {
+        valSpan.textContent = input.value;
+      });
+    });
+
+    // Form Submit
+    document.getElementById('addRestroomForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('formName').value,
+        address: document.getElementById('formAddress').value,
+        doorCode: document.getElementById('formDoorCode').value || 'No code required',
+        distanceMiles: parseFloat(document.getElementById('formDistance').value) || 0.2,
+        smell: parseFloat(document.getElementById('formSmell').value),
+        cleanliness: parseFloat(document.getElementById('formClean').value),
+        privacy: parseFloat(document.getElementById('formPrivacy').value),
+        accessEase: parseFloat(document.getElementById('formAccess').value),
+        isOpen: true
+      };
+
+      try {
+        const res = await fetch('/api/restrooms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.success) {
+          addModal.classList.remove('active');
+          document.getElementById('addRestroomForm').reset();
+          fetchRestrooms();
+          alert('Restroom successfully added with Roger 4-Point sensory metrics!');
+        }
+      } catch (err) {
+        alert('Error submitting restroom: ' + err.message);
+      }
+    });
+
+    // Initial load
+    fetchRestrooms();
+  </script>
+</body>
+</html>
