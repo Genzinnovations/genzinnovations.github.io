@@ -239,7 +239,7 @@
       <div class="logo-badge">💨 🎯</div>
       <h1>FartEater</h1>
       <div class="subtitle">Acoustic Decibel &amp; Frequency Rating Arena</div>
-      <div class="credit-tag">⚡ Conceived by Cooper Hansen • v2.5 Replay Audio Active</div>
+      <div class="credit-tag">⚡ Conceived by Cooper Hansen • v2.6 Loud Audio Engine</div>
     </header>
 
     <!-- Main Sensor Card -->
@@ -299,11 +299,14 @@
           </div>
         </div>
 
-        <!-- Cooper's Audio Replay Button -->
+        <!-- Cooper's Audio Replay Button (v2.6 Dual Engine) -->
         <div style="margin-bottom: 14px;">
-          <button id="replayBtn" onclick="replayBlastSound()" style="width: 100%; background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; border: 2px solid #7dd3fc; padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 900; cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4); display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <button id="replayBtn" onclick="replayBlastSound()" style="width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: 2px solid #34d399; padding: 14px 18px; border-radius: 14px; font-size: 16px; font-weight: 900; cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 18px rgba(16, 185, 129, 0.4); display: flex; align-items: center; justify-content: center; gap: 8px;">
             <span>🔊 REPLAY BLAST AUDIO</span>
           </button>
+          <div style="font-size: 11px; color: #facc15; margin-top: 6px; text-align: center; font-weight: 700;">
+            🔔 iPhone Check: Turn physical Silent Switch OFF (unmuted) & volume UP!
+          </div>
         </div>
 
         <div style="display:flex; gap:8px;">
@@ -585,24 +588,105 @@
       else if (type === 'endurance') displayScore(94, 6.2);
     }
 
+    // Embedded High-Output Procedural WAV Synthesizer (Bypasses iOS Silent Mode Restrictions)
+    function generateFartWav(freqStart = 110, freqEnd = 42, durationSec = 0.85) {
+      const sampleRate = 22050;
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      }
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      let phase = 0;
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const currentFreq = freqStart - (freqStart - freqEnd) * (t / durationSec);
+        // Resonant bubbling flutter modulation
+        const flutter = 1 + 0.4 * Math.sin(2 * Math.PI * 28 * t);
+        phase += (2 * Math.PI * currentFreq * flutter) / sampleRate;
+
+        // Rich distorted sawtooth with acoustic rattle
+        const saw = (phase % (2 * Math.PI)) / Math.PI - 1;
+        const rattle = (Math.random() * 2 - 1) * 0.35;
+        const envelope = Math.sin((Math.PI * t) / durationSec);
+
+        const sample = Math.max(-1, Math.min(1, (saw * 0.8 + rattle) * envelope));
+        view.setInt16(44 + i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+      }
+
+      let binary = '';
+      const bytes = new Uint8Array(buffer);
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return 'data:audio/wav;base64,' + btoa(binary);
+    }
+
+    let currentAudioPlayer = null;
+
     function playVictoryAudio(score) {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
+        // 1. Generate & play via HTML5 Audio element (plays on iOS even when WebAudio suspended)
+        const wavUri = generateFartWav(115, 38, 0.9);
+        if (currentAudioPlayer) {
+          currentAudioPlayer.pause();
+        }
+        currentAudioPlayer = new Audio(wavUri);
+        currentAudioPlayer.volume = 1.0;
+        const playPromise = currentAudioPlayer.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(e => console.log('Audio play handled:', e));
+        }
 
-        // Low fart-frequency sweep (80Hz down to 40Hz)
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(90, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(35, ctx.currentTime + 0.4);
-        gain.gain.setValueAtTime(0.5, ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.45);
+        // 2. Parallel WebAudio Oscillator with explicit resume
+        const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtxClass) {
+          const ctx = new AudioCtxClass();
+          if (ctx.state === 'suspended') {
+            ctx.resume();
+          }
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(105, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 0.6);
+          gain.gain.setValueAtTime(0.8, ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.7);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.7);
+        }
+      } catch(err) {
+        console.error('Audio playback error:', err);
+      }
+    }
 
-        osc.start();
-        osc.stop(ctx.currentTime + 0.45);
-      } catch(e){}
+    function replayBlastSound() {
+      const btn = document.getElementById('replayBtn');
+      if (btn) {
+        btn.innerHTML = '<span>🔊 PLAYING RUMBLE...</span>';
+        setTimeout(() => {
+          btn.innerHTML = '<span>🔊 REPLAY BLAST AUDIO</span>';
+        }, 1100);
+      }
+      playVictoryAudio(lastBlastScore || 92);
     }
 
     function saveScoreToLeaderboard() {
