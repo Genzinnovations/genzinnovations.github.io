@@ -245,7 +245,7 @@
     <!-- Main Sensor Card -->
     <div class="sensor-card">
       <div class="sensor-status" id="sensorStatus">
-        🔴 SENSOR READY • TAP BUTTON &amp; LET 'ER RIP
+        🔴 SENSOR READY • TAP BUTTON &amp; LET IT RIP
       </div>
 
       <!-- Real-Time Waveform -->
@@ -432,7 +432,7 @@
             startTime = Date.now();
 
             btn.classList.add('recording');
-            btn.innerHTML = '🔴 LISTENING... LET 'ER RIP!';
+            btn.innerHTML = '🔴 LISTENING... LET IT RIP!';
             status.innerHTML = '⚡ LIVE MIC ACTIVE • DETECTING BLAST DECIBELS';
             status.style.color = '#f85149';
 
@@ -462,7 +462,7 @@
       const status = document.getElementById('sensorStatus');
 
       btn.classList.add('recording');
-      btn.innerHTML = '🔴 SAMPLING SENSOR... LET 'ER RIP!';
+      btn.innerHTML = '🔴 SAMPLING SENSOR... LET IT RIP!';
       status.innerHTML = '⚡ ACOUSTIC SAMPLER ACTIVE • RECORDING FREQUENCIES';
       status.style.color = '#facc15';
 
@@ -615,7 +615,7 @@
 
       localStorage.setItem('farteater_board', JSON.stringify(board));
       renderBoard(board);
-      alert('🏆 Score saved to Cooper's Hall of Fame!');
+      alert("🏆 Score saved to Cooper's Hall of Fame!");
     }
 
     
@@ -707,7 +707,7 @@
       const status = document.getElementById('sensorStatus');
 
       btn.classList.add('recording');
-      btn.innerHTML = '🔴 SAMPLING BLAST... LET 'ER RIP!';
+      btn.innerHTML = '🔴 SAMPLING BLAST... LET IT RIP!';
       status.innerHTML = '⚡ BLAST SENSOR ACTIVE • MEASURING FREQUENCIES';
       status.style.color = '#39d353';
 
@@ -760,7 +760,7 @@
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         alert('✅ Microphone connected successfully! Tap TAP TO RATE BLAST to test.');
       } catch (err) {
-        alert('Safari microphone access is currently blocked. To allow it, tap the 'aA' icon in your Safari address bar -> Website Settings -> set Microphone to Allow.');
+        alert("Safari microphone access is currently blocked. To allow it, tap the 'aA' icon in your Safari address bar -> Website Settings -> set Microphone to Allow.");
       }
     }
 
