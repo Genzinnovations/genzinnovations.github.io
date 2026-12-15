@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>StyleVault AI™ — Smart Wardrobe & Daily Outfit Stylist</title>
+<style>
+  :root {
+    --bg-main: #0B0F17;
+    --bg-card: #131A26;
+    --bg-card-hover: #1A2332;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-accent: rgba(212, 175, 55, 0.3);
+    --gold: #D4AF37;
+    --gold-glow: rgba(212, 175, 55, 0.2);
+    --gold-light: #F3E5AB;
+    --text-primary: #FFFFFF;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --accent-emerald: #10B981;
+    --accent-cyan: #06B6D4;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    padding-bottom: 90px;
+    background-image: 
+      radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.06) 0%, transparent 35%),
+      radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.04) 0%, transparent 40%);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: rgba(11, 15, 23, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--gold) 0%, #AA771C 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 12px var(--gold-glow);
+  }
+  .brand-name {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+  .brand-name span { color: var(--gold); }
+  .weather-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+  }
+
+  /* Navigation Tabs */
+  .nav-tabs {
+    display: flex;
+    padding: 12px 20px 0;
+    gap: 8px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .nav-tab {
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .nav-tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Sections */
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Daily Look Hero Card */
+  .look-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-accent);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.5);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .look-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .look-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .look-tag {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--gold);
+    background: rgba(212, 175, 55, 0.12);
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  .look-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #FFF;
+  }
+  .style-score {
+    text-align: right;
+  }
+  .score-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--accent-emerald);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .score-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Garment Layout Grid */
+  .outfit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+  @media (min-width: 540px) {
+    .outfit-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .garment-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    position: relative;
+    transition: transform 0.2s;
+  }
+  .garment-card:hover { transform: translateY(-3px); }
+  .garment-icon {
+    font-size: 44px;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.4));
+  }
+  .garment-cat {
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+  .garment-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #FFF;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .garment-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Action Buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn {
+    flex: 1;
+    padding: 14px 20px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold) 0%, #AA771C 100%);
+    color: #0B0F17;
+    box-shadow: 0 8px 20px -4px var(--gold-glow);
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    background: var(--bg-card-hover);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+  }
+  .btn-secondary:active { transform: scale(0.98); }
+
+  /* Camera Scanner Section */
+  .scanner-card {
+    background: var(--bg-card);
+    border: 2px dashed var(--border-accent);
+    border-radius: 20px;
+    padding: 30px 20px;
+    text-align: center;
+    margin-bottom: 24px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .scanner-card:hover { border-color: var(--gold); }
+  .cam-btn {
+    width: 68px;
+    height: 68px;
+    background: linear-gradient(135deg, var(--gold) 0%, #AA771C 100%);
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    box-shadow: 0 10px 24px var(--gold-glow);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .cam-btn:active { transform: scale(0.92); }
+  .scanner-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .scanner-desc { font-size: 13px; color: var(--text-secondary); max-width: 380px; margin: 0 auto 16px; }
+
+  /* Processing Bar */
+  .proc-bar {
+    display: none;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: left;
+    margin-top: 16px;
+  }
+  .proc-status { font-size: 13px; font-weight: 600; color: var(--gold); margin-bottom: 8px; }
+  .progress-track { height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: var(--gold); transition: width 0.4s ease; }
+
+  /* Preset Upload Buttons */
+  .preset-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 12px;
+  }
+  .preset-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .preset-pill:hover { background: rgba(212, 175, 55, 0.15); border-color: var(--gold); color: #FFF; }
+
+  /* Wardrobe Grid */
+  .wardrobe-filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-bottom: 16px;
+    padding-bottom: 4px;
+  }
+  .w-filter {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .w-filter.active { background: var(--gold); color: #0B0F17; border-color: var(--gold); }
+  .closet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  @media (min-width: 600px) {
+    .closet-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .closet-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 16px;
+    position: relative;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .closet-item:hover { border-color: var(--border-accent); transform: translateY(-2px); }
+  .badge-category {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  /* Weekly Capsule Calendar */
+  .week-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .day-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .day-badge {
+    min-width: 64px;
+    text-align: center;
+  }
+  .day-name { font-size: 14px; font-weight: 800; color: var(--gold); }
+  .day-occasion { font-size: 11px; color: var(--text-muted); }
+  .day-outfit {
+    flex: 1;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    overflow-x: auto;
+  }
+  .day-pill {
+    background: rgba(255, 255, 255, 0.04);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  /* Notification Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #10B981;
+    color: #FFF;
+    padding: 12px 24px;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    z-index: 100;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">👔</div>
+      <div class="brand-name">StyleVault <span>AI™</span></div>
+    </div>
+    <div class="weather-pill" id="weatherPill">
+      <span>⛅ 54°F Partly Cloudy</span>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('daily', event)">✨ Today's Look</div>
+    <div class="nav-tab" onclick="switchTab('scanner', event)">📸 Scan Wardrobe</div>
+    <div class="nav-tab" onclick="switchTab('closet', event)">🚪 My Closet (<span id="closetCount">8</span>)</div>
+    <div class="nav-tab" onclick="switchTab('weekly', event)">📅 7-Day Capsule</div>
+  </div>
+
+  <div class="container">
+
+    <!-- TAB 1: TODAY'S LOOK -->
+    <div id="tab-daily" class="tab-pane active">
+      <div class="look-card">
+        <div class="look-header">
+          <div>
+            <span class="look-tag" id="occasionTag">SMART CASUAL • AUTUMN/SPRING</span>
+            <h1 class="look-title" id="outfitTitle">The Obsidian Minimalist</h1>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;" id="outfitTheme">Optimized for 54°F weather with complementary warm layering</p>
+          </div>
+          <div class="style-score">
+            <div class="score-badge">98% MATCH</div>
+            <div class="score-desc">Color Harmony</div>
+          </div>
+        </div>
+
+        <div class="outfit-grid" id="outfitDisplay">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="wearToday()">
+            <span>✓ Wear This Today</span>
+          </button>
+          <button class="btn btn-secondary" onclick="shuffleLook()">
+            <span>🎲 Shuffle Look</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Style Occasion Filter -->
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px;">
+        <div style="font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;">Switch Today's Vibe</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="w-filter active" onclick="setOccasion('smart-casual', event)">Smart Casual</button>
+          <button class="w-filter" onclick="setOccasion('streetwear', event)">Streetwear Edge</button>
+          <button class="w-filter" onclick="setOccasion('executive', event)">Executive Boardroom</button>
+          <button class="w-filter" onclick="setOccasion('weekend', event)">Weekend Coffee</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: SCANNER & DIGITIZER -->
+    <div id="tab-scanner" class="tab-pane">
+      <div class="scanner-card" onclick="simulateScan()">
+        <div class="cam-btn">📷</div>
+        <div class="scanner-title">Digitize Clothing Item</div>
+        <div class="scanner-desc">Point your camera at any hanger or flat surface. On-device computer vision isolates the garment and strips the background instantly.</div>
+        <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(212, 175, 55, 0.15); color: var(--gold); padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;">
+          <span>⚡ Tap to Simulate Live Camera Scan</span>
+        </div>
+      </div>
+
+      <!-- Quick Test Samples -->
+      <div style="text-align: center; margin-bottom: 20px;">
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">OR QUICK-TEST A SAMPLE GARMENT:</div>
+        <div class="preset-pills">
+          <span class="preset-pill" onclick="addSample('Cashmere Knit Sweater', 'Tops', '🧶', '#2B3441', 'Navy Blue', 'Fall/Winter')">+ Navy Cashmere Sweater</span>
+          <span class="preset-pill" onclick="addSample('Raw Selvedge Denim', 'Bottoms', '👖', '#1E293B', 'Indigo', 'All-Season')">+ Selvedge Denim</span>
+          <span class="preset-pill" onclick="addSample('Leather Biker Jacket', 'Outerwear', '🧥', '#0F172A', 'Obsidian Black', 'Fall/Winter')">+ Leather Biker Jacket</span>
+          <span class="preset-pill" onclick="addSample('Suede Chelsea Boots', 'Footwear', '👢', '#78350F', 'Cognac Tan', 'Fall/Winter')">+ Suede Chelsea Boots</span>
+          <span class="preset-pill" onclick="addSample('Classic Chronograph', 'Accessories', '⌚', '#D4AF37', 'Gold / Steel', 'All-Season')">+ Chronograph Watch</span>
+        </div>
+      </div>
+
+      <!-- Live Processing Indicator -->
+      <div class="proc-bar" id="procBar">
+        <div class="proc-status" id="procStatus">Analyzing image sensor...</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: CLOSET INVENTORY -->
+    <div id="tab-closet" class="tab-pane">
+      <div class="wardrobe-filters">
+        <button class="w-filter active" onclick="filterCloset('all', event)">All Items (<span id="totalItems">8</span>)</button>
+        <button class="w-filter" onclick="filterCloset('Tops', event)">Tops</button>
+        <button class="w-filter" onclick="filterCloset('Bottoms', event)">Bottoms</button>
+        <button class="w-filter" onclick="filterCloset('Outerwear', event)">Outerwear</button>
+        <button class="w-filter" onclick="filterCloset('Footwear', event)">Footwear</button>
+        <button class="w-filter" onclick="filterCloset('Accessories', event)">Accessories</button>
+      </div>
+
+      <div class="closet-grid" id="closetGrid">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+
+    <!-- TAB 4: 7-DAY CAPSULE -->
+    <div id="tab-weekly" class="tab-pane">
+      <div style="margin-bottom: 16px;">
+        <h2 style="font-size: 20px; font-weight: 800;">7-Day Smart Rotation</h2>
+        <p style="font-size: 13px; color: var(--text-secondary);">Algorithmically planned across 8 core pieces with zero repeated combinations.</p>
+      </div>
+      <div class="week-list" id="weekList">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <span>✓ Logged to your Style Diary!</span>
+  </div>
+
+<script>
+  let wardrobe = [
+    { id: 1, name: "Merino Wool Crewneck", cat: "Tops", icon: "👕", color: "#1E293B", colorName: "Charcoal Slate", season: "Fall/Winter", worn: 4 },
+    { id: 2, name: "Oxford Button-Down", cat: "Tops", icon: "👔", color: "#F8FAFC", colorName: "Crisp White", season: "All-Season", worn: 6 },
+    { id: 3, name: "Tailored Chinos", cat: "Bottoms", icon: "👖", color: "#D4AF37", colorName: "Desert Khaki", season: "All-Season", worn: 5 },
+    { id: 4, name: "Slim Dark Denim", cat: "Bottoms", icon: "👖", color: "#0F172A", colorName: "Deep Indigo", season: "All-Season", worn: 8 },
+    { id: 5, name: "Overcoat / Peacoat", cat: "Outerwear", icon: "🧥", color: "#334155", colorName: "Graphite", season: "Winter", worn: 2 },
+    { id: 6, name: "Leather Bomber", cat: "Outerwear", icon: "🧥", color: "#451A03", colorName: "Rich Espresso", season: "Fall/Spring", worn: 3 },
+    { id: 7, name: "Clean White Low-Tops", cat: "Footwear", icon: "👟", color: "#FFFFFF", colorName: "Pure White", season: "All-Season", worn: 9 },
+    { id: 8, name: "Chelsea Boots", cat: "Footwear", icon: "👢", color: "#18181B", colorName: "Matte Black", season: "Fall/Winter", worn: 5 }
+  ];
+
+  let currentOccasion = "smart-casual";
+
+  function switchTab(tabId, ev) {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    if (ev && ev.currentTarget) {
+      ev.currentTarget.classList.add('active');
+    }
+    document.getElementById('tab-' + tabId).classList.add('active');
+    if (tabId === 'closet') renderCloset('all');
+    if (tabId === 'weekly') renderWeekly();
+  }
+
+  function renderTodayOutfit() {
+    const tops = wardrobe.filter(i => i.cat === "Tops");
+    const bottoms = wardrobe.filter(i => i.cat === "Bottoms");
+    const outer = wardrobe.filter(i => i.cat === "Outerwear");
+    const shoes = wardrobe.filter(i => i.cat === "Footwear");
+
+    const t = tops[Math.floor(Math.random() * tops.length)] || wardrobe[0];
+    const b = bottoms[Math.floor(Math.random() * bottoms.length)] || wardrobe[2];
+    const o = outer[Math.floor(Math.random() * outer.length)] || wardrobe[4];
+    const s = shoes[Math.floor(Math.random() * shoes.length)] || wardrobe[6];
+
+    const container = document.getElementById('outfitDisplay');
+    container.innerHTML = [o, t, b, s].map(item => `
+      <div class="garment-card">
+        <div class="garment-icon">${item.icon}</div>
+        <div class="garment-cat">${item.cat}</div>
+        <div class="garment-name">${item.name}</div>
+        <div class="garment-meta">${item.colorName}</div>
+      </div>
+    `).join('');
+  }
+
+  function shuffleLook() {
+    renderTodayOutfit();
+    showToast("🎲 Fresh outfit combination assembled!");
+  }
+
+  function wearToday() {
+    showToast("✓ Outfit logged to your Style Diary!");
+  }
+
+  function setOccasion(occ, ev) {
+    document.querySelectorAll('#tab-daily .w-filter').forEach(b => b.classList.remove('active'));
+    if (ev && ev.currentTarget) {
+      ev.currentTarget.classList.add('active');
+    }
+    currentOccasion = occ;
+
+    const titles = {
+      'smart-casual': { tag: "SMART CASUAL • 54°F", title: "The Obsidian Minimalist", sub: "Balanced layering with tailored proportions" },
+      'streetwear': { tag: "STREETWEAR • 54°F", title: "Urban Monochrome Flex", sub: "Relaxed silhouettes with clean footwear contrast" },
+      'executive': { tag: "CORPORATE • 54°F", title: "The Precision Suite", sub: "Structured outerwear and sharp oxford lines" },
+      'weekend': { tag: "WEEKEND COFFEE • 54°F", title: "Saturday Comfort Capsule", sub: "Effortless casual pairing for relaxed mobility" }
+    };
+
+    const cfg = titles[occ];
+    document.getElementById('occasionTag').innerText = cfg.tag;
+    document.getElementById('outfitTitle').innerText = cfg.title;
+    document.getElementById('outfitTheme').innerText = cfg.sub;
+    renderTodayOutfit();
+  }
+
+  function renderCloset(cat) {
+    const grid = document.getElementById('closetGrid');
+    const filtered = cat === 'all' ? wardrobe : wardrobe.filter(i => i.cat === cat);
+    document.getElementById('totalItems').innerText = wardrobe.length;
+    document.getElementById('closetCount').innerText = wardrobe.length;
+
+    grid.innerHTML = filtered.map(item => `
+      <div class="closet-item">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span class="badge-category">${item.cat}</span>
+          <span style="font-size:11px; color:var(--text-muted);">Worn ${item.worn}x</span>
+        </div>
+        <div style="font-size:42px; text-align:center; margin:10px 0;">${item.icon}</div>
+        <div style="font-weight:700; font-size:14px; color:#FFF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.name}</div>
+        <div style="font-size:12px; color:var(--text-secondary); display:flex; align-items:center; gap:6px; margin-top:4px;">
+          <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${item.color}; border:1px solid rgba(255,255,255,0.2);"></span>
+          ${item.colorName}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterCloset(cat, ev) {
+    document.querySelectorAll('.wardrobe-filters .w-filter').forEach(b => b.classList.remove('active'));
+    if (ev && ev.currentTarget) {
+      ev.currentTarget.classList.add('active');
+    }
+    renderCloset(cat);
+  }
+
+  function simulateScan() {
+    const bar = document.getElementById('procBar');
+    const status = document.getElementById('procStatus');
+    const fill = document.getElementById('progressFill');
+
+    bar.style.display = 'block';
+    fill.style.width = '0%';
+    status.innerText = "📸 Capturing sensor frame...";
+
+    setTimeout(() => {
+      fill.style.width = '35%';
+      status.innerText = "✂️ Edge AI: Stripping background mask...";
+    }, 500);
+
+    setTimeout(() => {
+      fill.style.width = '70%';
+      status.innerText = "🎨 Extracting hex palette & category tags...";
+    }, 1100);
+
+    setTimeout(() => {
+      fill.style.width = '100%';
+      status.innerText = "✓ Item isolated! Added to Digital Closet.";
+      addSample('Camel Overcoat', 'Outerwear', '🧥', '#C28B53', 'Camel Tan', 'Winter');
+    }, 1700);
+
+    setTimeout(() => {
+      bar.style.display = 'none';
+      fill.style.width = '0%';
+    }, 3200);
+  }
+
+  function addSample(name, cat, icon, color, colorName, season) {
+    const newItem = {
+      id: Date.now(),
+      name: name,
+      cat: cat,
+      icon: icon,
+      color: color,
+      colorName: colorName,
+      season: season,
+      worn: 0
+    };
+    wardrobe.unshift(newItem);
+    showToast("🎉 Added " + name + " to closet!");
+    renderCloset('all');
+  }
+
+  function renderWeekly() {
+    const list = document.getElementById('weekList');
+    const days = [
+      { d: "MON", occ: "Office", top: "Merino Wool Crewneck", bottom: "Tailored Chinos", outer: "Overcoat", shoe: "Chelsea Boots" },
+      { d: "TUE", occ: "Client Lunch", top: "Oxford Button-Down", bottom: "Slim Dark Denim", outer: "Leather Bomber", shoe: "Chelsea Boots" },
+      { d: "WED", occ: "Deep Work", top: "Merino Wool Crewneck", bottom: "Slim Dark Denim", outer: "Leather Bomber", shoe: "Clean Low-Tops" },
+      { d: "THU", occ: "Pitch Meeting", top: "Oxford Button-Down", bottom: "Tailored Chinos", outer: "Overcoat", shoe: "Chelsea Boots" },
+      { d: "FRI", occ: "Casual Friday", top: "Oxford Button-Down", bottom: "Slim Dark Denim", outer: "Leather Bomber", shoe: "Clean Low-Tops" },
+      { d: "SAT", occ: "Weekend Social", top: "Merino Wool Crewneck", bottom: "Slim Dark Denim", outer: "Leather Bomber", shoe: "Clean Low-Tops" },
+      { d: "SUN", occ: "Brunch & Rest", top: "Merino Wool Crewneck", bottom: "Tailored Chinos", outer: "None", shoe: "Clean Low-Tops" }
+    ];
+
+    list.innerHTML = days.map(day => `
+      <div class="day-row">
+        <div class="day-badge">
+          <div class="day-name">${day.d}</div>
+          <div class="day-occasion">${day.occ}</div>
+        </div>
+        <div class="day-outfit">
+          <div class="day-pill">👕 ${day.top}</div>
+          <div class="day-pill">👖 ${day.bottom}</div>
+          <div class="day-pill">🧥 ${day.outer}</div>
+          <div class="day-pill">👟 ${day.shoe}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerHTML = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  renderTodayOutfit();
+</script>
+
+</body>
+</html>
