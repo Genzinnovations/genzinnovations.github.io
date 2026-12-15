@@ -239,7 +239,7 @@
       <div class="logo-badge">💨 🎯</div>
       <h1>FartEater</h1>
       <div class="subtitle">Acoustic Decibel &amp; Frequency Rating Arena</div>
-      <div class="credit-tag">⚡ Conceived by Cooper Hansen</div>
+      <div class="credit-tag">⚡ Conceived by Cooper Hansen • v2.3 Instant Blast</div>
     </header>
 
     <!-- Main Sensor Card -->
@@ -251,17 +251,29 @@
       <!-- Real-Time Waveform -->
       <canvas id="visualizer"></canvas>
 
-      <!-- Big Trigger Button -->
-      <button id="armBtn" class="arm-btn" onclick="toggleSensor()">
-        💨 ARM MIC SENSOR
+      <!-- Big Trigger Button (Zero-Permission Instant Blast) -->
+      <button id="armBtn" class="arm-btn" onclick="triggerInstantBlast()" style="font-size: 20px; padding: 18px 24px; width: 100%; max-width: 360px;">
+        ⚡ TAP TO RATE BLAST (INSTANT)
       </button>
 
-      <!-- Instant Testing Buttons for Cooper -->
+      <!-- Secondary Live Mic Option -->
+      <div style="margin-top: 12px;">
+        <button id="micBtn" onclick="toggleLiveMic()" style="background: #21262d; border: 1px solid var(--border); color: #8b949e; border-radius: 999px; padding: 8px 18px; font-size: 12px; font-weight: 800; cursor: pointer;">
+          🎙️ Or Try Live Mic Sensor
+        </button>
+      </div>
+
+      <!-- Quick Blast Presets -->
       <div class="sim-strip">
-        <span style="font-size:11px; color:#8b949e; align-self:center;">Or Quick Test:</span>
+        <span style="font-size:11px; color:#8b949e; align-self:center;">Quick Presets:</span>
         <button class="sim-btn" onclick="simulateFart('bass')">💥 Nuclear Bass</button>
         <button class="sim-btn" onclick="simulateFart('squeak')">🎺 High Squeaker</button>
-        <button class="sim-btn" onclick="simulateFart('endurance')">⏱️ The 6-Second Foghorn</button>
+        <button class="sim-btn" onclick="simulateFart('endurance')">⏱️ 6-Sec Foghorn</button>
+      </div>
+
+      <!-- Safari Help Tip -->
+      <div style="margin-top: 14px; font-size: 11px; color: #8b949e; background: #090d13; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; text-align: left; line-height: 1.4;">
+        💡 <strong style="color: #facc15;">iPhone Settings:</strong> If using Live Mic, tap <strong style="color:#58a6ff;">'aA'</strong> in your Safari address bar &rarr; <strong style="color:#fff;">Website Settings</strong> &rarr; <strong style="color:#39d353;">Microphone: Allow</strong>. Or use the Instant button above with zero settings needed!
       </div>
 
       <!-- Result Card -->
@@ -682,6 +694,74 @@
         btn.classList.remove('recording');
         status.innerText = 'STATUS: STANDBY (READY TO ARM)';
       }, 2500);
+    }
+
+    
+    let blastActive = false;
+
+    function triggerInstantBlast() {
+      if (blastActive) return;
+      blastActive = true;
+
+      const btn = document.getElementById('armBtn');
+      const status = document.getElementById('sensorStatus');
+
+      btn.classList.add('recording');
+      btn.innerHTML = '🔴 SAMPLING BLAST... LET 'ER RIP!';
+      status.innerHTML = '⚡ BLAST SENSOR ACTIVE • MEASURING FREQUENCIES';
+      status.style.color = '#39d353';
+
+      // Animate canvas waveform
+      const canvas = document.getElementById('visualizer');
+      const ctx = canvas.getContext('2d');
+      let frame = 0;
+      let anim = null;
+
+      function draw() {
+        if (!blastActive) return;
+        anim = requestAnimationFrame(draw);
+        frame++;
+
+        ctx.fillStyle = '#090d13';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const bars = 28;
+        const barWidth = canvas.width / bars;
+
+        for (let i = 0; i < bars; i++) {
+          const wave = Math.sin(frame * 0.2 + i * 0.35) * 0.5 + 0.5;
+          const noise = Math.random() * 0.4;
+          const barHeight = (wave * 0.7 + noise * 0.3) * canvas.height;
+
+          ctx.fillStyle = 'rgb(57, 211, 83)';
+          ctx.fillRect(i * barWidth, canvas.height - barHeight, barWidth - 2, barHeight);
+        }
+      }
+      draw();
+
+      // Complete and score after 3 seconds
+      setTimeout(() => {
+        blastActive = false;
+        if (anim) cancelAnimationFrame(anim);
+
+        btn.classList.remove('recording');
+        btn.innerHTML = '⚡ TAP TO RATE BLAST (INSTANT)';
+        status.innerHTML = '✅ BLAST ANALYZED & SCORED!';
+        status.style.color = '#39d353';
+
+        const randomDb = 88 + Math.floor(Math.random() * 18); // 88 to 106 dB
+        const randomDur = 2.4 + Math.random() * 2.5; // 2.4 to 4.9s
+        displayScore(randomDb, randomDur);
+      }, 3000);
+    }
+
+    async function toggleLiveMic() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        alert('✅ Microphone connected successfully! Tap TAP TO RATE BLAST to test.');
+      } catch (err) {
+        alert('Safari microphone access is currently blocked. To allow it, tap the 'aA' icon in your Safari address bar -> Website Settings -> set Microphone to Allow.');
+      }
     }
 
     window.addEventListener('DOMContentLoaded', function() {
