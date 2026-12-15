@@ -317,7 +317,7 @@
             <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;">
               <button id="btnAccentSouthern" class="accent-btn active" onclick="selectAccent('southern')">🤠 The Duke (Wayne)</button>
               <button id="btnAccentBritish" class="accent-btn" onclick="selectAccent('british')">🎩 British Butler</button>
-              <button id="btnAccentAnime" class="accent-btn" onclick="selectAccent('anime')">🏯 Anime Sensei</button>
+              <button id="btnAccentAnime" class="accent-btn" onclick="selectAccent('anime')">🗾 Japanese (日本語)</button>
               <button id="btnAccentUrban" class="accent-btn" onclick="selectAccent('urban')">🕶️ Big Snoop (Dogg)</button>
             </div>
           </div>
@@ -943,16 +943,16 @@
         ]
       },
       anime: {
-        lang: 'en-US',
-        pitch: 1.45,
-        rate: 1.12,
-        voicePref: ['Kyoko', 'Otoya', 'en-US'],
+        lang: 'ja-JP',
+        pitch: 1.25,
+        rate: 1.0,
+        voicePref: ['Kyoko', 'Otoya', 'Hattori', 'ja-JP', 'ja_JP'],
         lines: [
-          "Nani?! The legendary dragon blast has awakened!",
-          "Incredible power level! That was over nine thousand decibels!",
-          "Great heavens! Your digestive chakra is completely unstoppable!",
-          "Sugoi! A sonic blast worthy of a grand anime champion!",
-          "Hold on tight! The final tournament blast is unleashed!"
+          "うわぁ！パンツを取り替えたほうがいいんじゃないの？！ (Whoa! Need to change your shorts?!)",
+          "すごい破壊力！レベル９９のガス爆発だ！ (Incredible power! Level 99 gas blast!)",
+          "誰か窓を開けて！息ができない！ (Somebody open a window! Can't breathe!)",
+          "なんてパワーだ！ドラゴンレーダーが壊れた！ (What power! The dragon radar broke!)",
+          "ナニィ？！伝説のオナラが覚醒した！ (Nani?! The legendary blast awakened!)"
         ]
       },
       urban: {
@@ -1007,11 +1007,19 @@
         const voices = window.speechSynthesis.getVoices();
         if (voices && voices.length > 0) {
           const matchedVoice = voices.find(v => {
+            if (cfg.lang === 'ja-JP' && (v.lang.startsWith('ja') || v.lang.includes('JP'))) return true;
             if (cfg.lang === 'en-GB' && (v.lang === 'en-GB' || v.lang.includes('GB'))) return true;
-            return cfg.voicePref.some(name => v.name.includes(name));
+            return cfg.voicePref.some(name => v.name.toLowerCase().includes(name.toLowerCase()));
           });
           if (matchedVoice) utter.voice = matchedVoice;
         }
+
+        // For Japanese, speak only the Japanese characters if English parenthetical is present
+        let spokenText = text;
+        if (cfg.lang === 'ja-JP' && text.includes('(')) {
+          spokenText = text.split('(')[0].trim();
+        }
+        utter.text = spokenText;
 
         window.speechSynthesis.speak(utter);
       }
