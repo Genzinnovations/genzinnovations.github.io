@@ -257,7 +257,7 @@
       <div class="logo-badge">💨 🎯</div>
       <h1>FartEater</h1>
       <div class="subtitle">Acoustic Decibel &amp; Frequency Rating Arena</div>
-      <div class="credit-tag">⚡ Conceived by Cooper Hansen • v3.0 Studio Human Voice Edition</div>
+      <div class="credit-tag">⚡ Conceived by Cooper Hansen • v2.9.1 Enhanced Dialects & Cadence</div>
     </header>
 
     <!-- Main Sensor Card -->
@@ -338,7 +338,7 @@
           </div>
         </div>
 
-        <!-- Cooper's Audio Replay Button (v3.0 Dual Engine) -->
+        <!-- Cooper's Audio Replay Button (v2.9 Dual Engine) -->
         <div style="margin-bottom: 14px;">
           <button id="replayBtn" onclick="replayBlastSound()" style="width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: 2px solid #34d399; padding: 14px 18px; border-radius: 14px; font-size: 16px; font-weight: 900; cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 18px rgba(16, 185, 129, 0.4); display: flex; align-items: center; justify-content: center; gap: 8px;">
             <span>🔊 REPLAY BLAST AUDIO</span>
@@ -918,15 +918,15 @@
     const ACCENT_ROASTS = {
       southern: {
         lang: 'en-US',
-        pitch: 0.74, // Deep, rugged baritone drawl for John Wayne
-        rate: 0.82,  // Slow, deliberate Western cadence
-        voicePref: ['Fred', 'Alex', 'Junior', 'en-US'],
+        pitch: 0.70, // Extra deep, gravelly baritone for The Duke
+        rate: 0.76,  // Slow, drawn-out cowboy drawl with dramatic pauses
+        voicePref: ['Alex', 'Fred', 'Ralph', 'en-US'],
         lines: [
-          "Well, listen here, pilgrim... Oh no, do you need to change your shorts?!",
-          "Hold on there, partner! That blast kicked harder than an unbroken mustang!",
-          "Well truly, pilgrim... that one echoed across the whole canyon!",
-          "Saddle up, boys! That sounded like a cannon going off at the Alamo!",
-          "Now look here, pilgrim! That dust-storm blast just cleared the whole saloon!"
+          "Weeelll now... listen here, pilgrim! ... Good graaavy! ... Do you need to go change them shorts, boy?!",
+          "Hold on there, partner! ... That wild bronco kicked harder than an unbroken mustang!",
+          "Weeelll truly, pilgrim... ... that one echoed clean across the Grand Canyon!",
+          "Saddle up, boys! ... That sounded like a cannon firing off at the Alamo!",
+          "Now look here, pilgrim! ... That dust-storm blast just cleared the whole saloon! Whooo-eeey!"
         ]
       },
       british: {
@@ -957,15 +957,15 @@
       },
       urban: {
         lang: 'en-US',
-        pitch: 0.92, // Smooth, laid-back melodic tone for Snoop
-        rate: 1.04,  // Mellow, cool West Coast cadence
-        voicePref: ['Ralph', 'Alex', 'Fred', 'en-US'],
+        pitch: 0.88, // Mellow, warm baritone tone for Snoop
+        rate: 1.08,  // Bouncy, rhythmic West Coast syncopation
+        voicePref: ['Alex', 'Fred', 'Ralph', 'en-US'],
         lines: [
-          "Drop it like it's hot! Fo shizzle, you gotta change your shorts, nephew!",
-          "Whoa, nephew! That blast was off the chain, ya dig?!",
-          "Hold up, wait a minute! That was pure funk right there, baby!",
-          "Bow wow wow, yippie yo, yippie yay! That shook the whole block, nephew!",
-          "Straight legend status right there! Check the decibel meters, nephew!"
+          "Ayyy! ... Drop it like it's hawt! ... Fo' shizzle, nephew! ... You gots to change them shorts for real, ya dig?!",
+          "Whoa, nephew! ... That blast was straight off the chain, ya dig?! ... Check the meters!",
+          "Hold up, wait a minute! ... Put a little bass up in it! ... Pure funk right there, baby!",
+          "Bow-wow-wow, yippie-yo, yippie-yay! ... Somebody clear the block right now, nephew!",
+          "Straight legend status right there! ... That bass rattled the whole neighborhood, baby!"
         ]
       }
     };
@@ -994,70 +994,16 @@
       speakKidRoast(currentRoastLine);
     }
 
-    let currentVoiceClipPlayer = null;
-
-    const STUDIO_CLIPS = {
-      southern: [
-        { file: 'audio/duke_1.mp3', text: "Well, listen here, pilgrim. Oh no, do you need to change your shorts?!" },
-        { file: 'audio/duke_2.mp3', text: "Hold on there, partner! That blast kicked harder than an unbroken mustang!" },
-        { file: 'audio/duke_3.mp3', text: "Well truly, pilgrim... that one echoed across the whole canyon!" },
-        { file: 'audio/duke_4.mp3', text: "Saddle up, boys! That sounded like a cannon going off at the Alamo!" }
-      ],
-      urban: [
-        { file: 'audio/snoop_1.mp3', text: "Drop it like it's hot! Fo shizzle, you gotta change your shorts, nephew!" },
-        { file: 'audio/snoop_2.mp3', text: "Whoa, nephew! That blast was off the chain, ya dig?!" },
-        { file: 'audio/snoop_3.mp3', text: "Hold up, wait a minute! That was pure funk right there, baby!" },
-        { file: 'audio/snoop_4.mp3', text: "Bow wow wow, yippie yo, yippie yay! That shook the whole block, nephew!" }
-      ]
-    };
-
-    function playStudioVoiceClip(acc) {
-      const clips = STUDIO_CLIPS[acc];
-      if (!clips || clips.length === 0) return false;
-      
-      const pick = clips[Math.floor(Math.random() * clips.length)];
-      currentRoastLine = pick.text;
-      const textBox = document.getElementById('voiceRoastText');
-      if (textBox) textBox.textContent = '"' + currentRoastLine + '"';
-
-      try {
-        if (currentVoiceClipPlayer) {
-          currentVoiceClipPlayer.pause();
-        }
-        currentVoiceClipPlayer = new Audio(pick.file);
-        currentVoiceClipPlayer.volume = 1.0;
-        const p = currentVoiceClipPlayer.play();
-        if (p !== undefined) {
-          p.catch(e => {
-            console.log('Studio clip play catch:', e);
-            speakKidRoastTTS(currentRoastLine);
-          });
-        }
-        return true;
-      } catch(e) {
-        return false;
-      }
-    }
-
     function speakKidRoast(text) {
-      // 1. If The Duke or Big Snoop, play real pre-rendered studio human voice clip!
-      if (currentAccent === 'southern' || currentAccent === 'urban') {
-        if (playStudioVoiceClip(currentAccent)) return;
-      }
-
-      // 2. Otherwise (British Butler or Anime Sensei), use the verified browser speech engine
-      speakKidRoastTTS(text);
-    }
-
-    function speakKidRoastTTS(text) {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        const cfg = ACCENT_ROASTS[currentAccent] || ACCENT_ROASTS.british;
+        const cfg = ACCENT_ROASTS[currentAccent] || ACCENT_ROASTS.southern;
         utter.pitch = cfg.pitch;
         utter.rate = cfg.rate;
         utter.volume = 1.0;
 
+        // Try to match device voice by language or preferred names
         const voices = window.speechSynthesis.getVoices();
         if (voices && voices.length > 0) {
           const matchedVoice = voices.find(v => {
