@@ -47,6 +47,46 @@
     .badge-classic { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; margin-left: 6px; box-shadow: 0 2px 6px rgba(239,68,68,0.4); }
 
     .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Level Selector Bar */
+    .level-nav-bar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .btn-lvl {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .btn-lvl:hover { border-color: var(--accent-yellow); }
+    .btn-lvl.active {
+      background: rgba(250, 204, 21, 0.15);
+      border-color: var(--accent-yellow);
+      color: var(--accent-yellow);
+    }
+    .btn-lvl.boss-lvl {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+    .btn-lvl.boss-lvl.active {
+      background: rgba(239, 68, 68, 0.2);
+    }
     .btn-hdr {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
@@ -306,10 +346,22 @@
     </div>
     <div class="header-actions">
       <button class="btn-hdr" id="btnFullscreen" style="background: var(--accent-orange); color:#fff; border-color: var(--accent-orange);">📱 Fullscreen</button>
+      <button class="btn-hdr" id="btnBgmToggle" title="Toggle 8-Bit Background Music">🎵 Music: Campus March</button>
+      <button class="btn-hdr" id="btnShakeSetting" title="Haptic Screen Shake">⚡ Shake: Normal</button>
+      <button class="btn-hdr" id="btnResetSave" title="Reset Local Progress" onclick="resetSaveData()">🗑️ Reset Save</button>
       <button class="btn-hdr" id="btnRestartLevel">🔄 Reset</button>
       <button class="btn-hdr" id="themeToggle" title="Toggle Day/Night Mode">☀️</button>
     </div>
   </header>
+
+  <!-- Level Selection Bar -->
+  <div class="level-nav-bar" id="levelNavBar">
+    <span style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-right: 4px;">Campus Stages:</span>
+    <button class="btn-lvl active" id="btnLvl1" onclick="selectLevel(1)">🏢 Lvl 1: Porch Party</button>
+    <button class="btn-lvl" id="btnLvl2" onclick="selectLevel(2)">🍔 Lvl 2: Quad Tailgate</button>
+    <button class="btn-lvl" id="btnLvl3" onclick="selectLevel(3)">🔔 Lvl 3: Greek Belltower</button>
+    <button class="btn-lvl boss-lvl" id="btnLvl4" onclick="selectLevel(4)">👑 Lvl 4: Dean's Office (BOSS)</button>
+  </div>
 
   <!-- HUD Dashboard -->
   <section class="hud-bar">
@@ -320,6 +372,10 @@
     <div class="hud-stat">
       <span class="hud-label">Score</span>
       <span class="hud-value" id="hudScore">0</span>
+    </div>
+    <div class="hud-stat">
+      <span class="hud-label">Stage Best</span>
+      <span class="hud-value" id="hudBestScore" style="color: var(--accent-yellow);">0</span>
     </div>
     <div class="hud-stat">
       <span class="hud-label">Frat Bros Up</span>
@@ -358,7 +414,7 @@
         <span>💡</span>
         <span id="abilityText">Pull slingshot to aim & launch! Tap mid-air for Dexter speed / Boffin explosion.</span>
       </div>
-      <button class="btn-math-drill" id="btnOpenDrill">
+      <button class="btn-math-drill" id="btnMathBoost">
         <span>⚡</span>
         <span id="drillBtnLabel">Math Drill (+2X Force)</span>
       </button>
@@ -396,9 +452,12 @@
       <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
         Chad & Brad have been knocked off the porch! The Nerds have reclaimed campus peace!
       </p>
-      <div style="font-size: 28px; font-weight: 900; color: var(--accent-yellow); margin-bottom: 8px;" id="finalScoreText">1,850 PTS</div>
-      <div style="font-size: 24px; margin-bottom: 20px;">⭐⭐⭐</div>
-      <button class="btn-primary-action" onclick="restartLevel()">Play Again / Reset Level</button>
+      <div id="newRecordNotice" style="display: none; font-size: 11px; font-weight: 800; color: #ef4444; background: rgba(239, 68, 68, 0.15); padding: 4px 10px; border-radius: 6px; margin-bottom: 8px; border: 1px solid #ef4444;">🏆 NEW CAMPUS RECORD!</div>
+      <div style="font-size: 28px; font-weight: 900; color: var(--accent-yellow); margin-bottom: 4px;" id="finalScoreText">0 PTS</div>
+      <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;" id="finalBestText">Stage Best: 0 PTS</div>
+      <div style="font-size: 26px; margin-bottom: 18px;" id="finalStarsText">⭐⭐⭐</div>
+      <button class="btn-primary-action" id="btnNextLevel" style="margin-bottom: 8px; background: linear-gradient(135deg, #22c55e, #16a34a);" onclick="advanceNextLevel()">Next Campus Stage ➡️</button>
+      <button class="btn-primary-action" style="background: var(--card-bg); border: 1px solid var(--border-color);" onclick="restartLevel()">Replay Stage 🔄</button>
     </div>
   </div>
 
@@ -406,10 +465,221 @@
 
   <script>
     // --- SOP-09 Procedural Web Audio Engine ---
+    
+    // --- SOP-09 Procedural Web Audio 8-Bit Chiptune Music Engine (Zero External Assets) ---
+    const MusicEngine = {
+      ctx: null,
+      masterGain: null,
+      isPlaying: false,
+      trackIndex: 1, // 1: Campus March, 2: Study Hall, 3: Frat Siege, 0: Off
+      step: 0,
+      timerId: null,
+
+      trackNames: [
+        '🔇 Music: Off',
+        '🎵 1: Campus March (130 BPM)',
+        '🎵 2: Study Hall (98 BPM)',
+        '🎵 3: Frat Siege (145 BPM)'
+      ],
+
+      // Musical note frequencies (Hz)
+      N: {
+        C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00,
+        REST: 0
+      },
+
+      init() {
+        if (!this.ctx) {
+          this.ctx = (SoundFX && SoundFX.ctx) ? SoundFX.ctx : new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (!this.masterGain && this.ctx) {
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.09, this.ctx.currentTime); // Gentle background mix
+          this.masterGain.connect(this.ctx.destination);
+        }
+      },
+
+      // Track 1: "Campus March (8-Bit Victory)" - 130 BPM Upbeat March
+      getPatternMarch(step) {
+        const melody = [
+          this.N.C5, this.N.REST, this.N.G4, this.N.C5, this.N.E5, this.N.REST, this.N.D5, this.N.C5,
+          this.N.G4, this.N.C5, this.N.E5, this.N.G5, this.N.F5, this.N.E5, this.N.D5, this.N.REST
+        ];
+        const bass = [
+          this.N.C3, this.N.G3, this.N.C3, this.N.G3, this.N.A3, this.N.E3, this.N.A3, this.N.E3,
+          this.N.F3, this.N.C3, this.N.F3, this.N.C3, this.N.G3, this.N.D3, this.N.G3, this.N.D3
+        ];
+        return { note: melody[step % 16], bassNote: bass[step % 16], tempo: 130, wave: 'square' };
+      },
+
+      // Track 2: "Study Hall Synth (Lo-Fi Focus)" - 98 BPM Mellow Jazzy Triangle
+      getPatternStudy(step) {
+        const melody = [
+          this.N.E4, this.N.G4, this.N.B4, this.N.D5, this.N.REST, this.N.C5, this.N.B4, this.N.G4,
+          this.N.A4, this.N.C5, this.N.E5, this.N.REST, this.N.D5, this.N.B4, this.N.G4, this.N.REST
+        ];
+        const bass = [
+          this.N.A3, this.N.REST, this.N.E3, this.N.REST, this.N.C3, this.N.REST, this.N.G3, this.N.REST,
+          this.N.F3, this.N.REST, this.N.C3, this.N.REST, this.N.G3, this.N.REST, this.N.D3, this.N.REST
+        ];
+        return { note: melody[step % 16], bassNote: bass[step % 16], tempo: 98, wave: 'triangle' };
+      },
+
+      // Track 3: "Frat Row Siege (16-Bit Arcade)" - 145 BPM Driving Battle Pulse
+      getPatternSiege(step) {
+        const melody = [
+          this.N.A4, this.N.A4, this.N.C5, this.N.A4, this.N.D5, this.N.A4, this.N.E5, this.N.D5,
+          this.N.C5, this.N.A4, this.N.G4, this.N.A4, this.N.C5, this.N.D5, this.N.E5, this.N.REST
+        ];
+        const bass = [
+          this.N.A3, this.N.A3, this.N.E3, this.N.A3, this.N.D3, this.N.D3, this.N.A3, this.N.D3,
+          this.N.F3, this.N.F3, this.N.C3, this.N.F3, this.N.E3, this.N.E3, this.N.B3, this.N.E3
+        ];
+        return { note: melody[step % 16], bassNote: bass[step % 16], tempo: 145, wave: 'sawtooth' };
+      },
+
+      playStep() {
+        if (!this.isPlaying || this.trackIndex === 0) return;
+        this.init();
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+
+        let pat;
+        if (this.trackIndex === 1) pat = this.getPatternMarch(this.step);
+        else if (this.trackIndex === 2) pat = this.getPatternStudy(this.step);
+        else pat = this.getPatternSiege(this.step);
+
+        const now = this.ctx.currentTime;
+        const stepDuration = (60 / pat.tempo) / 2; // Eighth-note steps
+
+        // 1. Lead Melody Channel
+        if (pat.note > 0) {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = pat.wave;
+          osc.frequency.setValueAtTime(pat.note, now);
+          g.gain.setValueAtTime(0.08, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + stepDuration * 0.85);
+          osc.connect(g);
+          g.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + stepDuration * 0.85);
+        }
+
+        // 2. Chiptune Bassline Channel
+        if (pat.bassNote > 0) {
+          const bOsc = this.ctx.createOscillator();
+          const bGain = this.ctx.createGain();
+          bOsc.type = 'triangle';
+          bOsc.frequency.setValueAtTime(pat.bassNote, now);
+          bGain.gain.setValueAtTime(0.12, now);
+          bGain.exponentialRampToValueAtTime(0.001, now + stepDuration * 0.9);
+          bOsc.connect(bGain);
+          bGain.connect(this.masterGain);
+          bOsc.start(now);
+          bOsc.stop(now + stepDuration * 0.9);
+        }
+
+        // 3. Chiptune Percussion (Kick on 0, 4, 8, 12 / Snare noise on 2, 6, 10, 14)
+        const beatInMeasure = this.step % 8;
+        if (beatInMeasure === 0 || beatInMeasure === 4) {
+          // Retro 8-Bit Kick
+          const kOsc = this.ctx.createOscillator();
+          const kGain = this.ctx.createGain();
+          kOsc.type = 'sine';
+          kOsc.frequency.setValueAtTime(140, now);
+          kOsc.frequency.exponentialRampToValueAtTime(35, now + 0.1);
+          kGain.gain.setValueAtTime(0.16, now);
+          kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          kOsc.connect(kGain);
+          kGain.connect(this.masterGain);
+          kOsc.start(now);
+          kOsc.stop(now + 0.1);
+        } else if (beatInMeasure === 2 || beatInMeasure === 6) {
+          // Retro White Noise Snare
+          const bSize = this.ctx.sampleRate * 0.06;
+          const bBuf = this.ctx.createBuffer(1, bSize, this.ctx.sampleRate);
+          const bData = bBuf.getChannelData(0);
+          for (let i = 0; i < bSize; i++) bData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bSize * 0.3));
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = bBuf;
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.09, now);
+          noise.connect(nGain);
+          nGain.connect(this.masterGain);
+          noise.start(now);
+        }
+
+        this.step++;
+        this.timerId = setTimeout(() => this.playStep(), stepDuration * 1000);
+      },
+
+      start(track = 1) {
+        this.init();
+        this.trackIndex = track;
+        this.isPlaying = true;
+        this.step = 0;
+        if (this.timerId) clearTimeout(this.timerId);
+        this.playStep();
+        this.updateButtonLabel();
+      },
+
+      stop() {
+        this.isPlaying = false;
+        if (this.timerId) clearTimeout(this.timerId);
+        this.trackIndex = 0;
+        this.updateButtonLabel();
+      },
+
+      cycleTrack() {
+        this.init();
+        this.trackIndex = (this.trackIndex + 1) % 4;
+        if (this.trackIndex === 0) {
+          this.stop();
+          showToast('🔇 8-Bit Music: MUTED');
+        } else {
+          this.start(this.trackIndex);
+          const names = ['', 'Campus March (130 BPM)', 'Study Hall Synth (98 BPM)', 'Frat Row Siege (145 BPM)'];
+          showToast('🎵 Now Playing: ' + names[this.trackIndex]);
+        }
+      },
+
+      updateButtonLabel() {
+        const btn = document.getElementById('btnBgmToggle');
+        if (btn) {
+          btn.textContent = this.trackNames[this.trackIndex];
+          if (this.trackIndex === 0) {
+            btn.style.color = 'var(--text-muted)';
+            btn.style.borderColor = 'var(--border-color)';
+          } else {
+            btn.style.color = 'var(--accent-yellow)';
+            btn.style.borderColor = 'var(--accent-yellow)';
+          }
+        }
+      }
+    };
+
     const SoundFX = {
       ctx: null,
       init() {
         if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      },
+      impactRumble() {
+        try {
+          this.init();
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(55, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(24, this.ctx.currentTime + 0.35);
+          g.gain.setValueAtTime(0.35, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.35);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(); osc.stop(this.ctx.currentTime + 0.35);
+        } catch(e){}
       },
       twang() {
         try {
@@ -566,12 +836,152 @@
     let screenShake = 0;
     let drillSolution = null;
 
+    let currentLevelId = 1;
+    let levelsDataCache = [{"id":1,"name":"Delta Kappa Bro: The Porch Party","description":"Knock down the wooden front pillars and shatter the party speakers!","slingshot":{"x":140,"y":360},"fratHouse":{"baseX":620,"groundY":450,"blocks":[{"type":"stone","x":570,"y":435,"w":90,"h":25},{"type":"stone","x":670,"y":435,"w":90,"h":25},{"type":"wood","x":550,"y":370,"w":18,"h":100},{"type":"wood","x":610,"y":370,"w":18,"h":100},{"type":"wood","x":670,"y":370,"w":18,"h":100},{"type":"wood","x":730,"y":370,"w":18,"h":100},{"type":"wood_beam","x":640,"y":310,"w":220,"h":20},{"type":"glass","x":580,"y":265,"w":15,"h":70},{"type":"glass","x":700,"y":265,"w":15,"h":70},{"type":"pediment","x":640,"y":220,"w":180,"h":25,"label":"ΔΚΒ"}],"targets":[{"id":"bro_1","name":"Chad (Keg Master)","role":"chad","x":640,"y":395,"radius":22,"points":1000},{"id":"bro_2","name":"Brad (Roof DJ)","role":"brad","x":640,"y":285,"radius":20,"points":1500}]},"textbooksAvailable":[{"type":"calculus","name":"Calculus III","weight":"Heavy (3.5kg)","color":"#2563eb","icon":"📘","kineticBoost":1},{"type":"chemistry","name":"Organic Chemistry","weight":"Cluster Explosive","color":"#ea580c","icon":"📙","kineticBoost":1.25},{"type":"physics","name":"Quantum Physics","weight":"Kinetic Piercer","color":"#10b981","icon":"📗","kineticBoost":1.5}],"parScore":2500},{"id":2,"name":"Sigma Alpha Echo: The Quad Tailgate","description":"Demolish the concrete cooler bunkers and collapse the double glass keg pyramids!","slingshot":{"x":140,"y":360},"fratHouse":{"baseX":630,"groundY":450,"blocks":[{"type":"stone","x":550,"y":440,"w":80,"h":25},{"type":"stone","x":640,"y":440,"w":80,"h":25},{"type":"stone","x":730,"y":440,"w":80,"h":25},{"type":"wood","x":550,"y":380,"w":18,"h":90},{"type":"glass","x":610,"y":380,"w":15,"h":90},{"type":"wood","x":670,"y":380,"w":18,"h":90},{"type":"glass","x":730,"y":380,"w":15,"h":90},{"type":"wood_beam","x":640,"y":325,"w":220,"h":20},{"type":"wood","x":590,"y":275,"w":18,"h":80},{"type":"glass","x":690,"y":275,"w":15,"h":80},{"type":"pediment","x":640,"y":225,"w":150,"h":25,"label":"ΣΑΕ"}],"targets":[{"id":"bro_1","name":"Chad (Grill Master)","role":"chad","x":610,"y":425,"radius":22,"points":1200},{"id":"bro_3","name":"Kyle (Energy Drink Chugger)","role":"kyle","x":700,"y":425,"radius":20,"points":1500},{"id":"bro_2","name":"Brad (Speaker Blaster)","role":"brad","x":640,"y":300,"radius":19,"points":1800}]},"textbooksAvailable":[{"type":"calculus","name":"Calculus III","weight":"Heavy (3.5kg)","color":"#2563eb","icon":"📘","kineticBoost":1},{"type":"chemistry","name":"Organic Chemistry","weight":"Cluster Explosive","color":"#ea580c","icon":"📙","kineticBoost":1.25},{"type":"physics","name":"Quantum Physics","weight":"Kinetic Piercer","color":"#10b981","icon":"📗","kineticBoost":1.5}],"parScore":4500},{"id":3,"name":"Phi Delta Theta: The Greek Belltower","description":"A 3-story high-rise with glass observation decks and multi-tiered timber cantilevers!","slingshot":{"x":130,"y":360},"fratHouse":{"baseX":650,"groundY":450,"blocks":[{"type":"stone","x":580,"y":440,"w":100,"h":25},{"type":"stone","x":710,"y":440,"w":100,"h":25},{"type":"wood","x":560,"y":380,"w":18,"h":90},{"type":"wood","x":620,"y":380,"w":18,"h":90},{"type":"wood","x":670,"y":380,"w":18,"h":90},{"type":"wood","x":730,"y":380,"w":18,"h":90},{"type":"wood_beam","x":645,"y":325,"w":210,"h":20},{"type":"glass","x":590,"y":275,"w":15,"h":80},{"type":"wood","x":645,"y":275,"w":18,"h":80},{"type":"glass","x":700,"y":275,"w":15,"h":80},{"type":"wood_beam","x":645,"y":225,"w":160,"h":18},{"type":"wood","x":620,"y":180,"w":16,"h":70},{"type":"wood","x":670,"y":180,"w":16,"h":70},{"type":"pediment","x":645,"y":140,"w":120,"h":25,"label":"ΦΔΘ"}],"targets":[{"id":"bro_1","name":"Chad (First-Floor Guard)","role":"chad","x":590,"y":425,"radius":21,"points":1200},{"id":"bro_4","name":"Tyler (Pledge Captain)","role":"tyler","x":700,"y":425,"radius":20,"points":1500},{"id":"bro_3","name":"Kyle (Balcony Bro)","role":"kyle","x":645,"y":300,"radius":19,"points":1800},{"id":"bro_2","name":"Brad (Belltower DJ)","role":"brad","x":645,"y":200,"radius":18,"points":2500}]},"textbooksAvailable":[{"type":"calculus","name":"Calculus III","weight":"Heavy (3.5kg)","color":"#2563eb","icon":"📘","kineticBoost":1},{"type":"chemistry","name":"Organic Chemistry","weight":"Cluster Explosive","color":"#ea580c","icon":"📙","kineticBoost":1.25},{"type":"physics","name":"Quantum Physics","weight":"Kinetic Piercer","color":"#10b981","icon":"📗","kineticBoost":1.5}],"parScore":7000},{"id":4,"name":"The Dean's Office: Academic Probation (Boss Stage)","description":"FINAL BOSS! Infiltrate Administration Hall and topple Dean Bradley from behind reinforced oak bookshelves!","isBossStage":true,"slingshot":{"x":130,"y":360},"fratHouse":{"baseX":650,"groundY":450,"blocks":[{"type":"stone","x":540,"y":440,"w":90,"h":25},{"type":"stone","x":650,"y":440,"w":110,"h":25},{"type":"stone","x":760,"y":440,"w":90,"h":25},{"type":"stone","x":530,"y":375,"w":22,"h":100},{"type":"wood","x":595,"y":375,"w":18,"h":100},{"type":"stone","x":705,"y":375,"w":22,"h":100},{"type":"wood","x":770,"y":375,"w":18,"h":100},{"type":"wood_beam","x":650,"y":315,"w":280,"h":22},{"type":"glass","x":570,"y":255,"w":16,"h":95},{"type":"stone","x":650,"y":255,"w":22,"h":95},{"type":"glass","x":730,"y":255,"w":16,"h":95},{"type":"wood_beam","x":650,"y":195,"w":200,"h":20},{"type":"pediment","x":650,"y":155,"w":160,"h":30,"label":"DEAN'S OFFICE"}],"targets":[{"id":"proctor_1","name":"Proctor Vance","role":"proctor","x":565,"y":425,"radius":21,"points":1500,"maxHp":1},{"id":"bro_1","name":"Chad (Dean's Pet)","role":"chad","x":735,"y":425,"radius":21,"points":1500,"maxHp":1},{"id":"dean_1","name":"Dean Bradley (Boss)","role":"boss_dean","x":650,"y":285,"radius":26,"points":5000,"boss":true,"maxHp":2,"currentHp":2}]},"textbooksAvailable":[{"type":"calculus","name":"Calculus III","weight":"Heavy (3.5kg)","color":"#2563eb","icon":"📘","kineticBoost":1},{"type":"chemistry","name":"Organic Chemistry","weight":"Cluster Explosive","color":"#ea580c","icon":"📙","kineticBoost":1.25},{"type":"physics","name":"Quantum Physics","weight":"Kinetic Piercer","color":"#10b981","icon":"📗","kineticBoost":1.5}],"parScore":10000}];
+    let shakeIntensity = 1.0;
+
+    function selectLevel(id) {
+      currentLevelId = id;
+      document.querySelectorAll('.btn-lvl').forEach((b, idx) => {
+        b.classList.toggle('active', (idx + 1) === id);
+      });
+      const lvl = levelsDataCache.find(l => l.id === id) || levelsDataCache[0];
+      const targetLabel = document.querySelector('.hud-stat .hud-value[style*="accent-red"]');
+      if (targetLabel) {
+        targetLabel.textContent = lvl.name;
+      }
+      restartLevel();
+      SaveState.updateAllUI();
+    }
+
+    function advanceNextLevel() {
+      document.getElementById('victoryModal').classList.remove('active');
+      let nextId = currentLevelId + 1;
+      if (nextId > levelsDataCache.length) nextId = 1;
+      selectLevel(nextId);
+    }
+
+
     // Nerd roster state
     const roster = [
       { id: 'artie', name: 'Artie', color: '#ef4444', radius: 24, label: 'nerd_artie', mass: 1.0 },
       { id: 'dexter', name: 'Dexter', color: '#facc15', radius: 21, label: 'nerd_dexter', mass: 0.85 },
       { id: 'boffin', name: 'Boffin', color: '#a855f7', radius: 28, label: 'nerd_boffin', mass: 1.6 }
     ];
+
+    
+    // --- Persistent LocalStorage High-Score & Star Rating Tracker (SOP-09) ---
+    const SaveState = {
+      STORAGE_KEY: 'angry_nerds_save_v1',
+      data: {
+        scores: {},
+        stars: {}
+      },
+
+      init() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              this.data.scores = parsed.scores || {};
+              this.data.stars = parsed.stars || {};
+            }
+          }
+        } catch(e) {
+          console.warn('LocalStorage access error:', e);
+        }
+        this.updateAllUI();
+      },
+
+      save() {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.data));
+        } catch(e) {}
+      },
+
+      getBestScore(levelId) {
+        return this.data.scores[levelId] || 0;
+      },
+
+      getStars(levelId) {
+        return this.data.stars[levelId] || 0;
+      },
+
+      calcStars(score, parScore) {
+        if (score >= parScore) return 3;
+        if (score >= parScore * 0.7) return 2;
+        return 1;
+      },
+
+      getStarString(stars) {
+        if (stars === 3) return '⭐⭐⭐';
+        if (stars === 2) return '⭐⭐☆';
+        if (stars === 1) return '⭐☆☆';
+        return '☆☆☆';
+      },
+
+      recordRun(levelId, score, parScore) {
+        const prevBest = this.getBestScore(levelId);
+        const prevStars = this.getStars(levelId);
+        const isNewRecord = score > prevBest;
+        const earnedStars = this.calcStars(score, parScore);
+
+        if (isNewRecord) {
+          this.data.scores[levelId] = score;
+        }
+        if (earnedStars > prevStars) {
+          this.data.stars[levelId] = earnedStars;
+        }
+        this.save();
+        this.updateAllUI();
+
+        return {
+          isNewRecord,
+          earnedStars,
+          bestScore: this.getBestScore(levelId),
+          starString: this.getStarString(earnedStars)
+        };
+      },
+
+      reset() {
+        this.data = { scores: {}, stars: {} };
+        try {
+          localStorage.removeItem(this.STORAGE_KEY);
+        } catch(e) {}
+        this.updateAllUI();
+        showToast('🗑️ Cleared saved high scores and star ratings!');
+      },
+
+      updateAllUI() {
+        const bestEl = document.getElementById('hudBestScore');
+        if (bestEl) {
+          bestEl.textContent = this.getBestScore(currentLevelId);
+        }
+
+        const navConfigs = [
+          { id: 1, base: '🏢 Lvl 1: Porch Party' },
+          { id: 2, base: '🍔 Lvl 2: Quad Tailgate' },
+          { id: 3, base: '🔔 Lvl 3: Greek Belltower' },
+          { id: 4, base: "👑 Lvl 4: Dean's Office (BOSS)" }
+        ];
+
+        navConfigs.forEach(cfg => {
+          const btn = document.getElementById('btnLvl' + cfg.id);
+          if (btn) {
+            const s = this.getStars(cfg.id);
+            const badge = s > 0 ? ' [' + this.getStarString(s) + ']' : '';
+            btn.textContent = cfg.base + badge;
+          }
+        });
+      }
+    };
+
+    function resetSaveData() {
+      if (confirm('Clear all saved high scores and star ratings for Angry Nerds?')) {
+        SaveState.reset();
+      }
+    }
 
     function initGame() {
       engine = Engine.create({ enableSleeping: false });
@@ -605,55 +1015,64 @@
       const bodies = [];
       activeTargets = [];
 
-      // 1. Heavy Stone Foundation Slabs
-      const s1 = Bodies.rectangle(620, 480, 110, 28, { label: 'stone', friction: 0.85, density: 0.006 });
-      const s2 = Bodies.rectangle(750, 480, 110, 28, { label: 'stone', friction: 0.85, density: 0.006 });
-      bodies.push(s1, s2);
+      const lvl = levelsDataCache.find(l => l.id === currentLevelId) || levelsDataCache[0];
+      const targetLabel = document.querySelector('.hud-stat .hud-value[style*="accent-red"]');
+      if (targetLabel) {
+        targetLabel.textContent = lvl.name;
+      }
 
-      // 2. First Floor Wooden Pillars
-      const p1 = Bodies.rectangle(585, 410, 18, 110, { label: 'wood', friction: 0.5, density: 0.0025 });
-      const p2 = Bodies.rectangle(655, 410, 18, 110, { label: 'wood', friction: 0.5, density: 0.0025 });
-      const p3 = Bodies.rectangle(715, 410, 18, 110, { label: 'wood', friction: 0.5, density: 0.0025 });
-      const p4 = Bodies.rectangle(785, 410, 18, 110, { label: 'wood', friction: 0.5, density: 0.0025 });
-      bodies.push(p1, p2, p3, p4);
-
-      // Chad Target 1 (1st floor porch next to keg)
-      const chad = Bodies.circle(685, 435, 22, {
-        label: 'target_chad',
-        friction: 0.5,
-        restitution: 0.35,
-        density: 0.003
+      // Build blocks dynamically from level definition
+      lvl.fratHouse.blocks.forEach(b => {
+        if (b.type === 'pediment') {
+          const ped = Bodies.polygon(b.x, b.y, 3, b.w / 3.2, {
+            label: 'roof_pediment',
+            friction: 0.7,
+            density: 0.004
+          });
+          ped.pedimentLabel = b.label || 'ΔΚΒ';
+          bodies.push(ped);
+        } else if (b.type === 'stone') {
+          const stone = Bodies.rectangle(b.x, b.y, b.w, b.h, {
+            label: 'stone',
+            friction: 0.85,
+            density: 0.006
+          });
+          bodies.push(stone);
+        } else if (b.type === 'glass') {
+          const glass = Bodies.rectangle(b.x, b.y, b.w, b.h, {
+            label: 'glass',
+            friction: 0.25,
+            density: 0.0016
+          });
+          bodies.push(glass);
+        } else {
+          const wood = Bodies.rectangle(b.x, b.y, b.w, b.h, {
+            label: b.type === 'wood_beam' ? 'wood_deck' : 'wood',
+            friction: 0.55,
+            density: 0.0028
+          });
+          bodies.push(wood);
+        }
       });
-      chad.targetName = 'Chad (Keg Master)';
-      chad.points = 1000;
-      activeTargets.push(chad);
-      bodies.push(chad);
 
-      // Deck Beam separating floor 1 and 2
-      const deck = Bodies.rectangle(685, 345, 230, 20, { label: 'wood_deck', friction: 0.6, density: 0.003 });
-      bodies.push(deck);
-
-      // 3. Second Floor Glass & Wood Windows
-      const g1 = Bodies.rectangle(620, 285, 16, 95, { label: 'glass', friction: 0.25, density: 0.0016 });
-      const g2 = Bodies.rectangle(750, 285, 16, 95, { label: 'glass', friction: 0.25, density: 0.0016 });
-      bodies.push(g1, g2);
-
-      // Brad Target 2 (2nd floor Balcony DJ)
-      const brad = Bodies.circle(685, 305, 20, {
-        label: 'target_brad',
-        friction: 0.5,
-        restitution: 0.35,
-        density: 0.003
+      // Build targets dynamically from level definition
+      lvl.fratHouse.targets.forEach(t => {
+        const targetBody = Bodies.circle(t.x, t.y, t.radius || 21, {
+          label: t.boss ? 'target_boss' : ('target_' + (t.role || 'bro')),
+          friction: 0.5,
+          restitution: 0.35,
+          density: t.boss ? 0.008 : 0.003
+        });
+        targetBody.targetId = t.id;
+        targetBody.targetName = t.name;
+        targetBody.role = t.role || 'bro';
+        targetBody.points = t.points || 1000;
+        targetBody.boss = !!t.boss;
+        targetBody.maxHp = t.maxHp || 1;
+        targetBody.currentHp = t.currentHp || targetBody.maxHp;
+        activeTargets.push(targetBody);
+        bodies.push(targetBody);
       });
-      brad.targetName = 'Brad (Roof DJ)';
-      brad.points = 1500;
-      activeTargets.push(brad);
-      bodies.push(brad);
-
-      // Roof Beam & Greek Pediment
-      const roofBeam = Bodies.rectangle(685, 230, 200, 20, { label: 'wood_roof', friction: 0.6, density: 0.003 });
-      const pediment = Bodies.polygon(685, 185, 3, 55, { label: 'roof_pediment', friction: 0.7, density: 0.004 });
-      bodies.push(roofBeam, pediment);
 
       Composite.add(engine.world, bodies);
       brosUp = activeTargets.length;
@@ -691,16 +1110,20 @@
     window.addEventListener('mouseup', onPointerUp);
 
     canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
       const touch = e.touches[0];
       onPointerDown({ clientX: touch.clientX, clientY: touch.clientY });
     }, { passive: false });
 
     canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
       const touch = e.touches[0];
       onPointerMove({ clientX: touch.clientX, clientY: touch.clientY });
     }, { passive: false });
 
-    window.addEventListener('touchend', onPointerUp);
+    window.addEventListener('touchend', (e) => {
+      onPointerUp();
+    });
 
     function getCanvasCoords(e) {
       const rect = canvas.getBoundingClientRect();
@@ -723,10 +1146,16 @@
 
       if (!currentNerdBody || hasLaunched) return;
 
-      const dist = Math.hypot(pos.x - currentNerdBody.position.x, pos.y - currentNerdBody.position.y);
-      if (dist < 55) {
+      const distToNerd = Math.hypot(pos.x - currentNerdBody.position.x, pos.y - currentNerdBody.position.y);
+      const distToSling = Math.hypot(pos.x - SLING_X, pos.y - SLING_Y);
+      
+      // Generous 130px touch hit radius or touch anywhere in launcher quadrant
+      if (distToNerd < 130 || distToSling < 140 || (pos.x < 320 && pos.y > 240 && pos.y < 460)) {
         isDragging = true;
         SoundFX.twang();
+        if (navigator.vibrate) navigator.vibrate(25);
+        // Move nerd towards touch immediately
+        onPointerMove(e);
       }
     }
 
@@ -734,7 +1163,7 @@
       if (!isDragging || !currentNerdBody) return;
       const pos = getCanvasCoords(e);
 
-      const maxPull = 110;
+      const maxPull = 120;
       const dx = pos.x - SLING_X;
       const dy = pos.y - SLING_Y;
       const dist = Math.hypot(dx, dy);
@@ -748,22 +1177,40 @@
       }
 
       Body.setPosition(currentNerdBody, { x: targetX, y: targetY });
+      Body.setVelocity(currentNerdBody, { x: 0, y: 0 });
     }
 
     function onPointerUp() {
       if (!isDragging || !currentNerdBody) return;
       isDragging = false;
+
+      const pullX = SLING_X - currentNerdBody.position.x;
+      const pullY = SLING_Y - currentNerdBody.position.y;
+      const pullDist = Math.hypot(pullX, pullY);
+
+      // If barely pulled (< 15px), cancel launch and reset to resting slingshot
+      if (pullDist < 15) {
+        Body.setPosition(currentNerdBody, { x: SLING_X, y: SLING_Y });
+        Body.setVelocity(currentNerdBody, { x: 0, y: 0 });
+        return;
+      }
+
       hasLaunched = true;
-
       SoundFX.launch(currentNerdType);
+      if (navigator.vibrate) navigator.vibrate([20, 30, 45]);
 
-      // Release constraint
-      setTimeout(() => {
-        if (slingConstraint) {
-          Composite.remove(engine.world, slingConstraint);
-          slingConstraint = null;
-        }
-      }, 35);
+      // Remove constraint instantly for zero-lag launch
+      if (slingConstraint) {
+        Composite.remove(engine.world, slingConstraint);
+        slingConstraint = null;
+      }
+
+      // Explicit calculated launch impulse matching trajectory dots perfectly
+      const launchPower = 0.175 * kineticMultiplier;
+      Body.setVelocity(currentNerdBody, {
+        x: pullX * launchPower,
+        y: pullY * launchPower
+      });
 
       // Next nerd in squad after 3.8s
       setTimeout(() => {
@@ -823,674 +1270,3 @@
       if (currentNerdBody && slingConstraint) {
         Composite.remove(engine.world, [currentNerdBody, slingConstraint]);
       }
-      spawnNerdInSlingshot(type);
-      showToast('Loaded ' + type.toUpperCase() + ' into slingshot!');
-    }
-
-    function onCollision(event) {
-      const pairs = event.pairs;
-      pairs.forEach(pair => {
-        const a = pair.bodyA;
-        const b = pair.bodyB;
-        const vel = Vector.magnitude(Vector.sub(a.velocity, b.velocity));
-
-        if (vel > 2.8) {
-          if (a.label === 'wood' || b.label === 'wood') {
-            SoundFX.woodCrunch();
-            spawnParticleBurst(pair.collision.supports[0].x, pair.collision.supports[0].y, '#b45309', 6);
-          } else if (a.label === 'glass' || b.label === 'glass') {
-            SoundFX.glassShatter();
-            spawnParticleBurst(pair.collision.supports[0].x, pair.collision.supports[0].y, '#38bdf8', 12);
-          }
-          score += Math.round(vel * 12);
-          document.getElementById('hudScore').textContent = score;
-        }
-
-        // Boffin auto-explode on hard impact
-        if ((a.label === 'nerd_boffin' || b.label === 'nerd_boffin') && vel > 4.5 && !abilityUsed) {
-          triggerSpecialAbility();
-        }
-
-        // Check if Frat Bros were knocked down
-        activeTargets.forEach((target, index) => {
-          if ((a === target || b === target) && vel > 3.6) {
-            SoundFX.broOuch();
-            score += target.points;
-            showToast('💥 ' + target.targetName + ' KNOCKED OUT! +' + target.points + ' PTS');
-            spawnParticleBurst(target.position.x, target.position.y, '#f97316', 20);
-            Composite.remove(engine.world, target);
-            activeTargets.splice(index, 1);
-            brosUp = activeTargets.length;
-            document.getElementById('hudBrosUp').textContent = brosUp;
-            document.getElementById('hudScore').textContent = score;
-
-            if (brosUp === 0) {
-              SoundFX.victory();
-              setTimeout(() => {
-                document.getElementById('finalScoreText').textContent = score + ' PTS';
-                document.getElementById('victoryModal').classList.add('active');
-              }, 900);
-            }
-          }
-        });
-      });
-    }
-
-    function spawnParticleBurst(x, y, color, count) {
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 6 + 2;
-        particles.push({
-          x: x,
-          y: y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          radius: Math.random() * 4 + 2,
-          color: color,
-          alpha: 1.0,
-          life: 1.0
-        });
-      }
-    }
-
-    // --- Main Game Render Loop ---
-    function gameLoop() {
-      Engine.update(engine, 1000 / 60);
-
-      // Screen shake decay
-      let shakeX = 0, shakeY = 0;
-      if (screenShake > 0) {
-        shakeX = (Math.random() - 0.5) * screenShake;
-        shakeY = (Math.random() - 0.5) * screenShake;
-        screenShake *= 0.88;
-        if (screenShake < 0.5) screenShake = 0;
-      }
-
-      ctx.save();
-      ctx.translate(shakeX, shakeY);
-      ctx.clearRect(0, 0, WIDTH, HEIGHT);
-
-      // 1. Campus Background (Sky, Clouds, Lawns, Library)
-      drawCampusEnvironment();
-
-      // 2. Trajectory Dots
-      drawTrajectoryDots();
-
-      // 3. Slingshot Back Band
-      drawSlingshotBack();
-
-      // 4. Render All Physics Bodies
-      const bodies = Composite.allBodies(engine.world);
-      bodies.forEach(body => {
-        if (body.label === 'ground') return;
-        ctx.save();
-        ctx.translate(body.position.x, body.position.y);
-        ctx.rotate(body.angle);
-
-        if (body.label.startsWith('nerd_')) {
-          drawNerdCharacter(body);
-        } else if (body.label.startsWith('target_')) {
-          drawFratBroCharacter(body);
-        } else if (body.label === 'roof_pediment') {
-          drawPedimentBlock(body);
-        } else {
-          drawBuildingBlock(body);
-        }
-        ctx.restore();
-      });
-
-      // 5. Slingshot Front Fork & Front Band
-      drawSlingshotFront();
-
-      // 6. Waiting Nerds on Lawn
-      drawWaitingNerds();
-
-      // 7. Particles & Smoke
-      updateAndDrawParticles();
-
-      ctx.restore();
-      requestAnimationFrame(gameLoop);
-    }
-
-    // --- High-Polish Canvas Drawing Routines ---
-    function drawCampusEnvironment() {
-      // Sky gradient
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-      skyGrad.addColorStop(0, '#0f172a');
-      skyGrad.addColorStop(0.7, '#1e293b');
-      skyGrad.addColorStop(1, '#064e3b');
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-      // Distant College Library Silhouette
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
-      ctx.fillRect(40, 220, 130, 260);
-      ctx.beginPath();
-      ctx.arc(105, 220, 65, Math.PI, 0);
-      ctx.fill();
-
-      // Manicured Campus Lawn
-      const grassGrad = ctx.createLinearGradient(0, HEIGHT - 30, 0, HEIGHT);
-      grassGrad.addColorStop(0, '#15803d');
-      grassGrad.addColorStop(1, '#166534');
-      ctx.fillStyle = grassGrad;
-      ctx.fillRect(0, HEIGHT - 30, WIDTH, 30);
-
-      // Lawn highlights
-      ctx.fillStyle = '#22c55e';
-      ctx.fillRect(0, HEIGHT - 30, WIDTH, 4);
-    }
-
-    function drawTrajectoryDots() {
-      if (isDragging && currentNerdBody) {
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.75)';
-        const vx = (SLING_X - currentNerdBody.position.x) * 0.17;
-        const vy = (SLING_Y - currentNerdBody.position.y) * 0.17;
-        let px = currentNerdBody.position.x;
-        let py = currentNerdBody.position.y;
-        let simVy = vy;
-
-        for (let i = 0; i < 22; i++) {
-          px += vx;
-          py += simVy;
-          simVy += 0.95 * 0.35;
-          ctx.beginPath();
-          ctx.arc(px, py, Math.max(1.5, 4.2 - i * 0.15), 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    }
-
-    function drawSlingshotBack() {
-      // Back wooden fork & rear rubber band
-      ctx.fillStyle = '#5c2b0c';
-      ctx.fillRect(152, 380, 16, 110);
-
-      if (currentNerdBody && slingConstraint) {
-        ctx.strokeStyle = '#c2410c';
-        ctx.lineWidth = 6;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(144, 370);
-        ctx.lineTo(currentNerdBody.position.x, currentNerdBody.position.y);
-        ctx.stroke();
-      }
-    }
-
-    function drawSlingshotFront() {
-      // Fork Y-Shape with 3D Woodgrain
-      ctx.fillStyle = '#78350f';
-      ctx.beginPath();
-      ctx.moveTo(150, 490);
-      ctx.lineTo(165, 490);
-      ctx.lineTo(168, 410);
-      ctx.lineTo(185, 365);
-      ctx.lineTo(170, 360);
-      ctx.lineTo(160, 400);
-      ctx.lineTo(148, 360);
-      ctx.lineTo(135, 365);
-      ctx.lineTo(150, 410);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#451a03';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Front Rubber Band & Leather Pouch
-      if (currentNerdBody && slingConstraint) {
-        ctx.strokeStyle = '#ea580c';
-        ctx.lineWidth = 6;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(175, 370);
-        ctx.lineTo(currentNerdBody.position.x, currentNerdBody.position.y);
-        ctx.stroke();
-
-        // Contoured Leather Pouch Wrapping the Nerd
-        ctx.fillStyle = '#451a03';
-        ctx.beginPath();
-        ctx.arc(currentNerdBody.position.x - 4, currentNerdBody.position.y, currentNerdBody.radius + 3, Math.PI * 0.5, Math.PI * 1.5);
-        ctx.fill();
-      }
-    }
-
-    function drawWaitingNerds() {
-      // Show next 2 nerds waiting on the campus lawn
-      const waiting = roster.filter(n => n.id !== currentNerdType);
-      waiting.forEach((n, idx) => {
-        ctx.save();
-        ctx.translate(60 + idx * 45, 475);
-        drawNerdFace(n.id, n.radius * 0.8, false, false);
-        ctx.restore();
-      });
-    }
-
-    // --- 2011 Style Expressive Cartoon Characters ---
-    function drawNerdCharacter(body) {
-      const isSquinting = isDragging;
-      const isFlying = hasLaunched;
-      drawNerdFace(body.nerdType, body.radius, isSquinting, isFlying);
-    }
-
-    function drawNerdFace(type, r, isSquinting, isFlying) {
-      if (type === 'artie') {
-        // --- ARTIE: The Furious Red Nerd ---
-        // Red Body Sphere
-        const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.2, 0, 0, r);
-        grad.addColorStop(0, '#f87171');
-        grad.addColorStop(1, '#dc2626');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#991b1b';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Hair tuft
-        ctx.fillStyle = '#451a03';
-        ctx.beginPath();
-        ctx.arc(0, -r + 2, 7, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Thick Horn-Rimmed Glasses with White Taped Bridge
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3;
-        ctx.fillStyle = '#ffffff';
-
-        // Left lens
-        ctx.beginPath();
-        ctx.arc(-8, -2, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Right lens
-        ctx.beginPath();
-        ctx.arc(8, -2, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // White Tape on Bridge
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(-3, -4, 6, 4);
-
-        // Pupils (track forward or squint in anger)
-        ctx.fillStyle = '#0f172a';
-        if (isSquinting) {
-          ctx.fillRect(-10, -3, 5, 2);
-          ctx.fillRect(6, -3, 5, 2);
-        } else {
-          ctx.beginPath();
-          ctx.arc(-6, -2, 3, 0, Math.PI * 2);
-          ctx.arc(10, -2, 3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Heavy Furrowed Unibrow
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-16, -11);
-        ctx.lineTo(0, -7);
-        ctx.lineTo(16, -11);
-        ctx.stroke();
-
-        // Buck Teeth & Gritted Mouth
-        if (isFlying) {
-          // Open screaming mouth
-          ctx.fillStyle = '#450a0a';
-          ctx.beginPath();
-          ctx.arc(0, 11, 7, 0, Math.PI);
-          ctx.fill();
-          // Buck teeth
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(-4, 11, 4, 4);
-          ctx.fillRect(0, 11, 4, 4);
-        } else {
-          ctx.strokeStyle = '#450a0a';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(-6, 12);
-          ctx.lineTo(6, 12);
-          ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(-3, 12, 3, 3);
-          ctx.fillRect(0, 12, 3, 3);
-        }
-
-        // Red Bowtie
-        ctx.fillStyle = '#b91c1c';
-        ctx.beginPath();
-        ctx.moveTo(0, r - 2);
-        ctx.lineTo(-6, r + 4);
-        ctx.lineTo(0, r + 1);
-        ctx.lineTo(6, r + 4);
-        ctx.closePath();
-        ctx.fill();
-
-      } else if (type === 'dexter') {
-        // --- DEXTER: Pointy Yellow Speed Nerd ---
-        // Triangular Aerodynamic Head
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.moveTo(r, 0);
-        ctx.lineTo(-r, -r * 0.85);
-        ctx.lineTo(-r * 0.6, r * 0.85);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#ca8a04';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Sleek Safety Goggles
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.ellipse(0, -2, 10, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#0284c7';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Focused Eye
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(2, -2, 3, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Smug grin
-        ctx.strokeStyle = '#713f12';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(0, 6, 5, 0.2, Math.PI - 0.2);
-        ctx.stroke();
-
-      } else if (type === 'boffin') {
-        // --- BOFFIN: Heavy Chemistry Purple Bomb Nerd ---
-        // Large Purple Sphere
-        const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.2, 0, 0, r);
-        grad.addColorStop(0, '#c084fc');
-        grad.addColorStop(1, '#7e22ce');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#581c87';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Protective Lab Face Shield
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
-        ctx.fillRect(-r * 0.6, -r * 0.5, r * 1.2, r * 0.8);
-        ctx.strokeStyle = '#38bdf8';
-        ctx.strokeRect(-r * 0.6, -r * 0.5, r * 1.2, r * 0.8);
-
-        // Big round eyes behind shield
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.arc(-8, -4, 6, 0, Math.PI * 2);
-        ctx.arc(8, -4, 6, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(-8, -4, 3, 0, Math.PI * 2);
-        ctx.arc(8, -4, 3, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Beaker on back
-        ctx.fillStyle = '#22c55e';
-        ctx.fillRect(-4, -r - 4, 8, 8);
-      }
-
-      // Kinetic Boost Aura
-      if (kineticMultiplier > 1.0) {
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-
-    function drawFratBroCharacter(body) {
-      const r = body.circleRadius;
-
-      // Flesh tone face
-      ctx.fillStyle = '#fed7aa';
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#ea580c';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Backward Red Baseball Cap with bill facing right
-      ctx.fillStyle = '#dc2626';
-      ctx.beginPath();
-      ctx.arc(0, -6, r - 2, Math.PI, 0);
-      ctx.fill();
-      ctx.fillRect(r - 4, -9, 10, 4);
-
-      // Dark Sunglasses
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(-10, -3, 8, 6);
-      ctx.fillRect(2, -3, 8, 6);
-      ctx.fillRect(-2, -2, 4, 3);
-
-      // Smirk or Panicked Open Mouth
-      ctx.strokeStyle = '#9a3412';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 6, 6, 0.2, Math.PI - 0.2);
-      ctx.stroke();
-
-      // Red Plastic Solo Cup in hand
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.moveTo(r + 2, 0);
-      ctx.lineTo(r + 12, 0);
-      ctx.lineTo(r + 10, 14);
-      ctx.lineTo(r + 4, 14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-
-    function drawBuildingBlock(body) {
-      const w = body.bounds.max.x - body.bounds.min.x;
-      const h = body.bounds.max.y - body.bounds.min.y;
-
-      if (body.label === 'stone') {
-        // Granite Masonry Slabs with Bevel & Mortar
-        ctx.fillStyle = '#64748b';
-        ctx.fillRect(-w/2, -h/2, w, h);
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-w/2, -h/2, w, h);
-
-        // Chiseled brick texture lines
-        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-        ctx.beginPath();
-        ctx.moveTo(-w/2, -h/2 + 2);
-        ctx.lineTo(w/2 - 2, -h/2 + 2);
-        ctx.stroke();
-
-      } else if (body.label === 'glass') {
-        // Translucent Ice-Blue Glass with Glare Lines
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
-        ctx.fillRect(-w/2, -h/2, w, h);
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-w/2, -h/2, w, h);
-
-        // Diagonal light reflections
-        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-w/2 + 3, h/2 - 3);
-        ctx.lineTo(w/2 - 3, -h/2 + 3);
-        ctx.stroke();
-
-      } else {
-        // Rich Woodgrain Cedar/Oak Planks with Nail Heads
-        ctx.fillStyle = '#b45309';
-        ctx.fillRect(-w/2, -h/2, w, h);
-        ctx.strokeStyle = '#78350f';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-w/2, -h/2, w, h);
-
-        // Woodgrain streaks
-        ctx.strokeStyle = 'rgba(69, 26, 3, 0.35)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-w/2 + 4, 0);
-        ctx.lineTo(w/2 - 4, 0);
-        ctx.stroke();
-
-        // Steel nails at corners
-        ctx.fillStyle = '#334155';
-        ctx.beginPath();
-        ctx.arc(-w/2 + 5, -h/2 + 5, 2, 0, Math.PI * 2);
-        ctx.arc(w/2 - 5, -h/2 + 5, 2, 0, Math.PI * 2);
-        ctx.arc(-w/2 + 5, h/2 - 5, 2, 0, Math.PI * 2);
-        ctx.arc(w/2 - 5, h/2 - 5, 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    function drawPedimentBlock(body) {
-      // Classical Greek Fraternity Pediment
-      ctx.fillStyle = '#b45309';
-      ctx.beginPath();
-      ctx.moveTo(-55, 30);
-      ctx.lineTo(0, -28);
-      ctx.lineTo(55, 30);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#78350f';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Golden Fraternity Letters ΔΚΒ
-      ctx.font = 'bold 15px serif';
-      ctx.fillStyle = '#fde047';
-      ctx.textAlign = 'center';
-      ctx.fillText('ΔΚΒ', 0, 18);
-    }
-
-    function updateAndDrawParticles() {
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.2; // gravity
-        p.life -= 0.025;
-        p.alpha = Math.max(0, p.life);
-
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = p.alpha;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1.0;
-
-        if (p.life <= 0) particles.splice(i, 1);
-      }
-    }
-
-    // --- Math Drill Supercharge ---
-    document.getElementById('btnOpenDrill').addEventListener('click', () => {
-      const a = Math.floor(Math.random() * 11) + 6;
-      const b = Math.floor(Math.random() * 8) + 4;
-      drillSolution = a * b;
-      document.getElementById('drillMathProblem').textContent = a + ' × ' + b + ' = ?';
-      document.getElementById('drillInput').value = '';
-      document.getElementById('drillModal').classList.add('active');
-    });
-
-    function submitDrill(e) {
-      e.preventDefault();
-      const val = parseInt(document.getElementById('drillInput').value, 10);
-      if (val === drillSolution) {
-        kineticMultiplier = 2.0;
-        document.getElementById('superchargeLabel').textContent = 'Kinetic Boost: SUPERCHARGED (2.0X ⚡)';
-        document.getElementById('superchargeLabel').style.color = 'var(--accent-yellow)';
-        document.getElementById('drillBtnLabel').textContent = '⚡ AMMO CHARGED 2.0X!';
-        document.getElementById('drillModal').classList.remove('active');
-        showToast('🎯 Correct! 2X Kinetic Force Applied to Next Launch!');
-        SoundFX.victory();
-        if (currentNerdBody) {
-          Body.setDensity(currentNerdBody, currentNerdBody.density * 2.0);
-        }
-      } else {
-        showToast('❌ Incorrect answer. Try again!');
-      }
-    }
-
-    function restartLevel() {
-      document.getElementById('victoryModal').classList.remove('active');
-      score = 0;
-      kineticMultiplier = 1.0;
-      document.getElementById('hudScore').textContent = '0';
-      document.getElementById('superchargeLabel').textContent = 'Kinetic Boost: 1.0X (Standard)';
-      document.getElementById('superchargeLabel').style.color = 'var(--accent-blue)';
-      document.getElementById('drillBtnLabel').textContent = 'Math Drill (+2X Force)';
-
-      Composite.clear(engine.world);
-      initGame();
-      showToast('Level reset! Artie loaded in slingshot.');
-    }
-
-    // Fullscreen Toggle for Android & Mobile
-    const fsBtn = document.getElementById('btnFullscreen');
-    if (fsBtn) {
-      fsBtn.addEventListener('click', toggleFullscreen);
-    }
-
-    function toggleFullscreen() {
-      const container = document.getElementById('canvasFrame') || document.documentElement;
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        if (container.requestFullscreen) {
-          container.requestFullscreen().catch(e => console.log(e));
-        } else if (container.webkitRequestFullscreen) {
-          container.webkitRequestFullscreen();
-        }
-        // Try locking orientation to landscape on Android
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock('landscape').catch(() => {});
-        }
-        if (fsBtn) fsBtn.textContent = '✖ Exit Fullscreen';
-        showToast('Entering Widescreen Landscape Mode!');
-      } else {
-        if (document.exitFullscreen) {
-          document.exitFullscreen().catch(e => console.log(e));
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
-        if (fsBtn) fsBtn.textContent = '📱 Fullscreen';
-      }
-    }
-
-    document.getElementById('btnRestartLevel').addEventListener('click', restartLevel);
-
-    // Theme Switch
-    const themeBtn = document.getElementById('themeToggle');
-    themeBtn.addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme');
-      if (cur === 'daylight') {
-        document.documentElement.removeAttribute('data-theme');
-        themeBtn.textContent = '☀️';
-      } else {
-        document.documentElement.setAttribute('data-theme', 'daylight');
-        themeBtn.textContent = '🌙';
-      }
-    });
-
-    window.addEventListener('load', () => {
-      initGame();
-    });
-  </script>
-</body>
-</html>
