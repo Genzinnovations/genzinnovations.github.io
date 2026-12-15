@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GenZ Innovations — Voice Audition Room</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #131a26;
+      --gold: #d4af37;
+      --cyan: #38bdf8;
+      --green: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px 16px 60px;
+      min-height: 100vh;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 28px; }
+    .badge {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--gold);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+    p { font-size: 14px; color: var(--muted); }
+    
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 24px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .clip-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .clip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .clip-title { font-size: 15px; font-weight: 800; color: #fff; }
+    .clip-desc { font-size: 13px; color: var(--muted); font-style: italic; }
+    
+    audio {
+      width: 100%;
+      height: 40px;
+      border-radius: 8px;
+      outline: none;
+    }
+    .direct-link {
+      font-size: 12px;
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .direct-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">CEO Audition Room • SOP-09</div>
+      <h1>FartEater Voice Review</h1>
+      <p>Tap play on each audio track below to listen and evaluate.</p>
+    </header>
+
+    <!-- SECTION 1: THE DUKE -->
+    <div class="section-title">🤠 The Duke (John Wayne / Southern Drawl)</div>
+    
+    <div class="clip-card">
+      <div class="clip-header">
+        <span class="clip-title">Flavor 1: Rugged Cowboy (Alamo Grit)</span>
+        <a class="direct-link" href="01_the_duke_rugged_cowboy.mp3" target="_blank">Direct MP3 &rarr;</a>
+      </div>
+      <div class="clip-desc">"Well, listen here, pilgrim. Oh no, do you need to change your shorts?!"</div>
+      <audio controls preload="auto" src="01_the_duke_rugged_cowboy.mp3"></audio>
+    </div>
+
+    <div class="clip-card">
+      <div class="clip-header">
+        <span class="clip-title">Flavor 2: Slow Western Drawl (Wild Mustang)</span>
+        <a class="direct-link" href="02_the_duke_slow_western_drawl.mp3" target="_blank">Direct MP3 &rarr;</a>
+      </div>
+      <div class="clip-desc">"Hold on there, partner! That blast kicked harder than a wild mustang. Better go check them shorts, pilgrim!"</div>
+      <audio controls preload="auto" src="02_the_duke_slow_western_drawl.mp3"></audio>
+    </div>
+
+    <div class="clip-card">
+      <div class="clip-header">
+        <span class="clip-title">Flavor 3: Country Sheriff (Sweet Tea & Biscuits)</span>
+        <a class="direct-link" href="03_southern_country_sheriff.mp3" target="_blank">Direct MP3 &rarr;</a>
+      </div>
+      <div class="clip-desc">"Well butter my biscuits! Lord have mercy, that blast just cleared the whole front porch, son!"</div>
+      <audio controls preload="auto" src="03_southern_country_sheriff.mp3"></audio>
+    </div>
+
+    <!-- SECTION 2: BIG SNOOP -->
+    <div class="section-title">🕶️ Big Snoop (West Coast Urban Rap)</div>
+
+    <div class="clip-card">
+      <div class="clip-header">
+        <span class="clip-title">Flavor 4: Big Snoop Smooth Flow</span>
+        <a class="direct-link" href="04_big_snoop_smooth_flow.mp3" target="_blank">Direct MP3 &rarr;</a>
+      </div>
+      <div class="clip-desc">"Drop it like it's hot! Fo shizzle, you gotta change your shorts, nephew!"</div>
+      <audio controls preload="auto" src="04_big_snoop_smooth_flow.mp3"></audio>
+    </div>
+
+    <div class="clip-card">
+      <div class="clip-header">
+        <span class="clip-title">Flavor 5: Mellow G-Funk Cadence</span>
+        <a class="direct-link" href="05_big_snoop_mellow_funk.mp3" target="_blank">Direct MP3 &rarr;</a>
+      </div>
+      <div class="clip-desc">"Hold up, wait a minute! Put a little bass up in it! That was pure funk right there, baby!"</div>
+      <audio controls preload="auto" src="05_big_snoop_mellow_funk.mp3"></audio>
+    </div>
+
+    <div class="clip-card">
+      <div class="clip-header">
+        <span class="clip-title">Flavor 6: Urban Hype Beat</span>
+        <a class="direct-link" href="06_urban_hype_street.mp3" target="_blank">Direct MP3 &rarr;</a>
+      </div>
+      <div class="clip-desc">"Whoa, nephew! That blast was straight off the chain, ya dig?! Somebody call the city inspectors!"</div>
+      <audio controls preload="auto" src="06_urban_hype_street.mp3"></audio>
+    </div>
+
+  </div>
+</body>
+</html>
