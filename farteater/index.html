@@ -239,7 +239,7 @@
       <div class="logo-badge">💨 🎯</div>
       <h1>FartEater</h1>
       <div class="subtitle">Acoustic Decibel &amp; Frequency Rating Arena</div>
-      <div class="credit-tag">⚡ Conceived by Cooper Hansen • v2.6 Loud Audio Engine</div>
+      <div class="credit-tag">⚡ Conceived by Cooper Hansen • v2.7 Voice Roast Edition</div>
     </header>
 
     <!-- Main Sensor Card -->
@@ -284,6 +284,16 @@
         <div class="score-giant" id="scoreNum">96</div>
         <div class="title-badge" id="titleBadge">🏆 THE TACTICAL EARTHQUAKE</div>
 
+        <!-- Cooper's Audible Voice Roast Bubble -->
+        <div id="voiceRoastBox" style="background: rgba(250, 204, 21, 0.12); border: 2px solid var(--neon-yellow); border-radius: 14px; padding: 12px 16px; margin: 12px auto 16px; max-width: 480px; text-align: center;">
+          <div style="font-size: 11px; font-weight: 800; color: var(--neon-yellow); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">
+            🤖 AUDIBLE KID-FRIENDLY VOICE ROAST
+          </div>
+          <div id="voiceRoastText" style="font-size: 16px; font-weight: 900; color: #fff; line-height: 1.3;">
+            "Oh no, do you need to change your shorts?!"
+          </div>
+        </div>
+
         <div class="metric-grid">
           <div class="metric-cell">
             <small>Peak Volume</small>
@@ -299,7 +309,7 @@
           </div>
         </div>
 
-        <!-- Cooper's Audio Replay Button (v2.6 Dual Engine) -->
+        <!-- Cooper's Audio Replay Button (v2.7 Dual Engine) -->
         <div style="margin-bottom: 14px;">
           <button id="replayBtn" onclick="replayBlastSound()" style="width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: 2px solid #34d399; padding: 14px 18px; border-radius: 14px; font-size: 16px; font-weight: 900; cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 18px rgba(16, 185, 129, 0.4); display: flex; align-items: center; justify-content: center; gap: 8px;">
             <span>🔊 REPLAY BLAST AUDIO</span>
@@ -562,6 +572,7 @@
     }
 
     function displayScore(db, duration) {
+      triggerKidVoiceRoast();
       lastBlastScore = Number(document.getElementById('scoreNum') ? document.getElementById('scoreNum').textContent : 92);
       const box = document.getElementById('resultBox');
       box.style.display = 'block';
@@ -687,6 +698,7 @@
         }, 1100);
       }
       playVictoryAudio(lastBlastScore || 92);
+      setTimeout(() => speakKidRoast(currentRoastLine), 850);
     }
 
     function saveScoreToLeaderboard() {
@@ -868,6 +880,49 @@
         }, 1200);
       }
       playVictoryAudio(lastBlastScore);
+    }
+
+    
+    // Kid-Friendly Audible Voice Roast Array
+    const KID_ROASTS = [
+      "Oh no, do you need to change your shorts?!",
+      "Bio-hazard alert! Evacuate the kitchen immediately!",
+      "My ears are ringing and the dog just ran outside!",
+      "Whoa! Somebody call the fire department!",
+      "That sound registered on national earthquake sensors!",
+      "That sounded like a rusty chainsaw in a blender!",
+      "Hold your noses! Level five toxic cloud detected!",
+      "That one shook the whole neighborhood!",
+      "Somebody open a window, quick!"
+    ];
+
+    let currentRoastLine = "Oh no, do you need to change your shorts?!";
+
+    function speakKidRoast(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.05;
+        utter.pitch = 1.25; // Fun, animated kid-friendly cartoon pitch
+        utter.volume = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function triggerKidVoiceRoast() {
+      // Pick random roast
+      const idx = Math.floor(Math.random() * KID_ROASTS.length);
+      currentRoastLine = KID_ROASTS[idx];
+
+      const textBox = document.getElementById('voiceRoastText');
+      if (textBox) {
+        textBox.textContent = '"' + currentRoastLine + '"';
+      }
+
+      // Delay speech slightly so it plays right after the fart sound finishes
+      setTimeout(() => {
+        speakKidRoast(currentRoastLine);
+      }, 700);
     }
 
     window.addEventListener('DOMContentLoaded', function() {
