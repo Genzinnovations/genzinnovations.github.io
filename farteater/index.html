@@ -239,7 +239,7 @@
       <div class="logo-badge">💨 🎯</div>
       <h1>FartEater</h1>
       <div class="subtitle">Acoustic Decibel &amp; Frequency Rating Arena</div>
-      <div class="credit-tag">⚡ Conceived by Cooper Hansen • v2.3 Instant Blast</div>
+      <div class="credit-tag">⚡ Conceived by Cooper Hansen • v2.5 Replay Audio Active</div>
     </header>
 
     <!-- Main Sensor Card -->
@@ -297,6 +297,13 @@
             <small>Bio-Hazard Class</small>
             <strong id="mHazard" style="color:var(--danger-red);">Level 5 (Lethal)</strong>
           </div>
+        </div>
+
+        <!-- Cooper's Audio Replay Button -->
+        <div style="margin-bottom: 14px;">
+          <button id="replayBtn" onclick="replayBlastSound()" style="width: 100%; background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; border: 2px solid #7dd3fc; padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 900; cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4); display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <span>🔊 REPLAY BLAST AUDIO</span>
+          </button>
         </div>
 
         <div style="display:flex; gap:8px;">
@@ -552,6 +559,7 @@
     }
 
     function displayScore(db, duration) {
+      lastBlastScore = Number(document.getElementById('scoreNum') ? document.getElementById('scoreNum').textContent : 92);
       const box = document.getElementById('resultBox');
       box.style.display = 'block';
 
@@ -762,6 +770,20 @@
       } catch (err) {
         alert("Safari microphone access is currently blocked. To allow it, tap the 'aA' icon in your Safari address bar -> Website Settings -> set Microphone to Allow.");
       }
+    }
+
+    
+    let lastBlastScore = 92;
+
+    function replayBlastSound() {
+      const btn = document.getElementById('replayBtn');
+      if (btn) {
+        btn.innerHTML = '<span>🔊 PLAYING RUMBLE...</span>';
+        setTimeout(() => {
+          btn.innerHTML = '<span>🔊 REPLAY BLAST AUDIO</span>';
+        }, 1200);
+      }
+      playVictoryAudio(lastBlastScore);
     }
 
     window.addEventListener('DOMContentLoaded', function() {
