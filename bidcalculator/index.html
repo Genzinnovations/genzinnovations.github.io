@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GC & Subcontractor Bid Engine™ | Commercial Estimating & Contract Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --steel: #ffffff;
+      --steel-dark: #f8fafc;
+      --steel-light: #f1f5f9;
+      --steel-border: #e2e8f0;
+      --amber: #d97706;
+      --amber-glow: rgba(217, 119, 6, 0.12);
+      --green: #059669;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --font: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--steel-dark);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      padding: 32px 20px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--steel-border);
+      margin-bottom: 32px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--amber), #b45309);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #000;
+    }
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .card {
+      background: var(--steel);
+      border: 1px solid var(--steel-border);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .input-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--steel-border);
+      border-radius: 6px;
+      color: #0f172a;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-family: var(--font);
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--amber);
+    }
+    .trade-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--steel-border);
+    }
+    .trade-row:last-child { border-bottom: none; }
+    .summary-box {
+      background: var(--steel-light);
+      border: 1.5px solid var(--amber);
+      border-radius: 10px;
+      padding: 24px;
+      margin-top: 24px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+    .summary-row.total {
+      border-top: 1px dashed var(--steel-border);
+      padding-top: 14px;
+      margin-top: 14px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--amber);
+      font-family: var(--font-mono);
+    }
+    .btn {
+      background: var(--amber);
+      color: #000;
+      border: none;
+      font-weight: 800;
+      padding: 16px 24px;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 16px;
+      transition: all 0.2s;
+    }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      header button, .btn { display: none !important; }
+      .card { border: 1px solid #000; color: #000; background: #fff; }
+      input, select { border: none; background: transparent; color: #000; }
+      .summary-box { border: 2px solid #000; color: #000; background: #fff; }
+      .summary-row.total { color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🏗️</div>
+        <div>
+          <div class="brand-title">GC & Subcontractor Bid Engine™</div>
+          <div class="brand-sub">2026/2027 CSI MasterFormat • Margin & Contingency Protector</div>
+        </div>
+      </div>
+      <div>
+        <button class="btn" style="width:auto; padding:10px 20px; font-size:13px;" onclick="window.print()">🖨️ Print Formal Proposal</button>
+      </div>
+    </header>
+
+    <form id="estimate-calculation">
+      <div class="card">
+        <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">1. Project Takeoff Parameters</h2>
+        <div class="grid-2">
+          <div class="input-group">
+            <label>Project Name</label>
+            <input type="text" id="projName" value="Industrial Warehouse Tenant Fit-Out" />
+          </div>
+          <div class="input-group">
+            <label>Property Address / Client</label>
+            <input type="text" id="clientAddress" value="4800 Freidrich Ln, Austin, TX 78744" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="input-group">
+            <label>Gross Floor Area (Sq Ft)</label>
+            <input type="number" id="sqft" value="8500" oninput="calculateEstimate()" />
+          </div>
+          <div class="input-group">
+            <label>Target Gross Margin (%)</label>
+            <input type="number" id="margin" value="28.5" step="0.5" oninput="calculateEstimate()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">2. 2026 CSI Trade Divisions</h2>
+        <div class="trade-row" style="font-weight:700; color:var(--text-muted); font-size:12px; text-transform:uppercase;">
+          <div>Trade Category</div>
+          <div>Unit Rate</div>
+          <div>Quantity</div>
+          <div style="text-align:right;">Subtotal</div>
+        </div>
+
+        <div class="trade-row">
+          <div><strong>Div 02: Site Prep & Demo</strong><br><span style="font-size:12px; color:var(--text-muted);">$48.50/hr labor + Dumpsters</span></div>
+          <div>$650.00</div>
+          <div><input type="number" id="qty_demo" value="4" oninput="calculateEstimate()" /></div>
+          <div style="text-align:right; font-family:var(--font-mono); font-weight:700;" id="sub_demo">$2,600.00</div>
+        </div>
+
+        <div class="trade-row">
+          <div><strong>Div 03: Concrete & Foundation</strong><br><span style="font-size:12px; color:var(--text-muted);">4,000 PSI Mix ($185/yd) + Rebar</span></div>
+          <div>$185.00</div>
+          <div><input type="number" id="qty_concrete" value="35" oninput="calculateEstimate()" /></div>
+          <div style="text-align:right; font-family:var(--font-mono); font-weight:700;" id="sub_concrete">$6,475.00</div>
+        </div>
+
+        <div class="trade-row">
+          <div><strong>Div 06: Rough Framing & Drywall</strong><br><span style="font-size:12px; color:var(--text-muted);">Steel Studs + 1/2" Sheetrock</span></div>
+          <div>$18.50</div>
+          <div><input type="number" id="qty_framing" value="420" oninput="calculateEstimate()" /></div>
+          <div style="text-align:right; font-family:var(--font-mono); font-weight:700;" id="sub_framing">$7,770.00</div>
+        </div>
+
+        <div class="trade-row">
+          <div><strong>Div 22: Commercial Plumbing</strong><br><span style="font-size:12px; color:var(--text-muted);">Commercial PEX + Rough-in</span></div>
+          <div>$92.00</div>
+          <div><input type="number" id="qty_plumb" value="45" oninput="calculateEstimate()" /></div>
+          <div style="text-align:right; font-family:var(--font-mono); font-weight:700;" id="sub_plumb">$4,140.00</div>
+        </div>
+
+        <div class="trade-row">
+          <div><strong>Div 26: Electrical & Subpanels</strong><br><span style="font-size:12px; color:var(--text-muted);">200A Breaker + 12/2 Commercial Runs</span></div>
+          <div>$145.00</div>
+          <div><input type="number" id="qty_elec" value="60" oninput="calculateEstimate()" /></div>
+          <div style="text-align:right; font-family:var(--font-mono); font-weight:700;" id="sub_elec">$8,700.00</div>
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-row">
+          <span>Total Direct Trade Costs:</span>
+          <span id="directCosts" style="font-family:var(--font-mono); font-weight:700;">$29,685.00</span>
+        </div>
+        <div class="summary-row">
+          <span>10% Material & Inflation Contingency:</span>
+          <span id="contingencyCost" style="font-family:var(--font-mono); font-weight:700;">$2,968.50</span>
+        </div>
+        <div class="summary-row">
+          <span>Target Contractor Gross Margin (<span id="marginLabel">28.5%</span>):</span>
+          <span id="marginAmount" style="font-family:var(--font-mono); font-weight:700;">$13,010.50</span>
+        </div>
+        <div class="summary-row total">
+          <span>TOTAL FORMAL BID PROPOSAL:</span>
+          <span id="grandTotal">$45,664.00</span>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; font-size:12px; color:var(--text-muted); background:rgba(0,0,0,0.2); padding:16px; border-radius:8px; border:1px solid var(--steel-border);">
+        <strong>LEGAL STATUTORY CLAUSE INCLUDED:</strong> This proposal is valid for 30 days from date of issue. Price reflects 2026 CSI trade rates. No verbal change orders permitted; all modifications require signed written addendums prior to work commencement.
+      </div>
+
+      <button type="button" class="btn" onclick="window.print()">📄 Generate Client PDF Proposal</button>
+    </form>
+  </div>
+
+  <script>
+    function calculateEstimate() {
+      const qDemo = Number(document.getElementById('qty_demo').value) || 0;
+      const qConcrete = Number(document.getElementById('qty_concrete').value) || 0;
+      const qFraming = Number(document.getElementById('qty_framing').value) || 0;
+      const qPlumb = Number(document.getElementById('qty_plumb').value) || 0;
+      const qElec = Number(document.getElementById('qty_elec').value) || 0;
+      const marginPct = (Number(document.getElementById('margin').value) || 28.5) / 100;
+
+      const subDemo = qDemo * 650;
+      const subConcrete = qConcrete * 185;
+      const subFraming = qFraming * 18.50;
+      const subPlumb = qPlumb * 92;
+      const subElec = qElec * 145;
+
+      document.getElementById('sub_demo').textContent = '$' + subDemo.toLocaleString('en-US', {minimumFractionDigits: 2});
+      document.getElementById('sub_concrete').textContent = '$' + subConcrete.toLocaleString('en-US', {minimumFractionDigits: 2});
+      document.getElementById('sub_framing').textContent = '$' + subFraming.toLocaleString('en-US', {minimumFractionDigits: 2});
+      document.getElementById('sub_plumb').textContent = '$' + subPlumb.toLocaleString('en-US', {minimumFractionDigits: 2});
+      document.getElementById('sub_elec').textContent = '$' + subElec.toLocaleString('en-US', {minimumFractionDigits: 2});
+
+      const direct = subDemo + subConcrete + subFraming + subPlumb + subElec;
+      const contingency = direct * 0.10;
+      const baseCost = direct + contingency;
+      const totalBid = baseCost / (1 - marginPct);
+      const grossMargin = totalBid - baseCost;
+
+      document.getElementById('directCosts').textContent = '$' + direct.toLocaleString('en-US', {minimumFractionDigits: 2});
+      document.getElementById('contingencyCost').textContent = '$' + contingency.toLocaleString('en-US', {minimumFractionDigits: 2});
+      document.getElementById('marginLabel').textContent = (marginPct * 100).toFixed(1) + '%';
+      document.getElementById('marginAmount').textContent = '$' + grossMargin.toLocaleString('en-US', {minimumFractionDigits: 2});
+      document.getElementById('grandTotal').textContent = '$' + totalBid.toLocaleString('en-US', {minimumFractionDigits: 2});
+    }
+
+    calculateEstimate();
+  </script>
+</body>
+</html>
