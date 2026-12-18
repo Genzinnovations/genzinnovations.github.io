@@ -151,9 +151,12 @@
           <div class="brand-subtitle">CSI MasterFormat Standard Cost-Coding System</div>
         </div>
       </div>
-      <div class="no-print" style="display:flex; gap:10px;">
-        <button class="btn btn-outline" style="width:auto; padding:10px 18px; margin:0;" onclick="openMasterList()">📋 Master Rate Sheet</button>
-        <button class="btn" style="width:auto; padding:10px 18px; margin:0;" onclick="window.print()">🖨️ Print Formal Proposal</button>
+      <div class="no-print" style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="saveDraft()">💾 Save Draft</button>
+        <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="resetForm()">🔄 Reset</button>
+        <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="exportCsv()">📊 Export CSV</button>
+        <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="openMasterList()">📋 Master Rate Sheet</button>
+        <button type="button" class="btn" style="width:auto; padding:8px 16px; margin:0; font-size:12px;" onclick="window.print()">🖨️ Print Proposal</button>
       </div>
     </header>
 
@@ -200,8 +203,12 @@
             <input type="text" id="bidDate" value="December 18, 2026 (Valid through Jan 17, 2027)" />
           </div>
           <div>
-            <label>Target Contractor Gross Margin (%)</label>
-            <input type="number" id="margin" value="28.5" step="0.5" oninput="calculateEstimate()" />
+            <label>Target True Gross Margin (%)</label>
+            <input type="number" id="margin" value="28.5" min="0" max="95" step="0.5" oninput="calculateEstimate()" />
+          </div>
+          <div>
+            <label>Material &amp; Inflation Contingency (%)</label>
+            <input type="number" id="contingencyPct" value="10.0" min="0" max="50" step="0.5" oninput="calculateEstimate()" />
           </div>
         </div>
       </div>
@@ -345,12 +352,12 @@
           <div>
             <div style="border-bottom:1px solid #000; height:40px; margin-bottom:8px;"></div>
             <div style="font-size:12px; font-weight:700; text-transform:uppercase;">Contractor Authorized Signature</div>
-            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Apex Contracting LLC • Date: ______________</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;"><span id="sigContractorName">Apex Contracting LLC</span> • Date: ______________</div>
           </div>
           <div>
             <div style="border-bottom:1px solid #000; height:40px; margin-bottom:8px;"></div>
             <div style="font-size:12px; font-weight:700; text-transform:uppercase;">Client / Property Owner Acceptance</div>
-            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Medina Holdings Corp. • Date: ______________</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;"><span id="sigClientName">Medina Holdings Corp.</span> • Date: ______________</div>
           </div>
         </div>
       </div>
@@ -367,7 +374,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:16px; margin-bottom:20px;">
         <div>
           <h3 style="font-size:18px; font-weight:800; color:#0f172a;">2026 CSI MasterFormat Rate Schedule</h3>
-          <p style="font-size:12px; color:#64748b;">Northeast Ohio Regional Supplier &amp; Labor Benchmarks</p>
+          <p style="font-size:12px; color:#64748b;">National &amp; Regional Supplier Baselines (100% Customizable in Calculator)</p>
         </div>
         <button type="button" style="background:#f1f5f9; border:none; padding:8px 14px; border-radius:8px; font-weight:700; cursor:pointer;" onclick="closeMasterList()">✕ Close</button>
       </div>
@@ -504,13 +511,31 @@
         directCents += Math.round(r.rate * r.qty * 100);
       });
 
-      const contingencyCents = Math.round(directCents * 0.10);
-      const marginPct = Math.max(0, parseFloat(document.getElementById('margin').value) || 0);
-      document.getElementById('marginLabel').textContent = marginPct.toFixed(1) + '%';
+      // Auditor Fix 3: Editable Contingency percentage
+      const contPct = Math.max(0, parseFloat(document.getElementById('contingencyPct')?.value || 10)) / 100;
+      const contingencyCents = Math.round(directCents * contPct);
+      const totalBaseCostCents = directCents + contingencyCents;
 
-      // Contractor standard markup on costs
-      const marginCents = Math.round((directCents + contingencyCents) * (marginPct / 100));
-      const grandTotalCents = directCents + contingencyCents + marginCents;
+      // Auditor Fix 2: True Contractor Gross Margin Calculation: Total = Cost / (1 - Margin)
+      const marginPct = Math.max(0, Math.min(95, parseFloat(document.getElementById('margin').value) || 0));
+      document.getElementById('marginLabel').textContent = marginPct.toFixed(1) + '%';
+      
+      const marginDecimal = marginPct / 100;
+      let grandTotalCents = totalBaseCostCents;
+      let marginCents = 0;
+      
+      if (marginDecimal < 0.99 && marginDecimal > 0) {
+        grandTotalCents = Math.round(totalBaseCostCents / (1 - marginDecimal));
+        marginCents = grandTotalCents - totalBaseCostCents;
+      }
+
+      // Auditor Fix 1: Dynamically sync Section 1 names to Section 5 signatures
+      const cName = document.getElementById('contractorName')?.value || 'Contractor';
+      const clName = document.getElementById('clientName')?.value || 'Client';
+      const sigC = document.getElementById('sigContractorName');
+      const sigCl = document.getElementById('sigClientName');
+      if (sigC) sigC.textContent = cName;
+      if (sigCl) sigCl.textContent = clName;
 
       document.getElementById('directCosts').textContent = '$' + (directCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('contingencyCost').textContent = '$' + (contingencyCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -539,6 +564,48 @@
     }
     function closeMasterList() {
       document.getElementById('master-modal').style.display = 'none';
+    }
+
+    
+    // Auditor Fix 4: LocalStorage Auto-Save, Reset & CSV Export
+    function saveDraft() {
+      const data = {
+        projTitle: document.getElementById('projTitle').value,
+        siteAddress: document.getElementById('siteAddress').value,
+        contractorName: document.getElementById('contractorName').value,
+        licenseNum: document.getElementById('licenseNum').value,
+        clientName: document.getElementById('clientName').value,
+        clientContact: document.getElementById('clientContact').value,
+        margin: document.getElementById('margin').value,
+        contingencyPct: document.getElementById('contingencyPct').value,
+        tradeRows: tradeRows
+      };
+      localStorage.setItem('gc_bid_draft', JSON.stringify(data));
+      alert('✅ Bid proposal draft saved to browser storage!');
+    }
+
+    function resetForm() {
+      if (confirm('Reset bid calculator to default sample values?')) {
+        localStorage.removeItem('gc_bid_draft');
+        location.reload();
+      }
+    }
+
+    function exportCsv() {
+      let csv = 'CSI Division,Trade Description,Rate ($),Quantity,Subtotal ($),Line Notes
+';
+      tradeRows.forEach(r => {
+        const t = MASTER_TRADES[r.trade] || {};
+        const sub = (r.rate * r.qty).toFixed(2);
+        csv += `"${t.name || r.trade}","${r.rate}","${r.qty}","${sub}","${r.notes || ''}"
+`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bid_takeoff_estimate.csv';
+      a.click();
     }
 
     // Initial render
