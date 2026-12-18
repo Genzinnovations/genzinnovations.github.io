@@ -257,19 +257,31 @@
           <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;">Milestone Payment Structure</div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 13px;">
             <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--steel-border);">
-              <strong>1. Mobilization Deposit (30%):</strong><br>
-              <span id="depositAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary);">$0.00</span><br>
-              <span style="font-size:11px; color:var(--text-muted);">Due upon signing &amp; material order</span>
+              <strong>1. Mobilization Deposit:</strong><br>
+              <div style="display:flex; align-items:center; gap:6px; margin:4px 0;">
+                <input type="number" id="depPct" value="30" min="0" max="100" style="width:65px; padding:4px 8px; font-size:12px;" oninput="calculateEstimate()" />
+                <span style="font-size:12px; font-weight:700;">% =</span>
+                <span id="depositAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary); font-size:14px;">$0.00</span>
+              </div>
+              <span style="font-size:11px; color:var(--text-muted);">Due upon contract signing</span>
             </div>
             <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--steel-border);">
-              <strong>2. Rough-In Milestone (40%):</strong><br>
-              <span id="roughAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary);">$0.00</span><br>
-              <span style="font-size:11px; color:var(--text-muted);">Due upon framing/rough inspection pass</span>
+              <strong>2. Rough-In Milestone:</strong><br>
+              <div style="display:flex; align-items:center; gap:6px; margin:4px 0;">
+                <input type="number" id="roughPct" value="40" min="0" max="100" style="width:65px; padding:4px 8px; font-size:12px;" oninput="calculateEstimate()" />
+                <span style="font-size:12px; font-weight:700;">% =</span>
+                <span id="roughAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary); font-size:14px;">$0.00</span>
+              </div>
+              <span style="font-size:11px; color:var(--text-muted);">Due upon framing inspection</span>
             </div>
             <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--steel-border);">
-              <strong>3. Substantial Completion (30%):</strong><br>
-              <span id="finalAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary);">$0.00</span><br>
-              <span style="font-size:11px; color:var(--text-muted);">Due upon final punch-list sign-off</span>
+              <strong>3. Final Retainage:</strong><br>
+              <div style="display:flex; align-items:center; gap:6px; margin:4px 0;">
+                <input type="number" id="finalPct" value="30" min="0" max="100" style="width:65px; padding:4px 8px; font-size:12px;" oninput="calculateEstimate()" />
+                <span style="font-size:12px; font-weight:700;">% =</span>
+                <span id="finalAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary); font-size:14px;">$0.00</span>
+              </div>
+              <span style="font-size:11px; color:var(--text-muted);">Due upon final punch-list</span>
             </div>
           </div>
         </div>
@@ -505,10 +517,14 @@
       document.getElementById('marginAmount').textContent = '$' + (marginCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('grandTotal').textContent = '$' + (grandTotalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-      // Dynamic milestone payment calculation (30% / 40% / 30%)
-      const depCents = Math.round(grandTotalCents * 0.30);
-      const roughCents = Math.round(grandTotalCents * 0.40);
-      const finalCents = grandTotalCents - depCents - roughCents;
+      // Dynamic milestone payment calculation from user-editable inputs
+      const depPct = Math.max(0, parseFloat(document.getElementById('depPct')?.value || 30)) / 100;
+      const roughPct = Math.max(0, parseFloat(document.getElementById('roughPct')?.value || 40)) / 100;
+      const finalPct = Math.max(0, parseFloat(document.getElementById('finalPct')?.value || 30)) / 100;
+
+      const depCents = Math.round(grandTotalCents * depPct);
+      const roughCents = Math.round(grandTotalCents * roughPct);
+      const finalCents = Math.round(grandTotalCents * finalPct);
       
       const depElem = document.getElementById('depositAmt');
       const roughElem = document.getElementById('roughAmt');
