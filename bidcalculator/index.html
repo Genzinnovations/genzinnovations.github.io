@@ -204,6 +204,76 @@
         </div>
       </div>
 
+      
+      <!-- 3. Project Timelines & Milestone Payment Schedule -->
+      <div class="card">
+        <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">3. Project Timeline &amp; Milestone Schedule</h2>
+        <div class="grid">
+          <div>
+            <label>Estimated Project Start Date</label>
+            <input type="text" id="startDate" value="Within 10 Days of Contract Execution" />
+          </div>
+          <div>
+            <label>Estimated Completion Duration</label>
+            <input type="text" id="duration" value="4 to 6 Weeks (Weather Permitting)" />
+          </div>
+          <div>
+            <label>Working Hours Schedule</label>
+            <input type="text" id="workHours" value="Monday – Friday: 7:30 AM – 4:30 PM" />
+          </div>
+          <div>
+            <label>Permit Acquisition Authority</label>
+            <input type="text" id="permitAuthority" value="City / County Building Department (Contractor Handled)" />
+          </div>
+        </div>
+
+        <div style="margin-top: 16px; background: var(--steel-light); border-radius: 8px; padding: 16px;">
+          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;">Milestone Payment Structure</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 13px;">
+            <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--steel-border);">
+              <strong>1. Mobilization Deposit (30%):</strong><br>
+              <span id="depositAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary);">$0.00</span><br>
+              <span style="font-size:11px; color:var(--text-muted);">Due upon signing &amp; material order</span>
+            </div>
+            <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--steel-border);">
+              <strong>2. Rough-In Milestone (40%):</strong><br>
+              <span id="roughAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary);">$0.00</span><br>
+              <span style="font-size:11px; color:var(--text-muted);">Due upon framing/rough inspection pass</span>
+            </div>
+            <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--steel-border);">
+              <strong>3. Substantial Completion (30%):</strong><br>
+              <span id="finalAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary);">$0.00</span><br>
+              <span style="font-size:11px; color:var(--text-muted);">Due upon final punch-list sign-off</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Contractor Wrap-Up Notes & Scope Inclusions -->
+      <div class="card">
+        <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">4. Contractor Wrap-Up Notes &amp; Scope Inclusions</h2>
+        
+        <div style="margin-bottom: 16px;">
+          <label>Contractor Executive Summary &amp; Wrap-Up Notes to Customer</label>
+          <textarea id="wrapUpNotes" rows="4" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:12px; font-family:var(--font); font-size:13px; line-height:1.6; outline:none; color:var(--text);">Thank you for the opportunity to estimate your project. Our proposal covers complete turnkey delivery under 2026 CSI MasterFormat trade standards. All work is performed by licensed tradesmen and backed by our written 2-year structural workmanship warranty. Daily jobsite cleanup and debris hauling are included in full. We look forward to building for you.</textarea>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label>Standard Scope Inclusions</label>
+            <textarea id="inclusions" rows="3" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:10px; font-family:var(--font); font-size:12px; outline:none; color:var(--text);">• Complete building permit acquisition and municipality filings
+• On-site waste dumpster, daily magnetic sweep, and final debris disposal
+• All architectural blueprints and municipal inspection coordination</textarea>
+          </div>
+          <div>
+            <label>Standard Scope Exclusions</label>
+            <textarea id="exclusions" rows="3" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:10px; font-family:var(--font); font-size:12px; outline:none; color:var(--text);">• Concealed sub-surface bedrock or underground utility relocation
+• Unforeseen water damage/rot remediation behind existing walls (requires Change Order)
+• Owner-supplied decorative fixtures and appliances</textarea>
+          </div>
+        </div>
+      </div>
+
       <div class="summary-box">
         <div class="summary-row">
           <span>Total Direct Trade Costs:</span>
@@ -313,18 +383,23 @@
         const subtotal = (row.rate * row.qty).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
         div.innerHTML = `
-          <div>
-            <select onchange="onTradeChange(${idx}, this.value)">${options}</select>
+          <div style="grid-column: 1 / -1; display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr auto; gap: 12px; align-items: center;">
+            <div>
+              <select onchange="onTradeChange(${idx}, this.value)">${options}</select>
+            </div>
+            <div>
+              <input type="number" step="0.5" value="${row.rate}" oninput="onRateChange(${idx}, this.value)" />
+            </div>
+            <div>
+              <input type="number" step="1" value="${row.qty}" oninput="onQtyChange(${idx}, this.value)" />
+            </div>
+            <div style="text-align:right; font-family:var(--font-mono); font-weight:700;">$${subtotal}</div>
+            <div class="no-print">
+              <button type="button" class="btn-del" onclick="removeTradeRow(${idx})" title="Remove Trade">✕</button>
+            </div>
           </div>
-          <div>
-            <input type="number" step="0.5" value="${row.rate}" oninput="onRateChange(${idx}, this.value)" />
-          </div>
-          <div>
-            <input type="number" step="1" value="${row.qty}" oninput="onQtyChange(${idx}, this.value)" />
-          </div>
-          <div style="text-align:right; font-family:var(--font-mono); font-weight:700;">$${subtotal}</div>
-          <div class="no-print">
-            <button type="button" class="btn-del" onclick="removeTradeRow(${idx})" title="Remove Trade">✕</button>
+          <div style="grid-column: 1 / -1; margin-top: -4px; margin-bottom: 6px;">
+            <input type="text" style="font-size: 12px; font-weight: 500; color: #475569; background: #fff; padding: 6px 12px; border: 1px dashed #cbd5e1;" placeholder="📝 Item notes / specs (e.g. 4000 PSI mix with fibermesh; includes pump truck; excludes patio)" value="${row.notes || ''}" oninput="onNotesChange(${idx}, this.value)" />
           </div>
         `;
         container.appendChild(div);
@@ -342,6 +417,11 @@
     function onRateChange(idx, val) {
       tradeRows[idx].rate = Math.max(0, parseFloat(val) || 0);
       renderRows();
+    }
+
+    
+    function onNotesChange(idx, val) {
+      tradeRows[idx].notes = val;
     }
 
     function onQtyChange(idx, val) {
@@ -378,6 +458,18 @@
       document.getElementById('contingencyCost').textContent = '$' + (contingencyCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('marginAmount').textContent = '$' + (marginCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('grandTotal').textContent = '$' + (grandTotalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Dynamic milestone payment calculation (30% / 40% / 30%)
+      const depCents = Math.round(grandTotalCents * 0.30);
+      const roughCents = Math.round(grandTotalCents * 0.40);
+      const finalCents = grandTotalCents - depCents - roughCents;
+      
+      const depElem = document.getElementById('depositAmt');
+      const roughElem = document.getElementById('roughAmt');
+      const finalElem = document.getElementById('finalAmt');
+      if (depElem) depElem.textContent = '$' + (depCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (roughElem) roughElem.textContent = '$' + (roughCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (finalElem) finalElem.textContent = '$' + (finalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function openMasterList() {
