@@ -159,22 +159,48 @@
 
     <form id="bidForm">
       <div class="card">
-        <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">1. Project Information</h2>
+        <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">1. Project &amp; Contractor Specifications</h2>
+        
         <div class="grid">
           <div>
             <label>Project Title / Identifier</label>
             <input type="text" id="projTitle" value="Montville Commercial Remodel Phase 1" />
           </div>
           <div>
-            <label>General Contractor / Company</label>
+            <label>Job Site Address (Mandatory)</label>
+            <input type="text" id="siteAddress" value="4820 Medina Rd, Medina, OH 44256" placeholder="Full Job Site Street Address, City, State, ZIP" />
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label>General Contractor / Company Name</label>
             <input type="text" id="contractorName" value="Apex Contracting LLC" />
           </div>
           <div>
-            <label>Property Owner / Client</label>
+            <label>Contractor License # / State ID</label>
+            <input type="text" id="licenseNum" value="OH-GC-448201 (Licensed &amp; Insured)" />
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label>Property Owner / Client Name</label>
             <input type="text" id="clientName" value="Medina Holdings Corp." />
           </div>
           <div>
-            <label>Target Gross Margin (%)</label>
+            <label>Client Contact Phone &amp; Email</label>
+            <input type="text" id="clientContact" value="(330) 555-0192 • bids@medinaholdings.com" />
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label>Proposal Date &amp; 30-Day Expiration</label>
+            <input type="text" id="bidDate" value="December 18, 2026 (Valid through Jan 17, 2027)" />
+          </div>
+          <div>
+            <label>Target Contractor Gross Margin (%)</label>
             <input type="number" id="margin" value="28.5" step="0.5" oninput="calculateEstimate()" />
           </div>
         </div>
@@ -295,6 +321,26 @@
 
       <div class="card" style="margin-top:24px; font-size:13px; color:var(--text-muted); line-height:1.6;">
         <strong>LEGAL STATUTORY PROPOSAL CLAUSE:</strong> This proposal is valid for thirty (30) days from the issue date. All trade allowances reflect 2026 regional supplier pricing. Any alterations involving extra costs will be executed only upon signed written change orders prior to work commencement.
+      </div>
+
+      
+      <!-- 5. Formal Client Acceptance & Execution Signatures -->
+      <div class="card" style="margin-top:24px;">
+        <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">5. Binding Proposal Acceptance &amp; Signatures</h2>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:20px;">By signing below, Client accepts the specifications, scope inclusions, timeline, and milestone payment schedule as a binding contract.</p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px; padding-top:12px;">
+          <div>
+            <div style="border-bottom:1px solid #000; height:40px; margin-bottom:8px;"></div>
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase;">Contractor Authorized Signature</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Apex Contracting LLC • Date: ______________</div>
+          </div>
+          <div>
+            <div style="border-bottom:1px solid #000; height:40px; margin-bottom:8px;"></div>
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase;">Client / Property Owner Acceptance</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Medina Holdings Corp. • Date: ______________</div>
+          </div>
+        </div>
       </div>
 
       <div class="no-print">
