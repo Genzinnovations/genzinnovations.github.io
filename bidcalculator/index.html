@@ -142,7 +142,26 @@
       color: #059669;
       border: 1px solid #a7f3d0;
     }
+    .estimator-only { transition: all 0.2s ease; }
+    body.client-mode .estimator-only { display: none !important; }
+    .btn-toggle {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .btn-toggle.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
     @media print {
+      .estimator-only { display: none !important; }
       body { background: #fff; color: #000; padding: 0; }
       .no-print, .btn, .btn-del { display: none !important; }
       .card { border: 1px solid #000; box-shadow: none; }
@@ -164,6 +183,10 @@
         </div>
       </div>
       <div class="no-print" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; background:#f1f5f9; padding:3px; border-radius:8px; border:1px solid var(--steel-border); gap:3px;">
+          <button type="button" id="btnEstimatorMode" class="btn-toggle active" onclick="setMode('estimator')">🛠️ Estimator View</button>
+          <button type="button" id="btnClientMode" class="btn-toggle" onclick="setMode('client')">📄 Client Proposal View</button>
+        </div>
         <span id="saveStatus" class="status-badge">● Draft Auto-Saved</span>
         <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="manualSaveDraft()">💾 Save Draft</button>
         <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="resetForm()">🔄 Reset</button>
@@ -215,12 +238,12 @@
             <label>Proposal Date &amp; 30-Day Expiration</label>
             <input type="text" id="bidDate" value="December 18, 2026 (Valid through Jan 17, 2027)" oninput="onDataChanged()" />
           </div>
-          <div>
-            <label>Target True Gross Margin (%)</label>
+          <div class="estimator-only">
+            <label>Target True Gross Margin (%) <span style="font-size:9px; color:var(--amber); font-weight:800;">[INTERNAL]</span></label>
             <input type="number" id="margin" value="28.5" min="0" max="95" step="0.5" oninput="calculateEstimate()" />
           </div>
-          <div>
-            <label>Material &amp; Inflation Contingency (%)</label>
+          <div class="estimator-only">
+            <label>Material &amp; Inflation Contingency (%) <span style="font-size:9px; color:var(--amber); font-weight:800;">[INTERNAL]</span></label>
             <input type="number" id="contingencyPct" value="10.0" min="0" max="50" step="0.5" oninput="calculateEstimate()" />
           </div>
         </div>
@@ -341,7 +364,7 @@
           <span id="directCosts" style="font-family:var(--font-mono); font-weight:700;">$29,685.00</span>
         </div>
         <div class="summary-row">
-          <span><span id="contingencyLabel">10.0%</span> Material &amp; Inflation Contingency:</span>
+          <span class="estimator-only"><span id="contingencyLabel">10.0%</span> Material &amp; Inflation Contingency:</span>
           <span id="contingencyCost" style="font-family:var(--font-mono); font-weight:700;">$2,968.50</span>
         </div>
         <div class="summary-row">
@@ -810,6 +833,18 @@
     }
 
     // Startup Initialization: Try restore from localStorage, else render default rows
+    function setMode(mode) {
+      const isClient = mode === 'client';
+      document.body.classList.toggle('client-mode', isClient);
+      
+      const btnEst = document.getElementById('btnEstimatorMode');
+      const btnCli = document.getElementById('btnClientMode');
+      if (btnEst && btnCli) {
+        btnEst.classList.toggle('active', !isClient);
+        btnCli.classList.toggle('active', isClient);
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       loadSavedDraft();
       renderRows();
