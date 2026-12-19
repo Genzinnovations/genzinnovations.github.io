@@ -130,6 +130,18 @@
       font-size: 12px;
     }
     .btn-del:hover { background: #fecaca; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+    }
     @media print {
       body { background: #fff; color: #000; padding: 0; }
       .no-print, .btn, .btn-del { display: none !important; }
@@ -145,14 +157,15 @@
   <div class="container">
     <header>
       <div class="brand">
-        <div class="brand-icon">🔨</div>
+        <div class="brand-icon">🏗️</div>
         <div>
           <div class="brand-title">GC &amp; Subcontractor Bid Engine™</div>
-          <div class="brand-subtitle">CSI MasterFormat Standard Cost-Coding System</div>
+          <div class="brand-subtitle">CSI MasterFormat Standard Cost-Coding System • Pro Edition</div>
         </div>
       </div>
-      <div class="no-print" style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="saveDraft()">💾 Save Draft</button>
+      <div class="no-print" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <span id="saveStatus" class="status-badge">● Draft Auto-Saved</span>
+        <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="manualSaveDraft()">💾 Save Draft</button>
         <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="resetForm()">🔄 Reset</button>
         <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="exportCsv()">📊 Export CSV</button>
         <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="openMasterList()">📋 Master Rate Sheet</button>
@@ -160,47 +173,47 @@
       </div>
     </header>
 
-    <form id="bidForm">
+    <form id="bidForm" class="estimate-calculation">
       <div class="card">
         <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">1. Project &amp; Contractor Specifications</h2>
         
         <div class="grid">
           <div>
             <label>Project Title / Identifier</label>
-            <input type="text" id="projTitle" value="Montville Commercial Remodel Phase 1" />
+            <input type="text" id="projTitle" value="Commercial Remodel &amp; Buildout Phase 1" oninput="onDataChanged()" />
           </div>
           <div>
             <label>Job Site Address (Mandatory)</label>
-            <input type="text" id="siteAddress" value="4820 Medina Rd, Medina, OH 44256" placeholder="Full Job Site Street Address, City, State, ZIP" />
+            <input type="text" id="siteAddress" value="4820 Commercial Blvd, Suite 100, Austin, TX 78744" placeholder="Full Job Site Street Address, City, State, ZIP" oninput="onDataChanged()" />
           </div>
         </div>
 
         <div class="grid">
           <div>
             <label>General Contractor / Company Name</label>
-            <input type="text" id="contractorName" value="Apex Contracting LLC" />
+            <input type="text" id="contractorName" value="Apex Contracting LLC" oninput="syncPartyNames()" />
           </div>
           <div>
             <label>Contractor License # / State ID</label>
-            <input type="text" id="licenseNum" value="OH-GC-448201 (Licensed &amp; Insured)" />
+            <input type="text" id="licenseNum" value="GC-448201 (Licensed &amp; Insured)" oninput="onDataChanged()" />
           </div>
         </div>
 
         <div class="grid">
           <div>
             <label>Property Owner / Client Name</label>
-            <input type="text" id="clientName" value="Medina Holdings Corp." />
+            <input type="text" id="clientName" value="Medina Holdings Corp." oninput="syncPartyNames()" />
           </div>
           <div>
             <label>Client Contact Phone &amp; Email</label>
-            <input type="text" id="clientContact" value="(330) 555-0192 • bids@medinaholdings.com" />
+            <input type="text" id="clientContact" value="(512) 555-0192 • bids@medinaholdings.com" oninput="onDataChanged()" />
           </div>
         </div>
 
         <div class="grid">
           <div>
             <label>Proposal Date &amp; 30-Day Expiration</label>
-            <input type="text" id="bidDate" value="December 18, 2026 (Valid through Jan 17, 2027)" />
+            <input type="text" id="bidDate" value="December 18, 2026 (Valid through Jan 17, 2027)" oninput="onDataChanged()" />
           </div>
           <div>
             <label>Target True Gross Margin (%)</label>
@@ -217,7 +230,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
           <div>
             <h2 style="font-size:16px; font-weight:800; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">2. 2026 CSI Trade Divisions (Fully Customizable)</h2>
-            <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Select trade from dropdown to auto-fill rates, or adjust rates &amp; quantities directly.</p>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Select trade from dropdown to auto-fill baseline rates, or customize rates &amp; quantities directly for your region.</p>
           </div>
           <div class="no-print">
             <button type="button" class="btn btn-outline" style="width:auto; padding:6px 14px; font-size:12px; margin:0;" onclick="addTradeRow()">+ Add Trade Line Item</button>
@@ -237,26 +250,25 @@
         </div>
       </div>
 
-      
       <!-- 3. Project Timelines & Milestone Payment Schedule -->
       <div class="card">
         <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">3. Project Timeline &amp; Milestone Schedule</h2>
         <div class="grid">
           <div>
             <label>Estimated Project Start Date</label>
-            <input type="text" id="startDate" value="Within 10 Days of Contract Execution" />
+            <input type="text" id="startDate" value="Within 10 Days of Contract Execution" oninput="onDataChanged()" />
           </div>
           <div>
             <label>Estimated Completion Duration</label>
-            <input type="text" id="duration" value="4 to 6 Weeks (Weather Permitting)" />
+            <input type="text" id="duration" value="4 to 6 Weeks (Weather Permitting)" oninput="onDataChanged()" />
           </div>
           <div>
             <label>Working Hours Schedule</label>
-            <input type="text" id="workHours" value="Monday – Friday: 7:30 AM – 4:30 PM" />
+            <input type="text" id="workHours" value="Monday – Friday: 7:30 AM – 4:30 PM" oninput="onDataChanged()" />
           </div>
           <div>
             <label>Permit Acquisition Authority</label>
-            <input type="text" id="permitAuthority" value="City / County Building Department (Contractor Handled)" />
+            <input type="text" id="permitAuthority" value="City / County Building Department (Contractor Handled)" oninput="onDataChanged()" />
           </div>
         </div>
 
@@ -268,7 +280,7 @@
               <div style="display:flex; align-items:center; gap:6px; margin:4px 0;">
                 <input type="number" id="depPct" value="30" min="0" max="100" style="width:65px; padding:4px 8px; font-size:12px;" oninput="calculateEstimate()" />
                 <span style="font-size:12px; font-weight:700;">% =</span>
-                <span id="depositAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary); font-size:14px;">$0.00</span>
+                <span id="depositAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--green); font-size:14px;">$13,699.20</span>
               </div>
               <span style="font-size:11px; color:var(--text-muted);">Due upon contract signing</span>
             </div>
@@ -277,18 +289,18 @@
               <div style="display:flex; align-items:center; gap:6px; margin:4px 0;">
                 <input type="number" id="roughPct" value="40" min="0" max="100" style="width:65px; padding:4px 8px; font-size:12px;" oninput="calculateEstimate()" />
                 <span style="font-size:12px; font-weight:700;">% =</span>
-                <span id="roughAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary); font-size:14px;">$0.00</span>
+                <span id="roughAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--green); font-size:14px;">$18,265.60</span>
               </div>
-              <span style="font-size:11px; color:var(--text-muted);">Due upon framing inspection</span>
+              <span style="font-size:11px; color:var(--text-muted);">Due upon rough inspection pass</span>
             </div>
             <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--steel-border);">
               <strong>3. Final Retainage:</strong><br>
               <div style="display:flex; align-items:center; gap:6px; margin:4px 0;">
                 <input type="number" id="finalPct" value="30" min="0" max="100" style="width:65px; padding:4px 8px; font-size:12px;" oninput="calculateEstimate()" />
                 <span style="font-size:12px; font-weight:700;">% =</span>
-                <span id="finalAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary); font-size:14px;">$0.00</span>
+                <span id="finalAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--green); font-size:14px;">$13,699.20</span>
               </div>
-              <span style="font-size:11px; color:var(--text-muted);">Due upon final punch-list</span>
+              <span style="font-size:11px; color:var(--text-muted);">Due upon final punch-list signoff</span>
             </div>
           </div>
         </div>
@@ -300,49 +312,52 @@
         
         <div style="margin-bottom: 16px;">
           <label>Contractor Executive Summary &amp; Wrap-Up Notes to Customer</label>
-          <textarea id="wrapUpNotes" rows="4" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:12px; font-family:var(--font); font-size:13px; line-height:1.6; outline:none; color:var(--text);">Thank you for the opportunity to estimate your project. Our proposal covers complete turnkey delivery under 2026 CSI MasterFormat trade standards. All work is performed by licensed tradesmen and backed by our written 2-year structural workmanship warranty. Daily jobsite cleanup and debris hauling are included in full. We look forward to building for you.</textarea>
+          <textarea id="wrapUpNotes" rows="4" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:12px; font-family:var(--font); font-size:13px; line-height:1.6; outline:none; color:var(--text);" oninput="onDataChanged()">Thank you for the opportunity to estimate your project. Our proposal covers complete turnkey delivery under 2026 CSI MasterFormat trade standards. All work is performed by licensed tradesmen and backed by our written 2-year structural workmanship warranty. Daily jobsite cleanup and debris hauling are included in full. We look forward to building for you.</textarea>
         </div>
 
         <div class="grid">
           <div>
             <label>Standard Scope Inclusions</label>
-            <textarea id="inclusions" rows="3" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:10px; font-family:var(--font); font-size:12px; outline:none; color:var(--text);">• Complete building permit acquisition and municipality filings
+            <textarea id="inclusions" rows="3" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:10px; font-family:var(--font); font-size:12px; outline:none; color:var(--text);" oninput="onDataChanged()">• Complete building permit acquisition and municipality filings
 • On-site waste dumpster, daily magnetic sweep, and final debris disposal
 • All architectural blueprints and municipal inspection coordination</textarea>
           </div>
           <div>
             <label>Standard Scope Exclusions</label>
-            <textarea id="exclusions" rows="3" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:10px; font-family:var(--font); font-size:12px; outline:none; color:var(--text);">• Concealed sub-surface bedrock or underground utility relocation
+            <textarea id="exclusions" rows="3" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:10px; font-family:var(--font); font-size:12px; outline:none; color:var(--text);" oninput="onDataChanged()">• Concealed sub-surface bedrock or underground utility relocation
 • Unforeseen water damage/rot remediation behind existing walls (requires Change Order)
 • Owner-supplied decorative fixtures and appliances</textarea>
           </div>
         </div>
       </div>
 
+      <!-- Summary Box with True Gross Margin & Markup Clarification -->
       <div class="summary-box">
         <div class="summary-row">
           <span>Total Direct Trade Costs:</span>
-          <span id="directCosts" style="font-family:var(--font-mono); font-weight:700;">$0.00</span>
+          <span id="directCosts" style="font-family:var(--font-mono); font-weight:700;">$29,685.00</span>
         </div>
         <div class="summary-row">
-          <span>10% Material &amp; Inflation Contingency:</span>
-          <span id="contingencyCost" style="font-family:var(--font-mono); font-weight:700;">$0.00</span>
+          <span><span id="contingencyLabel">10.0%</span> Material &amp; Inflation Contingency:</span>
+          <span id="contingencyCost" style="font-family:var(--font-mono); font-weight:700;">$2,968.50</span>
         </div>
         <div class="summary-row">
-          <span>Target Contractor Gross Margin (<span id="marginLabel">28.5%</span>):</span>
-          <span id="marginAmount" style="font-family:var(--font-mono); font-weight:700;">$0.00</span>
+          <div>
+            <span>Target Contractor Gross Margin (<span id="marginLabel">28.5%</span>):</span><br>
+            <span style="font-size:11px; color:#94a3b8;">Effective Markup: <span id="markupLabel">+39.86%</span> (Calculated as Cost ÷ [1 − Margin])</span>
+          </div>
+          <span id="marginAmount" style="font-family:var(--font-mono); font-weight:700; font-size:16px;">$13,010.50</span>
         </div>
         <div class="summary-row total">
           <span>Grand Total Binding Proposal:</span>
-          <span id="grandTotal">$0.00</span>
+          <span id="grandTotal">$45,664.00</span>
         </div>
       </div>
 
       <div class="card" style="margin-top:24px; font-size:13px; color:var(--text-muted); line-height:1.6;">
-        <strong>LEGAL STATUTORY PROPOSAL CLAUSE:</strong> This proposal is valid for thirty (30) days from the issue date. All trade allowances reflect 2026 regional supplier pricing. Any alterations involving extra costs will be executed only upon signed written change orders prior to work commencement.
+        <strong>LEGAL STATUTORY PROPOSAL CLAUSE:</strong> This proposal is valid for thirty (30) days from the issue date. All trade allowances reflect 2026 regional supplier pricing baselines. Any alterations involving extra costs will be executed only upon signed written change orders prior to work commencement.
       </div>
 
-      
       <!-- 5. Formal Client Acceptance & Execution Signatures -->
       <div class="card" style="margin-top:24px;">
         <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">5. Binding Proposal Acceptance &amp; Signatures</h2>
@@ -373,8 +388,8 @@
     <div style="background:#fff; border-radius:16px; max-width:800px; width:100%; max-height:85vh; overflow-y:auto; padding:28px; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:16px; margin-bottom:20px;">
         <div>
-          <h3 style="font-size:18px; font-weight:800; color:#0f172a;">2026 CSI MasterFormat Rate Schedule</h3>
-          <p style="font-size:12px; color:#64748b;">National &amp; Regional Supplier Baselines (100% Customizable in Calculator)</p>
+          <h3 style="font-size:18px; font-weight:800; color:#0f172a;">2026 CSI MasterFormat Benchmark Rate Schedule</h3>
+          <p style="font-size:12px; color:#64748b;">National Baseline &amp; Regional Supplier Baselines (100% Customizable in Calculator)</p>
         </div>
         <button type="button" style="background:#f1f5f9; border:none; padding:8px 14px; border-radius:8px; font-weight:700; cursor:pointer;" onclick="closeMasterList()">✕ Close</button>
       </div>
@@ -424,16 +439,30 @@
       "div_26": { name: "Div 26: Electrical & Subpanels", rate: 145.00, defaultQty: 60 }
     };
 
-    let tradeRows = [
-      { trade: "div_02", rate: 650.00, qty: 4 },
-      { trade: "div_03", rate: 185.00, qty: 35 },
-      { trade: "div_06", rate: 18.50, qty: 420 },
-      { trade: "div_22", rate: 92.00, qty: 45 },
-      { trade: "div_26", rate: 145.00, qty: 60 }
+    const DEFAULT_TRADE_ROWS = [
+      { trade: "div_02", rate: 650.00, qty: 4, notes: "Site prep, dumpster & initial demo labor" },
+      { trade: "div_03", rate: 185.00, qty: 35, notes: "4,000 PSI commercial pad mix + rebar reinforcement" },
+      { trade: "div_06", rate: 18.50, qty: 420, notes: "20-gauge steel studs + 1/2-inch Type X drywall" },
+      { trade: "div_22", rate: 92.00, qty: 45, notes: "Commercial rough-in, PEX supply & drain lines" },
+      { trade: "div_26", rate: 145.00, qty: 60, notes: "200A distribution subpanel & commercial circuits" }
     ];
+
+    let tradeRows = JSON.parse(JSON.stringify(DEFAULT_TRADE_ROWS));
+
+    // Poka-Yoke: Sync contractor & client names live to Section 5 signatures
+    function syncPartyNames() {
+      const cName = (document.getElementById('contractorName')?.value || '').trim() || 'Contractor Authorized Rep';
+      const clName = (document.getElementById('clientName')?.value || '').trim() || 'Client / Property Owner';
+      const sigC = document.getElementById('sigContractorName');
+      const sigCl = document.getElementById('sigClientName');
+      if (sigC) sigC.textContent = cName;
+      if (sigCl) sigCl.textContent = clName;
+      autoSave();
+    }
 
     function renderRows() {
       const container = document.getElementById('trade-rows-container');
+      if (!container) return;
       container.innerHTML = '';
       
       tradeRows.forEach((row, idx) => {
@@ -464,7 +493,7 @@
             </div>
           </div>
           <div style="grid-column: 1 / -1; margin-top: -4px; margin-bottom: 6px;">
-            <input type="text" style="font-size: 12px; font-weight: 500; color: #475569; background: #fff; padding: 6px 12px; border: 1px dashed #cbd5e1;" placeholder="📝 Item notes / specs (e.g. 4000 PSI mix with fibermesh; includes pump truck; excludes patio)" value="${row.notes || ''}" oninput="onNotesChange(${idx}, this.value)" />
+            <input type="text" style="font-size: 12px; font-weight: 500; color: #475569; background: #fff; padding: 6px 12px; border: 1px dashed #cbd5e1;" placeholder="📝 Item notes / specs (e.g., 4000 PSI mix with fibermesh; includes pump truck)" value="${row.notes || ''}" oninput="onNotesChange(${idx}, this.value)" />
           </div>
         `;
         container.appendChild(div);
@@ -477,32 +506,37 @@
       tradeRows[idx].trade = newTradeKey;
       tradeRows[idx].rate = MASTER_TRADES[newTradeKey].rate;
       renderRows();
+      autoSave();
     }
 
     function onRateChange(idx, val) {
       tradeRows[idx].rate = Math.max(0, parseFloat(val) || 0);
       renderRows();
+      autoSave();
     }
 
-    
     function onNotesChange(idx, val) {
       tradeRows[idx].notes = val;
+      autoSave();
     }
 
     function onQtyChange(idx, val) {
       tradeRows[idx].qty = Math.max(0, parseFloat(val) || 0);
       renderRows();
+      autoSave();
     }
 
     function addTradeRow() {
-      tradeRows.push({ trade: "div_09", rate: 58.00, qty: 20 });
+      tradeRows.push({ trade: "div_09", rate: 58.00, qty: 20, notes: "Interior drywall finishing & commercial coat" });
       renderRows();
+      autoSave();
     }
 
     function removeTradeRow(idx) {
       if (tradeRows.length <= 1) return;
       tradeRows.splice(idx, 1);
       renderRows();
+      autoSave();
     }
 
     function calculateEstimate() {
@@ -511,14 +545,21 @@
         directCents += Math.round(r.rate * r.qty * 100);
       });
 
-      // Auditor Fix 3: Editable Contingency percentage
-      const contPct = Math.max(0, parseFloat(document.getElementById('contingencyPct')?.value || 10)) / 100;
-      const contingencyCents = Math.round(directCents * contPct);
+      // Item 3: Editable Contingency percentage & dynamic summary label
+      const contPctRaw = parseFloat(document.getElementById('contingencyPct')?.value);
+      const contPct = isNaN(contPctRaw) ? 10.0 : Math.max(0, Math.min(50, contPctRaw));
+      const contLabel = document.getElementById('contingencyLabel');
+      if (contLabel) contLabel.textContent = contPct.toFixed(1) + '%';
+
+      const contingencyCents = Math.round(directCents * (contPct / 100));
       const totalBaseCostCents = directCents + contingencyCents;
 
-      // Auditor Fix 2: True Contractor Gross Margin Calculation: Total = Cost / (1 - Margin)
-      const marginPct = Math.max(0, Math.min(95, parseFloat(document.getElementById('margin').value) || 0));
-      document.getElementById('marginLabel').textContent = marginPct.toFixed(1) + '%';
+      // Item 2: True Contractor Gross Margin: Total = Cost ÷ (1 − Margin)
+      // Effective Markup = (Total − Cost) ÷ Cost
+      const marginPctRaw = parseFloat(document.getElementById('margin')?.value);
+      const marginPct = isNaN(marginPctRaw) ? 28.5 : Math.max(0, Math.min(95, marginPctRaw));
+      const marginLabel = document.getElementById('marginLabel');
+      if (marginLabel) marginLabel.textContent = marginPct.toFixed(1) + '%';
       
       const marginDecimal = marginPct / 100;
       let grandTotalCents = totalBaseCostCents;
@@ -529,20 +570,20 @@
         marginCents = grandTotalCents - totalBaseCostCents;
       }
 
-      // Auditor Fix 1: Dynamically sync Section 1 names to Section 5 signatures
-      const cName = document.getElementById('contractorName')?.value || 'Contractor';
-      const clName = document.getElementById('clientName')?.value || 'Client';
-      const sigC = document.getElementById('sigContractorName');
-      const sigCl = document.getElementById('sigClientName');
-      if (sigC) sigC.textContent = cName;
-      if (sigCl) sigCl.textContent = clName;
+      // Calculate and display effective markup percentage
+      const effectiveMarkup = totalBaseCostCents > 0 ? ((marginCents / totalBaseCostCents) * 100) : 0;
+      const markupLabel = document.getElementById('markupLabel');
+      if (markupLabel) markupLabel.textContent = '+' + effectiveMarkup.toFixed(2) + '%';
+
+      // Item 1: Sync party names
+      syncPartyNames();
 
       document.getElementById('directCosts').textContent = '$' + (directCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('contingencyCost').textContent = '$' + (contingencyCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('marginAmount').textContent = '$' + (marginCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('grandTotal').textContent = '$' + (grandTotalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-      // Dynamic milestone payment calculation from user-editable inputs
+      // Dynamic milestone payment calculation
       const depPct = Math.max(0, parseFloat(document.getElementById('depPct')?.value || 30)) / 100;
       const roughPct = Math.max(0, parseFloat(document.getElementById('roughPct')?.value || 40)) / 100;
       const finalPct = Math.max(0, parseFloat(document.getElementById('finalPct')?.value || 30)) / 100;
@@ -559,6 +600,146 @@
       if (finalElem) finalElem.textContent = '$' + (finalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function onDataChanged() {
+      autoSave();
+    }
+
+    // Item 4: LocalStorage Auto-Save, Auto-Restore & CSV Export
+    function autoSave() {
+      try {
+        const data = {
+          projTitle: document.getElementById('projTitle')?.value,
+          siteAddress: document.getElementById('siteAddress')?.value,
+          contractorName: document.getElementById('contractorName')?.value,
+          licenseNum: document.getElementById('licenseNum')?.value,
+          clientName: document.getElementById('clientName')?.value,
+          clientContact: document.getElementById('clientContact')?.value,
+          bidDate: document.getElementById('bidDate')?.value,
+          margin: document.getElementById('margin')?.value,
+          contingencyPct: document.getElementById('contingencyPct')?.value,
+          startDate: document.getElementById('startDate')?.value,
+          duration: document.getElementById('duration')?.value,
+          workHours: document.getElementById('workHours')?.value,
+          permitAuthority: document.getElementById('permitAuthority')?.value,
+          depPct: document.getElementById('depPct')?.value,
+          roughPct: document.getElementById('roughPct')?.value,
+          finalPct: document.getElementById('finalPct')?.value,
+          wrapUpNotes: document.getElementById('wrapUpNotes')?.value,
+          inclusions: document.getElementById('inclusions')?.value,
+          exclusions: document.getElementById('exclusions')?.value,
+          tradeRows: tradeRows,
+          timestamp: Date.now()
+        };
+        localStorage.setItem('gc_bid_draft', JSON.stringify(data));
+        const status = document.getElementById('saveStatus');
+        if (status) {
+          status.textContent = '● Draft Auto-Saved';
+          status.style.color = '#059669';
+          status.style.background = '#ecfdf5';
+          status.style.borderColor = '#a7f3d0';
+        }
+      } catch (err) {
+        console.warn('LocalStorage save failed:', err);
+      }
+    }
+
+    function manualSaveDraft() {
+      autoSave();
+      alert('✅ Bid proposal draft successfully saved to local browser storage!');
+    }
+
+    function loadSavedDraft() {
+      try {
+        const saved = localStorage.getItem('gc_bid_draft');
+        if (!saved) return false;
+        const data = JSON.parse(saved);
+        if (!data || typeof data !== 'object') return false;
+
+        const setVal = (id, val) => {
+          const el = document.getElementById(id);
+          if (el && val !== undefined) el.value = val;
+        };
+
+        setVal('projTitle', data.projTitle);
+        setVal('siteAddress', data.siteAddress);
+        setVal('contractorName', data.contractorName);
+        setVal('licenseNum', data.licenseNum);
+        setVal('clientName', data.clientName);
+        setVal('clientContact', data.clientContact);
+        setVal('bidDate', data.bidDate);
+        setVal('margin', data.margin);
+        setVal('contingencyPct', data.contingencyPct);
+        setVal('startDate', data.startDate);
+        setVal('duration', data.duration);
+        setVal('workHours', data.workHours);
+        setVal('permitAuthority', data.permitAuthority);
+        setVal('depPct', data.depPct);
+        setVal('roughPct', data.roughPct);
+        setVal('finalPct', data.finalPct);
+        setVal('wrapUpNotes', data.wrapUpNotes);
+        setVal('inclusions', data.inclusions);
+        setVal('exclusions', data.exclusions);
+
+        if (Array.isArray(data.tradeRows) && data.tradeRows.length > 0) {
+          tradeRows = data.tradeRows;
+        }
+
+        const status = document.getElementById('saveStatus');
+        if (status) {
+          status.textContent = '✓ Draft Restored';
+          status.style.color = '#2563eb';
+          status.style.background = '#eff6ff';
+          status.style.borderColor = '#bfdbfe';
+        }
+        return true;
+      } catch (err) {
+        console.error('Failed to restore draft from LocalStorage:', err);
+        return false;
+      }
+    }
+
+    function resetForm() {
+      if (confirm('Reset bid calculator to standard baseline benchmarks? This will clear your saved draft.')) {
+        localStorage.removeItem('gc_bid_draft');
+        location.reload();
+      }
+    }
+
+    function exportCsv() {
+      let csv = 'GC & Subcontractor Bid Engine - Estimate Takeoff\n';
+      csv += 'Project Title: "' + (document.getElementById('projTitle')?.value || '').replace(/"/g, '""') + '"\n';
+      csv += 'Job Site Address: "' + (document.getElementById('siteAddress')?.value || '').replace(/"/g, '""') + '"\n';
+      csv += 'General Contractor: "' + (document.getElementById('contractorName')?.value || '').replace(/"/g, '""') + '"\n';
+      csv += 'Client / Property Owner: "' + (document.getElementById('clientName')?.value || '').replace(/"/g, '""') + '"\n\n';
+      csv += 'CSI Division,Trade Description,Unit Rate ($),Quantity,Subtotal ($),Line Notes\n';
+      
+      tradeRows.forEach(r => {
+        const t = MASTER_TRADES[r.trade] || {};
+        const sub = (r.rate * r.qty).toFixed(2);
+        csv += `"${(t.name || r.trade).replace(/"/g, '""')}","${r.rate}","${r.qty}","${sub}","${(r.notes || '').replace(/"/g, '""')}"\n`;
+      });
+
+      const direct = document.getElementById('directCosts')?.textContent || '$0.00';
+      const cont = document.getElementById('contingencyCost')?.textContent || '$0.00';
+      const margin = document.getElementById('marginAmount')?.textContent || '$0.00';
+      const grand = document.getElementById('grandTotal')?.textContent || '$0.00';
+
+      csv += '\nSUMMARY BREAKDOWN\n';
+      csv += 'Total Direct Costs,' + direct + '\n';
+      csv += 'Contingency Reserve (' + (document.getElementById('contingencyLabel')?.textContent || '10%') + '),' + cont + '\n';
+      csv += 'Target Contractor Gross Margin (' + (document.getElementById('marginLabel')?.textContent || '28.5%') + '),' + margin + '\n';
+      csv += 'Grand Total Binding Proposal,' + grand + '\n';
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bid_takeoff_estimate_' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
     function openMasterList() {
       document.getElementById('master-modal').style.display = 'flex';
     }
@@ -566,50 +747,12 @@
       document.getElementById('master-modal').style.display = 'none';
     }
 
-    
-    // Auditor Fix 4: LocalStorage Auto-Save, Reset & CSV Export
-    function saveDraft() {
-      const data = {
-        projTitle: document.getElementById('projTitle').value,
-        siteAddress: document.getElementById('siteAddress').value,
-        contractorName: document.getElementById('contractorName').value,
-        licenseNum: document.getElementById('licenseNum').value,
-        clientName: document.getElementById('clientName').value,
-        clientContact: document.getElementById('clientContact').value,
-        margin: document.getElementById('margin').value,
-        contingencyPct: document.getElementById('contingencyPct').value,
-        tradeRows: tradeRows
-      };
-      localStorage.setItem('gc_bid_draft', JSON.stringify(data));
-      alert('✅ Bid proposal draft saved to browser storage!');
-    }
-
-    function resetForm() {
-      if (confirm('Reset bid calculator to default sample values?')) {
-        localStorage.removeItem('gc_bid_draft');
-        location.reload();
-      }
-    }
-
-    function exportCsv() {
-      let csv = 'CSI Division,Trade Description,Rate ($),Quantity,Subtotal ($),Line Notes
-';
-      tradeRows.forEach(r => {
-        const t = MASTER_TRADES[r.trade] || {};
-        const sub = (r.rate * r.qty).toFixed(2);
-        csv += `"${t.name || r.trade}","${r.rate}","${r.qty}","${sub}","${r.notes || ''}"
-`;
-      });
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'bid_takeoff_estimate.csv';
-      a.click();
-    }
-
-    // Initial render
-    renderRows();
+    // Startup Initialization: Try restore from localStorage, else render default rows
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedDraft();
+      renderRows();
+      syncPartyNames();
+    });
   </script>
 </body>
 </html>
