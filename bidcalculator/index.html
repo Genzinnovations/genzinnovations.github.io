@@ -238,13 +238,27 @@
             <label>Proposal Date &amp; 30-Day Expiration</label>
             <input type="text" id="bidDate" value="December 18, 2026 (Valid through Jan 17, 2027)" oninput="onDataChanged()" />
           </div>
-          <div class="estimator-only">
-            <label>Target True Gross Margin (%) <span style="font-size:9px; color:var(--amber); font-weight:800;">[INTERNAL]</span></label>
-            <input type="number" id="margin" value="28.5" min="0" max="95" step="0.5" oninput="calculateEstimate()" />
-          </div>
-          <div class="estimator-only">
-            <label>Material &amp; Inflation Contingency (%) <span style="font-size:9px; color:var(--amber); font-weight:800;">[INTERNAL]</span></label>
-            <input type="number" id="contingencyPct" value="10.0" min="0" max="50" step="0.5" oninput="calculateEstimate()" />
+        </div>
+
+        <!-- Internal Contractor Pricing Lock (Private - Never on Client Proposal) -->
+        <div class="no-print" style="margin-top:16px; background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid var(--amber); border-radius:8px; padding:16px;">
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--amber); letter-spacing:0.5px; margin-bottom:10px;">🔒 Contractor Internal Costing &amp; Profit Lock (Private — Hidden from Customer)</div>
+          <div class="grid" style="margin-bottom:0;">
+            <div>
+              <label>Target Gross Profit Margin (%)</label>
+              <input type="number" id="margin" value="28.5" min="0" max="95" step="0.5" oninput="calculateEstimate()" />
+              <span style="font-size:11px; color:var(--text-muted);">Effective Markup: <strong id="markupLabel">+39.86%</strong></span>
+            </div>
+            <div>
+              <label>Material &amp; Inflation Risk Contingency (%)</label>
+              <input type="number" id="contingencyPct" value="10.0" min="0" max="50" step="0.5" oninput="calculateEstimate()" />
+              <span style="font-size:11px; color:var(--text-muted);">Internal Reserve: <strong id="contingencyCost">$2,968.50</strong></span>
+            </div>
+            <div>
+              <label>Internal Gross Profit Dollars</label>
+              <div id="marginAmount" style="font-family:var(--font-mono); font-size:18px; font-weight:800; color:var(--green); padding-top:8px;">$13,010.50</div>
+              <span style="font-size:11px; color:var(--text-muted);">Total Net Margin</span>
+            </div>
           </div>
         </div>
       </div>
@@ -360,22 +374,11 @@
       <!-- Summary Box with True Gross Margin & Markup Clarification -->
       <div class="summary-box">
         <div class="summary-row">
-          <span>Total Direct Trade Costs:</span>
+          <span>Total Trade Scope &amp; Direct Costs:</span>
           <span id="directCosts" style="font-family:var(--font-mono); font-weight:700;">$29,685.00</span>
         </div>
-        <div class="summary-row">
-          <span class="estimator-only"><span id="contingencyLabel">10.0%</span> Material &amp; Inflation Contingency:</span>
-          <span id="contingencyCost" style="font-family:var(--font-mono); font-weight:700;">$2,968.50</span>
-        </div>
-        <div class="summary-row">
-          <div>
-            <span>Target Contractor Gross Margin (<span id="marginLabel">28.5%</span>):</span><br>
-            <span style="font-size:11px; color:#94a3b8;">Effective Markup: <span id="markupLabel">+39.86%</span> (Calculated as Cost ÷ [1 − Margin])</span>
-          </div>
-          <span id="marginAmount" style="font-family:var(--font-mono); font-weight:700; font-size:16px;">$13,010.50</span>
-        </div>
         <div class="summary-row total">
-          <span>Grand Total Binding Proposal:</span>
+          <span>Grand Total Turnkey Proposal:</span>
           <span id="grandTotal">$45,664.00</span>
         </div>
       </div>
