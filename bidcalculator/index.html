@@ -273,7 +273,10 @@
         </div>
 
         <div style="margin-top: 16px; background: var(--steel-light); border-radius: 8px; padding: 16px;">
-          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;">Milestone Payment Structure</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted);">Milestone Payment Structure</div>
+            <div id="milestoneBalance" style="font-size:12px; font-weight:700; color:#059669; padding:2px 8px; border-radius:4px; background:#ecfdf5; border:1px solid #a7f3d0;">✓ Total Allocated: 100% (Balanced)</div>
+          </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 13px;">
             <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--steel-border);">
               <strong>1. Mobilization Deposit:</strong><br>
@@ -460,6 +463,16 @@
       autoSave();
     }
 
+    function updateRowSubtotal(idx) {
+      const row = tradeRows[idx];
+      if (!row) return;
+      const subtotalElem = document.getElementById('subtotal_' + idx);
+      if (subtotalElem) {
+        const sub = (row.rate * row.qty).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        subtotalElem.textContent = '$' + sub;
+      }
+    }
+
     function renderRows() {
       const container = document.getElementById('trade-rows-container');
       if (!container) return;
@@ -468,6 +481,7 @@
       tradeRows.forEach((row, idx) => {
         const div = document.createElement('div');
         div.className = 'trade-row';
+        div.id = 'trade_row_' + idx;
 
         let options = '';
         for (const [k, v] of Object.entries(MASTER_TRADES)) {
@@ -479,21 +493,21 @@
         div.innerHTML = `
           <div style="grid-column: 1 / -1; display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr auto; gap: 12px; align-items: center;">
             <div>
-              <select onchange="onTradeChange(${idx}, this.value)">${options}</select>
+              <select id="trade_select_${idx}" onchange="onTradeChange(${idx}, this.value)">${options}</select>
             </div>
             <div>
-              <input type="number" step="0.5" value="${row.rate}" oninput="onRateChange(${idx}, this.value)" />
+              <input type="number" id="rate_input_${idx}" step="0.5" value="${row.rate}" oninput="onRateChange(${idx}, this.value)" />
             </div>
             <div>
-              <input type="number" step="1" value="${row.qty}" oninput="onQtyChange(${idx}, this.value)" />
+              <input type="number" id="qty_input_${idx}" step="1" value="${row.qty}" oninput="onQtyChange(${idx}, this.value)" />
             </div>
-            <div style="text-align:right; font-family:var(--font-mono); font-weight:700;">$${subtotal}</div>
+            <div id="subtotal_${idx}" style="text-align:right; font-family:var(--font-mono); font-weight:700;">$${subtotal}</div>
             <div class="no-print">
               <button type="button" class="btn-del" onclick="removeTradeRow(${idx})" title="Remove Trade">✕</button>
             </div>
           </div>
           <div style="grid-column: 1 / -1; margin-top: -4px; margin-bottom: 6px;">
-            <input type="text" style="font-size: 12px; font-weight: 500; color: #475569; background: #fff; padding: 6px 12px; border: 1px dashed #cbd5e1;" placeholder="📝 Item notes / specs (e.g., 4000 PSI mix with fibermesh; includes pump truck)" value="${row.notes || ''}" oninput="onNotesChange(${idx}, this.value)" />
+            <input type="text" id="notes_input_${idx}" style="font-size: 12px; font-weight: 500; color: #475569; background: #fff; padding: 6px 12px; border: 1px dashed #cbd5e1;" placeholder="📝 Item notes / specs (e.g., 4000 PSI mix with fibermesh; includes pump truck)" value="${row.notes || ''}" oninput="onNotesChange(${idx}, this.value)" />
           </div>
         `;
         container.appendChild(div);
@@ -503,39 +517,62 @@
     }
 
     function onTradeChange(idx, newTradeKey) {
+      if (!tradeRows[idx]) return;
       tradeRows[idx].trade = newTradeKey;
       tradeRows[idx].rate = MASTER_TRADES[newTradeKey].rate;
-      renderRows();
+      const rateInput = document.getElementById('rate_input_' + idx);
+      if (rateInput) rateInput.value = tradeRows[idx].rate;
+      updateRowSubtotal(idx);
+      calculateEstimate();
       autoSave();
     }
 
+    // Poka-Yoke: Update in-place to NEVER destroy input element or lose cursor focus
     function onRateChange(idx, val) {
+      if (!tradeRows[idx]) return;
       tradeRows[idx].rate = Math.max(0, parseFloat(val) || 0);
-      renderRows();
+      updateRowSubtotal(idx);
+      calculateEstimate();
       autoSave();
     }
 
     function onNotesChange(idx, val) {
+      if (!tradeRows[idx]) return;
       tradeRows[idx].notes = val;
       autoSave();
     }
 
     function onQtyChange(idx, val) {
+      if (!tradeRows[idx]) return;
       tradeRows[idx].qty = Math.max(0, parseFloat(val) || 0);
-      renderRows();
+      updateRowSubtotal(idx);
+      calculateEstimate();
       autoSave();
     }
 
     function addTradeRow() {
-      tradeRows.push({ trade: "div_09", rate: 58.00, qty: 20, notes: "Interior drywall finishing & commercial coat" });
+      const newTrade = { trade: "div_09", rate: 58.00, qty: 20, notes: "Interior drywall finishing & commercial coat" };
+      tradeRows.push(newTrade);
       renderRows();
+      calculateEstimate();
       autoSave();
+      
+      // Auto-focus the quantity field of the newly added row
+      setTimeout(() => {
+        const lastIdx = tradeRows.length - 1;
+        const newQtyInput = document.getElementById('qty_input_' + lastIdx);
+        if (newQtyInput) {
+          newQtyInput.focus();
+          newQtyInput.select();
+        }
+      }, 50);
     }
 
     function removeTradeRow(idx) {
       if (tradeRows.length <= 1) return;
       tradeRows.splice(idx, 1);
       renderRows();
+      calculateEstimate();
       autoSave();
     }
 
@@ -583,14 +620,15 @@
       document.getElementById('marginAmount').textContent = '$' + (marginCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('grandTotal').textContent = '$' + (grandTotalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-      // Dynamic milestone payment calculation
-      const depPct = Math.max(0, parseFloat(document.getElementById('depPct')?.value || 30)) / 100;
-      const roughPct = Math.max(0, parseFloat(document.getElementById('roughPct')?.value || 40)) / 100;
-      const finalPct = Math.max(0, parseFloat(document.getElementById('finalPct')?.value || 30)) / 100;
+      // Dynamic milestone payment calculation & balance validation
+      const depPct = Math.max(0, parseFloat(document.getElementById('depPct')?.value || 0));
+      const roughPct = Math.max(0, parseFloat(document.getElementById('roughPct')?.value || 0));
+      const finalPct = Math.max(0, parseFloat(document.getElementById('finalPct')?.value || 0));
+      const totalPct = depPct + roughPct + finalPct;
 
-      const depCents = Math.round(grandTotalCents * depPct);
-      const roughCents = Math.round(grandTotalCents * roughPct);
-      const finalCents = Math.round(grandTotalCents * finalPct);
+      const depCents = Math.round(grandTotalCents * (depPct / 100));
+      const roughCents = Math.round(grandTotalCents * (roughPct / 100));
+      const finalCents = Math.round(grandTotalCents * (finalPct / 100));
       
       const depElem = document.getElementById('depositAmt');
       const roughElem = document.getElementById('roughAmt');
@@ -598,6 +636,21 @@
       if (depElem) depElem.textContent = '$' + (depCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       if (roughElem) roughElem.textContent = '$' + (roughCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       if (finalElem) finalElem.textContent = '$' + (finalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const balElem = document.getElementById('milestoneBalance');
+      if (balElem) {
+        if (Math.abs(totalPct - 100) < 0.01) {
+          balElem.textContent = '✓ Total Allocated: 100% (Balanced)';
+          balElem.style.color = '#059669';
+          balElem.style.background = '#ecfdf5';
+          balElem.style.borderColor = '#a7f3d0';
+        } else {
+          balElem.textContent = '⚠️ Total Allocated: ' + totalPct.toFixed(1) + '% (Must Equal 100%)';
+          balElem.style.color = '#dc2626';
+          balElem.style.background = '#fef2f2';
+          balElem.style.borderColor = '#fecaca';
+        }
+      }
     }
 
     function onDataChanged() {
