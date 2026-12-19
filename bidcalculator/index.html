@@ -364,7 +364,14 @@
       <!-- 5. Formal Client Acceptance & Execution Signatures -->
       <div class="card" style="margin-top:24px;">
         <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">5. Binding Proposal Acceptance &amp; Signatures</h2>
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:20px;">By signing below, Client accepts the specifications, scope inclusions, timeline, and milestone payment schedule as a binding contract.</p>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">By signing below, Client accepts the specifications, scope inclusions, timeline, and milestone payment schedule as a binding contract.</p>
+
+        <div style="margin-bottom: 20px;">
+          <label>Special Jobsite Notes &amp; Contractor Stipulations</label>
+          <textarea id="contractorBottomNotes" rows="3" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:10px; font-family:var(--font); font-size:12px; outline:none; color:var(--text); line-height:1.5;" placeholder="Enter any project-specific stipulations (e.g., Work commences upon deposit receipt. Jobsite power & water provided by Owner.)" oninput="onDataChanged()">• Work commences within 10 days of deposit clearance.
+• Continuous jobsite electrical power and water access to be provided by Property Owner.
+• Any owner-requested additions or concealed structural remediations will be executed via signed Change Order only.</textarea>
+        </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px; padding-top:12px;">
           <div>
@@ -680,6 +687,7 @@
           wrapUpNotes: document.getElementById('wrapUpNotes')?.value,
           inclusions: document.getElementById('inclusions')?.value,
           exclusions: document.getElementById('exclusions')?.value,
+          contractorBottomNotes: document.getElementById('contractorBottomNotes')?.value,
           tradeRows: tradeRows,
           timestamp: Date.now()
         };
@@ -732,6 +740,7 @@
         setVal('wrapUpNotes', data.wrapUpNotes);
         setVal('inclusions', data.inclusions);
         setVal('exclusions', data.exclusions);
+        setVal('contractorBottomNotes', data.contractorBottomNotes);
 
         if (Array.isArray(data.tradeRows) && data.tradeRows.length > 0) {
           tradeRows = data.tradeRows;
