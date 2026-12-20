@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Johanna's Cafe | Authentic Puerto Rican Cuisine | Milwaukee, WI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --terracotta: #c2410c;
+      --terracotta-dark: #9a3412;
+      --amber: #f59e0b;
+      --amber-light: #fef3c7;
+      --sand: #faf7f2;
+      --card-bg: #ffffff;
+      --text-main: #1c1917;
+      --text-muted: #78716c;
+      --border: #e7e5e4;
+      --ocean: #0369a1;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--sand);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    /* Top Bar */
+    .top-bar {
+      background: var(--terracotta-dark);
+      color: #fff;
+      font-size: 13px;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+    }
+    .top-bar a { color: #fed7aa; text-decoration: none; font-weight: 700; }
+    
+    /* Header */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .nav-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      background: var(--terracotta);
+      color: #ffffff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(194, 65, 12, 0.25);
+    }
+    .brand-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text-main);
+    }
+    .brand-text span {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--terracotta);
+      font-weight: 700;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--terracotta); }
+    .btn-call {
+      background: var(--terracotta);
+      color: #ffffff !important;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700 !important;
+      box-shadow: 0 4px 12px rgba(194, 65, 12, 0.2);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .btn-call:hover {
+      background: var(--terracotta-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, #1c1917, #44403c);
+      color: #ffffff;
+      padding: 80px 24px 90px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at center, rgba(194, 65, 12, 0.35) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-content {
+      position: relative;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 20px;
+    }
+    .hero h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 18px;
+      color: #ffffff;
+    }
+    .hero p {
+      font-size: 18px;
+      color: #d6d3d1;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--amber);
+      color: #1c1917;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 15px;
+      transition: all 0.2s;
+    }
+    .btn-primary:hover { background: #d97706; transform: translateY(-2px); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 15px;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* Highlights Ribbon */
+    .ribbon {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 24px;
+    }
+    .ribbon-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      text-align: center;
+    }
+    .ribbon-item h4 { font-size: 16px; font-weight: 800; color: var(--terracotta); margin-bottom: 4px; }
+    .ribbon-item p { font-size: 13px; color: var(--text-muted); }
+
+    /* Menu Section */
+    .menu-section {
+      max-width: 1100px;
+      margin: 60px auto;
+      padding: 0 24px;
+    }
+    .section-title {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .section-title span {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--terracotta);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .section-title h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 6px;
+    }
+
+    /* Menu Category Tabs */
+    .menu-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 10px 20px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--terracotta);
+      color: #ffffff;
+      border-color: var(--terracotta);
+    }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+    .menu-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .menu-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--terracotta);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .card-price {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--terracotta);
+      background: var(--amber-light);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #059669;
+      background: #d1fae5;
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* Location & Hours */
+    .info-section {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 60px 24px;
+    }
+    .info-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 36px;
+    }
+    .info-card h4 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .info-card p, .info-card li {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      list-style: none;
+    }
+    .info-card strong { color: var(--text-main); }
+
+    /* Footer */
+    footer {
+      background: #1c1917;
+      color: #a8a29e;
+      padding: 40px 24px;
+      text-align: center;
+      font-size: 13px;
+    }
+    footer p { margin-bottom: 8px; }
+    footer a { color: #fed7aa; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="top-bar">
+    <div>📍 1239 S 11th St, Milwaukee, WI 53204 &bull; Authentic Puerto Rican Kitchen & Bakery</div>
+    <div>📞 Call to Order: <a href="tel:4142102702">(414) 210-2702</a></div>
+  </div>
+
+  <!-- Header Navigation -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <div class="brand-logo">🇵🇷</div>
+        <div class="brand-text">
+          <h1>Johanna's Cafe</h1>
+          <span>Sabor Tradicional Boricua</span>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="#menu">Our Menu</a>
+        <a href="#about">About</a>
+        <a href="#location">Hours & Location</a>
+        <a href="tel:4142102702" class="btn-call">📞 Call (414) 210-2702</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-tag">🌟 Authentic Puerto Rican Food in Milwaukee</div>
+      <h2>Slow-Roasted Pernil, Fresh Mofongo & Warm Pan Sobao</h2>
+      <p>Made with love, authentic adobo criollo, and family recipes straight from the island. Visit us on South 11th Street for the highest-rated Puerto Rican dining in Milwaukee.</p>
+      <div class="hero-actions">
+        <a href="#menu" class="btn-primary">Explore Full Menu</a>
+        <a href="tel:4142102702" class="btn-secondary">Order by Phone</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ribbon Highlights -->
+  <div class="ribbon">
+    <div class="ribbon-grid">
+      <div class="ribbon-item">
+        <h4>🔥 Slow-Roasted Daily</h4>
+        <p>Crispy cuerito & tender seasoned Pernil</p>
+      </div>
+      <div class="ribbon-item">
+        <h4>🧄 Hand-Mashed Mofongo</h4>
+        <p>Fried green plantains with savory garlic mojo</p>
+      </div>
+      <div class="ribbon-item">
+        <h4>🥖 Fresh Island Bakery</h4>
+        <p>Pan de Agua, Pan Sobao, Quesitos & Flan</p>
+      </div>
+      <div class="ribbon-item">
+        <h4>⭐ 4.8 / 5 Rating</h4>
+        <p>Over 500+ community reviews on 11th St</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Section -->
+  <section class="menu-section" id="menu">
+    <div class="section-title">
+      <span>La Cocina Criolla</span>
+      <h3>Signature Puerto Rican Dishes</h3>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="menu-tabs">
+      <button class="tab-btn active" onclick="filterMenu('all')">All Items</button>
+      <button class="tab-btn" onclick="filterMenu('platos')">Platos Fuertes</button>
+      <button class="tab-btn" onclick="filterMenu('sandwiches')">Jibaritos & Sandwiches</button>
+      <button class="tab-btn" onclick="filterMenu('frituras')">Frituras & Antojitos</button>
+      <button class="tab-btn" onclick="filterMenu('bakery')">Bakery & Postres</button>
+    </div>
+
+    <!-- Menu Items Grid -->
+    <div class="menu-grid" id="menuGrid">
+      
+      <!-- Pernil -->
+      <div class="menu-card" data-category="platos">
+        <div>
+          <div class="card-top">
+            <h4 class="card-title">Pernil Asado Tradicional</h4>
+            <span class="card-price">$14.99</span>
+          </div>
+          <p class="card-desc">Slow-roasted marinated pork shoulder with golden crispy crackling skin (cuerito), served with savory Arroz con Gandules and sweet plantains.</p>
+        </div>
+        <div><span class="card-tag">Customer Favorite</span></div>
+      </div>
+
+      <!-- Mofongo -->
+      <div class="menu-card" data-category="platos">
+        <div>
+          <div class="card-top">
+            <h4 class="card-title">Mofongo Relleno</h4>
+            <span class="card-price">$16.50</span>
+          </div>
+          <p class="card-desc">Fried green plantains mashed with crispy chicharrón, garlic butter mojo, topped with choice of seasoned chicken, carne frita, or garlic shrimp.</p>
+        </div>
+        <div><span class="card-tag">House Specialty</span></div>
+      </div>
+
+      <!-- Jibarito -->
+      <div class="menu-card" data-category="sandwiches">
+        <div>
+          <div class="card-top">
+            <h4 class="card-title">El Jibarito Clásico</h4>
+            <span class="card-price">$13.50</span>
+          </div>
+          <p class="card-desc">Crispy flattened green plantains as the bun, stacked with marinated steak or pernil, melted Swiss cheese, fresh lettuce, tomato, and homemade mayo-ketchup garlic spread.</p>
+        </div>
+        <div><span class="card-tag">Iconic Dish</span></div>
+      </div>
+
+      <!-- Tripleta -->
+      <div class="menu-card" data-category="sandwiches">
+        <div>
+          <div class="card-top">
+            <h4 class="card-title">Sandwich Tripleta</h4>
+            <span class="card-price">$12.99</span>
+          </div>
+          <p class="card-desc">Warm pressed Pan de Agua loaded with triple meats: grilled steak, roasted pernil, and ham, topped with crunchy potato matchsticks and mayo-ketchup.</p>
+        </div>
+        <div><span class="card-tag">Street Food Classic</span></div>
+      </div>
+
+      <!-- Chuletas Fritas -->
+      <div class="menu-card" data-category="platos">
+        <div>
+          <div class="card-top">
+            <h4 class="card-title">Chuletas Fritas Can-Can Style</h4>
+            <span class="card-price">$15.99</span>
+          </div>
+          <p class="card-desc">Two bone-in seasoned pork chops fried golden and juicy, accompanied by stewed red beans (habichuelas guisadas) and white rice or tostones.</p>
+        </div>
+        <div><span class="card-tag">Criollo Classic</span></div>
+      </div>
+
+      <!-- Alcapurrias & Pastelillos -->
+      <div class="menu-card" data-category="frituras">
+        <div>
+          <div class="card-top">
+            <h4 class="card-title">Alcapurrias de Yuca o Guineo</h4>
+            <span class="card-price">$3.75 ea</span>
+          </div>
+          <p class="card-desc">Crispy golden root dough filled with Puerto Rican picadillo beef seasoned with sofrito, cilantro, and olives.</p>
+        </div>
+        <div><span class="card-tag">Hot & Crispy</span></div>
+      </div>
+
+      <!-- Pastelillos -->
+      <div class="menu-card" data-category="frituras">
+        <div>
+          <div class="card-top">
+            <h4 class="card-title">Pastelillos / Empanadillas</h4>
+            <span class="card-price">$3.50 ea</span>
+          </div>
+          <p class="card-desc">Flaky turnover pastry stuffed with choice of seasoned ground beef, shredded chicken, or pizza cheese and marinara.</p>
+        </div>
+        <div><span class="card-tag">Made Daily</span></div>
+      </div>
+
+      <!-- Quesitos & Bakery -->
+      <div class="menu-card" data-category="bakery">
+        <div>
+          <div class="card-top">
+            <h4 class="card-title">Quesitos & Pan Sobao</h4>
+            <span class="card-price">$2.75 ea</span>
+          </div>
+          <p class="card-desc">Golden puff pastry glazed with honey-sugar and filled with rich sweet cream cheese. Freshly baked Puerto Rican sweet lard bread (Pan Sobao).</p>
+        </div>
+        <div><span class="card-tag">Bakery Fresh</span></div>
+      </div>
+
+      <!-- Flan -->
+      <div class="menu-card" data-category="bakery">
+        <div>
+          <div class="card-top">
+            <h4 class="card-title">Flan Casero de Queso o Vainilla</h4>
+            <span class="card-price">$4.50</span>
+          </div>
+          <p class="card-desc">Silky smooth baked caramel custard made in-house. Rich, creamy, and drenched in golden caramelized sugar glaze.</p>
+        </div>
+        <div><span class="card-tag">Chef Recipe</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Info Section (Hours & Map) -->
+  <section class="info-section" id="location">
+    <div class="info-grid">
+      <div class="info-card">
+        <h4>📍 Location</h4>
+        <p><strong>Johanna's Cafe</strong><br>
+        1239 S 11th Street<br>
+        Milwaukee, WI 53204<br>
+        <em>Convenient street parking available on 11th St</em></p>
+        <p style="margin-top:12px;">📞 <strong>(414) 210-2702</strong></p>
+      </div>
+
+      <div class="info-card">
+        <h4>⏰ Hours of Operation</h4>
+        <ul>
+          <li><strong>Monday:</strong> Closed</li>
+          <li><strong>Tuesday – Saturday:</strong> 9:00 AM – 6:00 PM</li>
+          <li><strong>Sunday:</strong> 9:00 AM – 4:00 PM</li>
+        </ul>
+        <p style="margin-top:12px; font-size:12px; color: var(--terracotta);"><em>Catering and party trays available upon request.</em></p>
+      </div>
+
+      <div class="info-card">
+        <h4>🛵 Ordering & Pickup</h4>
+        <p>Call our kitchen directly to place your order for fast curbside or in-store pickup:</p>
+        <a href="tel:4142102702" class="btn-call" style="display:inline-block; margin-top:12px;">Call (414) 210-2702</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Johanna's Cafe &bull; 1239 S 11th St, Milwaukee, WI 53204</p>
+    <p>Authentic Puerto Rican Cuisine &bull; Designed & Hosted by <a href="https://genzinnovations.io" target="_blank">GenZ Innovations LLC</a></p>
+  </footer>
+
+  <script>
+    function filterMenu(category) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const cards = document.querySelectorAll('.menu-card');
+      cards.forEach(card => {
+        if (category === 'all' || card.getAttribute('data-category') === category) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
