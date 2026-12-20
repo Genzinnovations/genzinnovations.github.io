@@ -793,7 +793,11 @@
 
       const depCents = Math.round(grandTotalCents * (depPct / 100));
       const roughCents = Math.round(grandTotalCents * (roughPct / 100));
-      const finalCents = Math.round(grandTotalCents * (finalPct / 100));
+      // Absorb rounding drift into final retainage when 100% balanced
+      let finalCents = Math.round(grandTotalCents * (finalPct / 100));
+      if (Math.abs(totalPct - 100) < 0.01) {
+        finalCents = grandTotalCents - depCents - roughCents;
+      }
       
       const depElem = document.getElementById('depositAmt');
       const roughElem = document.getElementById('roughAmt');
