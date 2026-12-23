@@ -6,11 +6,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="CodeVeinz">
+  <meta name="apple-mobile-web-app-title" content="Code Light">
   <meta name="theme-color" content="#0a0c14">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0c14'/><text y='70' x='15' font-size='65'>🎛️</text></svg>">
-  <title>Code Veinz | Mobile Studio DAW</title>
+  <title>Code Light | Mobile Studio DAW</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎛️</text></svg>">
 </head>
@@ -21,7 +21,7 @@
       <div class="brand-group">
         <div class="logo-mark">
           <span class="logo-pulse"></span>
-          <span class="logo-text">CODE <span class="accent-text">VEINZ</span></span>
+          <span class="logo-text">CODE <span class="accent-text">LIGHT</span></span>
         </div>
         <span class="version-badge">v1.0 Mobile Studio</span>
       </div>
@@ -285,6 +285,10 @@
 
     <!-- Bottom Dock / Performance Hub -->
     <footer class="bottom-dock" id="bottomDock">
+      <!-- Logic Pro X Draggable Tray Resizer -->
+      <div class="dock-resizer" id="dockResizer" title="Drag up/down to resize tray, or double-click to collapse/restore">
+        <div class="dock-resizer-handle"></div>
+      </div>
       <!-- Tab Navigation -->
       <div class="dock-tabs">
         <div class="dock-tabs-scroll">
@@ -308,6 +312,10 @@
           </button>
         </div>
         <div class="dock-actions">
+          <button id="btnDockCollapse" class="dock-collapse-btn" title="Collapse / Minimize Tray (Unblock Track View)" aria-label="Collapse / Minimize Tray">
+            <span class="collapse-icon" id="collapseIcon">▾</span>
+            <span class="collapse-text" id="collapseText">Tray</span>
+          </button>
           <button id="btnDockExpand" class="dock-expand-btn" title="Toggle Logic Pro Style Fullscreen View" aria-label="Toggle Fullscreen View">
             <span class="expand-icon" id="expandIcon">⤢</span>
             <span class="expand-text" id="expandText">Expand</span>
@@ -327,7 +335,7 @@
           <div class="keys-synth-select">
             <span>Synth Preset:</span>
             <select id="synthPreset" class="select-dock">
-              <option value="sawLead">Code Veinz Lead (Saw+Filter)</option>
+              <option value="sawLead">Code Light Lead (Saw+Filter)</option>
               <option value="warmPad">Atmosphere Pad (Poly Sine)</option>
               <option value="subBass">Acid Sub Bass (Square)</option>
               <option value="bell">Digital FM Chime</option>
@@ -343,221 +351,3 @@
       </div>
 
       <!-- Tab Content 2: Drum Pads -->
-      <div class="tab-panel" id="tabDrumpads">
-        <div class="drum-pads-grid">
-          <button class="drum-pad" data-drum="kick">
-            <span class="pad-num">1</span>
-            <span class="pad-name">808 KICK</span>
-            <span class="pad-key">Key: Q / C1</span>
-          </button>
-          <button class="drum-pad" data-drum="snare">
-            <span class="pad-num">2</span>
-            <span class="pad-name">TRAP SNARE</span>
-            <span class="pad-key">Key: W / D1</span>
-          </button>
-          <button class="drum-pad" data-drum="closedHat">
-            <span class="pad-num">3</span>
-            <span class="pad-name">CLOSED HAT</span>
-            <span class="pad-key">Key: E / F#1</span>
-          </button>
-          <button class="drum-pad" data-drum="openHat">
-            <span class="pad-num">4</span>
-            <span class="pad-name">OPEN HAT</span>
-            <span class="pad-key">Key: R / A#1</span>
-          </button>
-          <button class="drum-pad" data-drum="clap">
-            <span class="pad-num">5</span>
-            <span class="pad-name">CRISP CLAP</span>
-            <span class="pad-key">Key: A / D#1</span>
-          </button>
-          <button class="drum-pad" data-drum="perc">
-            <span class="pad-num">6</span>
-            <span class="pad-name">METALLIC PERC</span>
-            <span class="pad-key">Key: S / E1</span>
-          </button>
-          <button class="drum-pad" data-drum="tom">
-            <span class="pad-num">7</span>
-            <span class="pad-name">LOW TOM</span>
-            <span class="pad-key">Key: D / G1</span>
-          </button>
-          <button class="drum-pad" data-drum="subBoom">
-            <span class="pad-num">8</span>
-            <span class="pad-name">SUB BOOM 808</span>
-            <span class="pad-key">Key: F / F1</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Tab Content 3: Hardware & MIDI Hub -->
-      <div class="tab-panel" id="tabHardware">
-        <div class="hardware-hub-grid">
-          <div class="hub-card">
-            <h4>🎤 Microphone & Audio Interface</h4>
-            <p>Connect USB microphones, lightning mic adapters, or multi-channel audio interfaces for zero-latency recording.</p>
-            <div class="hub-field">
-              <label>Audio Input Device:</label>
-              <select id="audioDeviceSelect" class="select-dock">
-                <option value="default">Default System Microphone</option>
-              </select>
-            </div>
-            <div class="hub-field">
-              <label>Input Monitoring:</label>
-              <button id="toggleMonitoring" class="btn-dock-sm">Monitor: OFF</button>
-            </div>
-            <div class="hub-actions">
-              <button id="btnRequestMic" class="btn-dock-action">Authorize Audio Input</button>
-            </div>
-          </div>
-
-          <div class="hub-card">
-            <h4>🎹 External MIDI Controllers</h4>
-            <p>Standard USB/Bluetooth MIDI class-compliant keyboards, launchpads, and fader controllers are automatically routed.</p>
-            <div class="hub-field">
-              <label>Detected MIDI Inputs:</label>
-              <div id="midiDeviceList" class="device-list-box">
-                <span class="device-item empty">Click "Scan for MIDI Hardware" to discover</span>
-              </div>
-            </div>
-            <div class="hub-actions">
-              <button id="btnScanMidi" class="btn-dock-action">Scan for MIDI Hardware</button>
-            </div>
-          </div>
-
-          <div class="hub-card">
-            <h4>⚡ Engine Latency & DSP Diagnostics</h4>
-            <div class="diag-metric">
-              <span>Sample Rate:</span>
-              <strong id="diagSampleRate">48,000 Hz</strong>
-            </div>
-            <div class="diag-metric">
-              <span>Estimated Latency:</span>
-              <strong id="diagLatency">< 12 ms</strong>
-            </div>
-            <div class="diag-metric">
-              <span>Audio Context State:</span>
-              <strong id="diagContextState">suspended</strong>
-            </div>
-            <div class="diag-metric">
-              <span>Active Polyphony:</span>
-              <strong id="diagVoices">0 voices</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-            <!-- Tab Content: 16-Step Drum Sequencer Grid -->
-      <div class="tab-panel" id="tabSequencer">
-        <div class="seq-toolbar">
-          <div class="seq-controls">
-            <span class="seq-title">⚡ 16-STEP BEAT MATRIX (808 / TRAP / HIP-HOP)</span>
-            <button id="btnSeqClear" class="btn-dock-sm">Clear</button>
-            <button id="btnSeqPresetTrap" class="btn-dock-sm active">Preset: Trap 808</button>
-            <button id="btnSeqPresetBoom" class="btn-dock-sm">Preset: Boom-Bap</button>
-            <button id="btnSeqRandom" class="btn-dock-sm">🎲 Randomize</button>
-          </div>
-          <div class="seq-indicator">Step: <span id="seqStepDisplay">1 / 16</span></div>
-        </div>
-        <div class="seq-grid-container" id="seqGridContainer">
-          <!-- Dynamically populated 16 step rows for Kick, Snare, Cl Hat, Op Hat, Clap, Perc -->
-        </div>
-      </div>
-
-      <!-- Tab Content: Studio FX Rack -->
-      <div class="tab-panel" id="tabFx">
-        <div class="fx-rack-grid">
-          <!-- Parametric EQ -->
-          <div class="fx-unit">
-            <div class="fx-header">
-              <span class="fx-name">🎛️ 3-BAND PARAMETRIC EQ</span>
-              <span class="fx-badge active" id="badgeEq">ACTIVE</span>
-            </div>
-            <div class="fx-body">
-              <div class="fx-param">
-                <label>Low (100 Hz): <span id="valEqLow">0 dB</span></label>
-                <input type="range" id="eqLowGain" min="-12" max="12" step="0.5" value="0" class="fx-slider">
-              </div>
-              <div class="fx-param">
-                <label>Mid (1.2 kHz): <span id="valEqMid">0 dB</span></label>
-                <input type="range" id="eqMidGain" min="-12" max="12" step="0.5" value="0" class="fx-slider">
-              </div>
-              <div class="fx-param">
-                <label>High (8 kHz): <span id="valEqHigh">0 dB</span></label>
-                <input type="range" id="eqHighGain" min="-12" max="12" step="0.5" value="0" class="fx-slider">
-              </div>
-            </div>
-          </div>
-
-          <!-- Studio Dynamics Compressor -->
-          <div class="fx-unit">
-            <div class="fx-header">
-              <span class="fx-name">🗜️ MASTER COMPRESSOR</span>
-              <span class="fx-badge active" id="badgeComp">ACTIVE</span>
-            </div>
-            <div class="fx-body">
-              <div class="fx-param">
-                <label>Threshold: <span id="valCompThresh">-18 dB</span></label>
-                <input type="range" id="compThresh" min="-40" max="0" step="1" value="-18" class="fx-slider">
-              </div>
-              <div class="fx-param">
-                <label>Ratio: <span id="valCompRatio">4:1</span></label>
-                <input type="range" id="compRatio" min="1" max="20" step="0.5" value="4" class="fx-slider">
-              </div>
-              <div class="fx-param">
-                <label>Attack / Release: <span id="valCompSpeed">10ms / 250ms</span></label>
-                <input type="range" id="compAttack" min="0.001" max="0.1" step="0.005" value="0.01" class="fx-slider">
-              </div>
-            </div>
-          </div>
-
-          <!-- Algorithmic Reverb -->
-          <div class="fx-unit">
-            <div class="fx-header">
-              <span class="fx-name">🌌 ATMOSPHERIC REVERB</span>
-              <span class="fx-badge active" id="badgeReverb">ACTIVE</span>
-            </div>
-            <div class="fx-body">
-              <div class="fx-param">
-                <label>Wet / Dry Mix: <span id="valReverbMix">25%</span></label>
-                <input type="range" id="reverbMix" min="0" max="1" step="0.05" value="0.25" class="fx-slider">
-              </div>
-              <div class="fx-param">
-                <label>Room Size / Decay: <span id="valReverbDecay">Medium Plate</span></label>
-                <select id="reverbPreset" class="select-dock">
-                  <option value="room">Studio Room (1.2s)</option>
-                  <option value="plate" selected>Gold Plate Reverb (2.5s)</option>
-                  <option value="cathedral">Cathedral Hall (4.0s)</option>
-                </select>
-              </div>
-              <div class="fx-param">
-                <label>Master Limiter:</label>
-                <button id="toggleLimiter" class="btn-dock-sm" style="color:#22c55e; border-color:#22c55e;">Limiter: ENABLED (0 dBFS)</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab Content 4: Oscilloscope & Spectrum -->
-      <div class="tab-panel" id="tabScope">
-        <div class="scope-container">
-          <canvas id="scopeCanvas" width="900" height="150" class="scope-canvas"></canvas>
-          <div class="scope-overlay">
-            <span class="scope-tag">Real-Time Waveform & FFT Spectrum Analyser</span>
-          </div>
-        </div>
-      </div>
-    </footer>
-  </div>
-
-  <script src="app.js"></script>
-  <!-- Horizontal View Guidance for Mobile Screen -->
-  <div id="portraitHint" class="portrait-rotate-hint">
-    <div class="hint-card">
-      <div class="rotate-icon">📱 ➔ 📲</div>
-      <h3>ROTATE FOR HORIZONTAL STUDIO VIEW</h3>
-      <p>For the optimal Code Veinz Mobile Studio experience with full timeline and sequencer layout, turn your mobile device horizontally (Landscape).</p>
-      <button id="btnDismissHint" class="btn-dismiss-hint">Continue in Portrait</button>
-    </div>
-  </div>
-</body>
-</html>

@@ -657,17 +657,67 @@ body {
 .drum-dot.snare { top: 10px; background: #3b82f6; }
 .drum-dot.hat { top: 2px; background: #eab308; }
 
-/* Bottom Dock */
+/* Bottom Dock - Logic Pro X Collapsible / Expandable Drawer */
 .bottom-dock {
   height: 240px;
+  min-height: 42px;
+  max-height: 85vh;
   background: var(--bg-secondary);
   border-top: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  transition: height 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s ease;
+  transition: height 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s ease;
   position: relative;
   z-index: 50;
+}
+
+.bottom-dock.resizing {
+  transition: none !important;
+  user-select: none;
+}
+
+/* Collapsed state: Logic Pro style minimized tray showing only header tab strip */
+.bottom-dock.collapsed {
+  height: 42px !important;
+  overflow: hidden;
+}
+
+.bottom-dock.collapsed .tab-panel {
+  display: none !important;
+}
+
+/* Logic Pro X Drag Resizer Handle Bar */
+.dock-resizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  cursor: row-resize;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.dock-resizer:hover, .dock-resizer:active {
+  background: rgba(0, 240, 255, 0.25);
+}
+
+.dock-resizer-handle {
+  width: 48px;
+  height: 3px;
+  background: var(--border-color);
+  border-radius: 2px;
+  transition: background 0.15s ease, width 0.15s ease;
+}
+
+.dock-resizer:hover .dock-resizer-handle,
+.bottom-dock.resizing .dock-resizer-handle {
+  background: var(--accent);
+  width: 64px;
 }
 
 /* Logic Pro iOS Style Full-Screen Drawer */
@@ -857,573 +907,3 @@ body {
 }
 
 .select-dock {
-  background: var(--btn-bg);
-  border: 1px solid var(--border-color);
-  color: var(--text-main);
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 0.78rem;
-}
-
-.keys-info {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.piano-roll-container {
-  flex: 1;
-  position: relative;
-  overflow-x: auto;
-}
-
-.piano-keyboard {
-  display: flex;
-  position: relative;
-  height: 140px;
-  width: 100%;
-}
-
-.piano-key {
-  position: relative;
-  flex: 1;
-  border: 1px solid var(--border-color);
-  border-radius: 0 0 5px 5px;
-  cursor: pointer;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 6px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  transition: background 0.05s ease;
-}
-
-.piano-key.white {
-  background: var(--key-white);
-  color: #333;
-  z-index: 1;
-}
-
-.piano-key.white.pressed {
-  background: var(--accent);
-  color: #000;
-}
-
-.piano-key.black {
-  position: absolute;
-  width: 4%;
-  height: 60%;
-  background: var(--key-black);
-  color: #aaa;
-  z-index: 2;
-  border-radius: 0 0 4px 4px;
-}
-
-.piano-key.black.pressed {
-  background: var(--accent);
-  color: #000;
-}
-
-/* Drum Pads Grid */
-.drum-pads-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 12px;
-  height: 100%;
-}
-
-.drum-pad {
-  background: var(--pad-bg);
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
-  color: var(--text-main);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  cursor: pointer;
-  transition: all 0.05s ease;
-}
-
-.drum-pad:active, .drum-pad.hit {
-  border-color: var(--pad-active);
-  box-shadow: 0 0 15px var(--accent-glow);
-  transform: scale(0.98);
-  background: var(--btn-hover);
-}
-
-.pad-num {
-  font-size: 0.65rem;
-  color: var(--text-muted);
-}
-
-.pad-name {
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-}
-
-.pad-key {
-  font-size: 0.68rem;
-  color: var(--accent);
-}
-
-/* Hardware Hub */
-.hardware-hub-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  height: 100%;
-}
-
-.hub-card {
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.hub-card h4 {
-  font-size: 0.85rem;
-  margin-bottom: 4px;
-  color: var(--text-main);
-}
-
-.hub-card p {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  line-height: 1.3;
-}
-
-.hub-field {
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.75rem;
-}
-
-.btn-dock-action {
-  width: 100%;
-  background: var(--accent);
-  color: #000;
-  border: none;
-  font-weight: 700;
-  font-size: 0.78rem;
-  padding: 6px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-
-.btn-dock-action:hover {
-  opacity: 0.9;
-}
-
-.device-list-box {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 6px;
-  min-height: 40px;
-  font-size: 0.75rem;
-}
-
-.device-item.empty {
-  color: var(--text-muted);
-  font-style: italic;
-}
-
-.diag-metric {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  padding: 3px 0;
-  border-bottom: 1px solid var(--border-color);
-}
-
-/* Scope */
-.scope-container {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  background: #000;
-  border-radius: 6px;
-  overflow: hidden;
-  border: 1px solid var(--border-color);
-}
-
-.scope-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.scope-overlay {
-  position: absolute;
-  top: 8px;
-  left: 12px;
-  font-size: 0.7rem;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-
-/* --- Horizontal Mobile View & Orientation Guide --- */
-@media screen and (orientation: portrait) and (max-width: 768px) {
-  .portrait-rotate-hint {
-    display: flex !important;
-  }
-}
-
-.portrait-rotate-hint {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(10, 12, 20, 0.95);
-  backdrop-filter: blur(8px);
-  z-index: 99999;
-  justify-content: center;
-  align-items: center;
-  padding: 24px;
-}
-
-.hint-card {
-  background: #141824;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 24px;
-  text-align: center;
-  max-width: 340px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-}
-
-.rotate-icon {
-  font-size: 2.8rem;
-  margin-bottom: 12px;
-  animation: pulseRotate 2s infinite ease-in-out;
-}
-
-@keyframes pulseRotate {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.15) rotate(15deg); }
-}
-
-.hint-card h3 {
-  font-size: 1rem;
-  color: var(--accent);
-  margin-bottom: 8px;
-  letter-spacing: 0.5px;
-}
-
-.hint-card p {
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  line-height: 1.4;
-  margin-bottom: 16px;
-}
-
-.btn-dismiss-hint {
-  background: transparent;
-  border: 1px solid var(--border-color);
-  color: var(--text-dim);
-  padding: 6px 14px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-.btn-dismiss-hint:hover {
-  background: var(--surface-hover);
-  color: #fff;
-}
-
-/* --- 16-Step Drum Sequencer Styles --- */
-#tabSequencer {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 8px 12px;
-  height: 100%;
-  overflow-y: auto;
-}
-
-.seq-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 6px;
-}
-
-.seq-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.seq-title {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: 0.5px;
-}
-
-.seq-indicator {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-dim);
-}
-
-.seq-grid-container {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
-}
-
-.seq-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.seq-row-label {
-  width: 72px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  text-transform: uppercase;
-}
-
-.seq-steps {
-  display: grid;
-  grid-template-columns: repeat(16, 1fr);
-  gap: 4px;
-  flex: 1;
-}
-
-.seq-step {
-  height: 28px;
-  background: #181d2c;
-  border: 1px solid #28324a;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.1s ease;
-}
-
-.seq-step:hover {
-  border-color: var(--accent);
-}
-
-.seq-step.active {
-  background: var(--accent);
-  border-color: #fff;
-  box-shadow: 0 0 8px rgba(0, 242, 254, 0.6);
-}
-
-.seq-step.playing {
-  outline: 2px solid #fff;
-}
-
-.seq-step:nth-child(4n+1) {
-  border-left: 2px solid #4a5d85;
-}
-
-/* --- Studio FX Rack Styles --- */
-#tabFx {
-  padding: 10px 14px;
-  height: 100%;
-  overflow-y: auto;
-}
-
-.fx-rack-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px;
-}
-
-.fx-unit {
-  background: #111522;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.fx-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 6px;
-}
-
-.fx-name {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--accent);
-}
-
-.fx-badge {
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
-  border: 1px solid rgba(34, 197, 94, 0.3);
-}
-
-.fx-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.fx-param {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.fx-param label {
-  font-size: 0.7rem;
-  color: var(--text-dim);
-  display: flex;
-  justify-content: space-between;
-}
-
-.fx-param label span {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.fx-slider {
-  width: 100%;
-  accent-color: var(--accent);
-  cursor: pointer;
-  height: 4px;
-}
-
-/* iPhone 16 Pro Max & Mobile Responsive Rules (Logic Pro iOS Mode) */
-@media screen and (max-width: 480px) {
-  body {
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
-  }
-
-  .app-header {
-    height: 48px;
-    padding: 0 12px;
-  }
-
-  .header-actions {
-    gap: 6px;
-  }
-
-  .header-btn {
-    padding: 6px 10px;
-    font-size: 0.75rem;
-  }
-
-  /* Dock full-screen expand mode on mobile */
-  .bottom-dock {
-    height: 250px;
-  }
-
-  .dock-tabs {
-    min-height: 44px;
-    padding: 0 8px;
-  }
-
-  .dock-tab {
-    padding: 10px 12px;
-    font-size: 0.75rem;
-    min-height: 42px;
-  }
-
-  .dock-expand-btn {
-    padding: 6px 10px;
-    font-size: 0.7rem;
-  }
-
-  .piano-keys {
-    min-height: 140px;
-  }
-
-  .key-white {
-    width: 38px;
-  }
-
-  .drum-grid {
-    gap: 8px;
-  }
-
-  .drum-pad {
-    min-height: 48px;
-    font-size: 0.85rem;
-  }
-}
-
-/* Landscape Mobile Tweaks (iPhone 16 Pro Max 956x440) */
-@media screen and (orientation: landscape) and (max-height: 500px) {
-  body {
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
-  }
-
-  .app-header {
-    height: 40px;
-    padding: 0 12px;
-  }
-
-  .brand-title {
-    font-size: 0.8rem;
-  }
-
-  .track-lanes {
-    max-height: 150px;
-  }
-
-  .bottom-dock {
-    height: 200px;
-  }
-
-  .bottom-dock.expanded {
-    height: 100vh;
-    height: 100dvh;
-  }
-
-  .seq-step {
-    height: 22px;
-  }
-
-  .dock-tabs {
-    min-height: 38px;
-  }
-
-  .dock-tab {
-    min-height: 36px;
-    padding: 6px 10px;
-    font-size: 0.75rem;
-  }
-
-  .keys-container {
-    height: 100%;
-  }
-
-  .piano-keys {
-    height: 130px;
-  }
-}
