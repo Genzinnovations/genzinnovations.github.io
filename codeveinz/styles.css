@@ -597,6 +597,17 @@ body {
   display: flex;
   flex-direction: column;
   padding: 4px 8px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  transition: box-shadow 0.15s ease;
+}
+
+.clip:active, .clip.dragging {
+  cursor: grabbing;
+  z-index: 25;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--accent-cyan);
+  opacity: 0.95;
 }
 
 .clip-audio {
