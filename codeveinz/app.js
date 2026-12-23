@@ -966,9 +966,8 @@
   }
 
   // Integrate sequencer clock with transport play/pause
-  const originalPlay = playBtn ? playBtn.onclick : null;
-  if (playBtn) {
-    playBtn.addEventListener('click', () => {
+  if (btnPlay) {
+    btnPlay.addEventListener('click', () => {
       if (isPlaying) {
         startSequencerClock();
       } else {
@@ -979,8 +978,8 @@
 
   function startSequencerClock() {
     stopSequencerClock();
-    const bpm = parseInt(bpmInput.value) || 120;
-    const intervalMs = (60 / bpm / 4) * 1000; // 16th notes
+    const bpmVal = currentBpm || 120;
+    const intervalMs = (60 / bpmVal / 4) * 1000; // 16th notes
     seqTimer = setInterval(stepSequencer, intervalMs);
   }
 
@@ -992,6 +991,7 @@
     document.querySelectorAll('.seq-step').forEach(el => el.classList.remove('playing'));
   }
 
+  const bpmInput = document.getElementById('bpmInput');
   if (bpmInput) {
     bpmInput.addEventListener('change', () => {
       if (isPlaying) startSequencerClock();
@@ -1022,8 +1022,8 @@
     }
 
     const offlineCtx = new OfflineCtxClass(numChannels, numFrames, sampleRate);
-    const bpm = parseInt(bpmInput.value) || 120;
-    const stepDuration = (60 / bpm) / 4;
+    const bpmVal = currentBpm || 120;
+    const stepDuration = (60 / bpmVal) / 4;
 
     // Render sequence to offline buffer
     for (let loop = 0; loop < Math.ceil(duration / (stepDuration * 16)); loop++) {
