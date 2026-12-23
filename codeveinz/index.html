@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CodeVeinz">
+  <meta name="theme-color" content="#0a0c14">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0c14'/><text y='70' x='15' font-size='65'>🎛️</text></svg>">
+  <title>Code Veinz | Mobile Studio DAW</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎛️</text></svg>">
+</head>
+<body>
+  <div id="app" class="daw-container">
+    <!-- Top Global Header -->
+    <header class="daw-header">
+      <div class="brand-group">
+        <div class="logo-mark">
+          <span class="logo-pulse"></span>
+          <span class="logo-text">CODE <span class="accent-text">VEINZ</span></span>
+        </div>
+        <span class="version-badge">v1.0 Mobile Studio</span>
+      </div>
+
+      <!-- Center Status & Display -->
+      <div class="header-status">
+        <div class="status-pill" id="audioEngineStatus">
+          <span class="status-dot standby"></span>
+          <span class="status-text" id="statusLabel">Audio: Ready (Tap to activate)</span>
+        </div>
+        <div class="status-pill" id="midiStatus">
+          <span class="status-dot midi-idle"></span>
+          <span class="status-text" id="midiLabel">MIDI: 0 Devices</span>
+        </div>
+      </div>
+
+      <!-- Right Theme and Master Output -->
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="theme-toggle-btn" title="Toggle Day/Night Mode">
+          <span class="theme-icon" id="themeIcon">☀️</span>
+          <span class="theme-label" id="themeLabel">Day Mode</span>
+        </button>
+
+        <div class="master-meter-container">
+          <div class="meter-label">MASTER</div>
+          <div class="stereo-meter">
+            <div class="meter-bar"><div class="meter-fill" id="meterL"></div></div>
+            <div class="meter-bar"><div class="meter-fill" id="meterR"></div></div>
+          </div>
+          <input type="range" id="masterVol" min="0" max="1" step="0.01" value="0.8" class="master-slider" title="Master Volume">
+        </div>
+      </div>
+    </header>
+
+    <!-- Transport Bar -->
+    <nav class="transport-bar">
+      <div class="transport-buttons">
+        <button id="btnRewind" class="btn-transport" title="Return to Zero">⏮</button>
+        <button id="btnStop" class="btn-transport" title="Stop">⏹</button>
+        <button id="btnPlay" class="btn-transport btn-play" title="Play / Pause">▶</button>
+        <button id="btnRecord" class="btn-transport btn-record" title="Record">⏺</button>
+        <button id="btnLoop" class="btn-transport active" title="Cycle / Loop">🔁</button>
+        <button id="btnExportMix" class="btn-transport" title="Export Master WAV Mixdown">
+          <span class="icon">💾</span>
+          <span class="label">Export WAV</span>
+        </button>
+      </div>
+
+      <div class="lcd-display">
+        <div class="lcd-screen">
+          <div class="lcd-group">
+            <span class="lcd-sub">BAR.BEAT.DIV</span>
+            <span class="lcd-main" id="lcdPosition">001.1.1</span>
+          </div>
+          <div class="lcd-divider"></div>
+          <div class="lcd-group">
+            <span class="lcd-sub">TEMPO</span>
+            <div class="tempo-control">
+              <span class="lcd-main" id="lcdBpm">120</span>
+              <span class="lcd-unit">BPM</span>
+              <div class="tempo-nudges">
+                <button id="bpmUp" class="nudge-btn">▲</button>
+                <button id="bpmDown" class="nudge-btn">▼</button>
+              </div>
+            </div>
+          </div>
+          <div class="lcd-divider"></div>
+          <div class="lcd-group">
+            <span class="lcd-sub">KEY / SIG</span>
+            <span class="lcd-main">4/4 C min</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="transport-tools">
+        <button id="btnMetronome" class="btn-tool active" title="Metronome Click">
+          <span class="tool-icon">⏱️</span>
+          <span>Click</span>
+        </button>
+        <button id="btnTapTempo" class="btn-tool" title="Tap Tempo">
+          <span class="tool-icon">🖐️</span>
+          <span>Tap</span>
+        </button>
+        <button id="btnAudioInput" class="btn-tool" title="Connect External Mic">
+          <span class="tool-icon">🎤</span>
+          <span id="micBtnText">Input Mic</span>
+        </button>
+        <button id="btnMidiConnect" class="btn-tool" title="Detect MIDI Hardware">
+          <span class="tool-icon">🎹</span>
+          <span>Scan MIDI</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Workspace (Tracks & Timeline) -->
+    <main class="daw-workspace">
+      <!-- Tracks List Header Left -->
+      <section class="tracks-sidebar" id="tracksSidebar">
+        <!-- Track 1: Vocal / External Mic -->
+        <div class="track-header" data-track-id="0">
+          <div class="track-info">
+            <div class="track-color red"></div>
+            <div class="track-meta">
+              <span class="track-name">01 Vox / Mic</span>
+              <span class="track-type">Audio In [External]</span>
+            </div>
+          </div>
+          <div class="track-actions">
+            <button class="btn-track-state btn-m" title="Mute">M</button>
+            <button class="btn-track-state btn-s" title="Solo">S</button>
+            <button class="btn-track-state btn-r active" title="Record Arm">R</button>
+          </div>
+          <div class="track-slider-group">
+            <input type="range" class="track-vol" min="0" max="1" step="0.01" value="0.85" title="Track Volume">
+            <input type="range" class="track-pan" min="-1" max="1" step="0.05" value="0" title="Pan">
+          </div>
+        </div>
+
+        <!-- Track 2: Lead Synth -->
+        <div class="track-header" data-track-id="1">
+          <div class="track-info">
+            <div class="track-color cyan"></div>
+            <div class="track-meta">
+              <span class="track-name">02 Veinz Lead</span>
+              <span class="track-type">Poly Synth (MIDI)</span>
+            </div>
+          </div>
+          <div class="track-actions">
+            <button class="btn-track-state btn-m" title="Mute">M</button>
+            <button class="btn-track-state btn-s" title="Solo">S</button>
+            <button class="btn-track-state btn-r" title="Record Arm">R</button>
+          </div>
+          <div class="track-slider-group">
+            <input type="range" class="track-vol" min="0" max="1" step="0.01" value="0.75" title="Track Volume">
+            <input type="range" class="track-pan" min="-1" max="1" step="0.05" value="-0.2" title="Pan">
+          </div>
+        </div>
+
+        <!-- Track 3: Sub Bass -->
+        <div class="track-header" data-track-id="2">
+          <div class="track-info">
+            <div class="track-color purple"></div>
+            <div class="track-meta">
+              <span class="track-name">03 Sub Bass</span>
+              <span class="track-type">Acid Mono Synth</span>
+            </div>
+          </div>
+          <div class="track-actions">
+            <button class="btn-track-state btn-m" title="Mute">M</button>
+            <button class="btn-track-state btn-s" title="Solo">S</button>
+            <button class="btn-track-state btn-r" title="Record Arm">R</button>
+          </div>
+          <div class="track-slider-group">
+            <input type="range" class="track-vol" min="0" max="1" step="0.01" value="0.8" title="Track Volume">
+            <input type="range" class="track-pan" min="-1" max="1" step="0.05" value="0" title="Pan">
+          </div>
+        </div>
+
+        <!-- Track 4: Drum Machine -->
+        <div class="track-header" data-track-id="3">
+          <div class="track-info">
+            <div class="track-color amber"></div>
+            <div class="track-meta">
+              <span class="track-name">04 808 Machine</span>
+              <span class="track-type">Analog Drum Kit</span>
+            </div>
+          </div>
+          <div class="track-actions">
+            <button class="btn-track-state btn-m" title="Mute">M</button>
+            <button class="btn-track-state btn-s" title="Solo">S</button>
+            <button class="btn-track-state btn-r" title="Record Arm">R</button>
+          </div>
+          <div class="track-slider-group">
+            <input type="range" class="track-vol" min="0" max="1" step="0.01" value="0.9" title="Track Volume">
+            <input type="range" class="track-pan" min="-1" max="1" step="0.05" value="0" title="Pan">
+          </div>
+        </div>
+      </section>
+
+      <!-- Arrangement Timeline Right -->
+      <section class="timeline-container" id="timelineContainer">
+        <!-- Ruler Bar -->
+        <div class="timeline-ruler" id="timelineRuler">
+          <div class="ruler-marker" style="left: 0%;">1</div>
+          <div class="ruler-marker" style="left: 12.5%;">2</div>
+          <div class="ruler-marker" style="left: 25.0%;">3</div>
+          <div class="ruler-marker" style="left: 37.5%;">4</div>
+          <div class="ruler-marker" style="left: 50.0%;">5</div>
+          <div class="ruler-marker" style="left: 62.5%;">6</div>
+          <div class="ruler-marker" style="left: 75.0%;">7</div>
+          <div class="ruler-marker" style="left: 87.5%;">8</div>
+          <div class="ruler-marker" style="left: 100%;">9</div>
+        </div>
+
+        <!-- Scannable Playhead Line -->
+        <div class="playhead" id="playhead">
+          <div class="playhead-cap"></div>
+          <div class="playhead-line"></div>
+        </div>
+
+        <!-- Track Lanes -->
+        <div class="track-lanes" id="trackLanes">
+          <!-- Lane 0: Audio In -->
+          <div class="track-lane" data-lane-id="0">
+            <div class="clip clip-audio" id="clipAudio0" style="left: 0%; width: 50%;">
+              <div class="clip-header">🎤 External Mic / Live Input</div>
+              <canvas class="clip-waveform" id="micWaveformCanvas" width="300" height="40"></canvas>
+            </div>
+          </div>
+
+          <!-- Lane 1: Lead Synth -->
+          <div class="track-lane" data-lane-id="1">
+            <div class="clip clip-midi-cyan" style="left: 0%; width: 100%;">
+              <div class="clip-header">🎹 Neon Arp & Chord Seq</div>
+              <div class="midi-note-preview">
+                <span class="note-bar" style="left: 5%; width: 15%; top: 40%;"></span>
+                <span class="note-bar" style="left: 25%; width: 10%; top: 20%;"></span>
+                <span class="note-bar" style="left: 40%; width: 18%; top: 55%;"></span>
+                <span class="note-bar" style="left: 65%; width: 12%; top: 30%;"></span>
+                <span class="note-bar" style="left: 80%; width: 16%; top: 45%;"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lane 2: Sub Bass -->
+          <div class="track-lane" data-lane-id="2">
+            <div class="clip clip-midi-purple" style="left: 0%; width: 100%;">
+              <div class="clip-header">⚡ Deep Sub 8-Bar Line</div>
+              <div class="midi-note-preview">
+                <span class="note-bar" style="left: 2%; width: 22%; top: 70%;"></span>
+                <span class="note-bar" style="left: 27%; width: 22%; top: 65%;"></span>
+                <span class="note-bar" style="left: 52%; width: 22%; top: 75%;"></span>
+                <span class="note-bar" style="left: 77%; width: 20%; top: 70%;"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lane 3: 808 Drums -->
+          <div class="track-lane" data-lane-id="3">
+            <div class="clip clip-midi-amber" style="left: 0%; width: 100%;">
+              <div class="clip-header">🥁 Trap / Electro Groove 120</div>
+              <div class="midi-note-preview drum-preview">
+                <span class="drum-dot kick" style="left: 2%;"></span>
+                <span class="drum-dot hat" style="left: 6%;"></span>
+                <span class="drum-dot hat" style="left: 12%;"></span>
+                <span class="drum-dot snare" style="left: 14%;"></span>
+                <span class="drum-dot kick" style="left: 18%;"></span>
+                <span class="drum-dot hat" style="left: 22%;"></span>
+                <span class="drum-dot kick" style="left: 26%;"></span>
+                <span class="drum-dot snare" style="left: 30%;"></span>
+                <span class="drum-dot kick" style="left: 52%;"></span>
+                <span class="drum-dot snare" style="left: 64%;"></span>
+                <span class="drum-dot kick" style="left: 78%;"></span>
+                <span class="drum-dot snare" style="left: 90%;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Dock / Performance Hub -->
+    <footer class="bottom-dock">
+      <!-- Tab Navigation -->
+      <div class="dock-tabs">
+        <button class="dock-tab active" data-tab="keyboard">
+          <span>🎹 Piano Roll / Keys</span>
+        </button>
+        <button class="dock-tab" data-tab="drumpads">
+          <span>🥁 Drum Pads</span>
+        </button>
+        <button class="dock-tab" data-tab="hardware">
+          <span>🔌 Hardware & MIDI</span>
+        </button>
+        <button class="dock-tab" data-tab="sequencer">
+          <span>🎛️ 16-Step Beat Grid</span>
+        </button>
+        <button class="dock-tab" data-tab="fx">
+          <span>🎚️ Studio FX Rack</span>
+        </button>
+        <button class="dock-tab" data-tab="scope">
+          <span>📈 Oscilloscope</span>
+        </button>
+      </div>
+
+      <!-- Tab Content 1: Keyboard -->
+      <div class="tab-panel active" id="tabKeyboard">
+        <div class="keys-header">
+          <div class="keys-control">
+            <span>Octave:</span>
+            <button id="octaveDown" class="btn-dock-sm">-</button>
+            <span id="currentOctave" class="octave-val">C3-C5</span>
+            <button id="octaveUp" class="btn-dock-sm">+</button>
+          </div>
+          <div class="keys-synth-select">
+            <span>Synth Preset:</span>
+            <select id="synthPreset" class="select-dock">
+              <option value="sawLead">Code Veinz Lead (Saw+Filter)</option>
+              <option value="warmPad">Atmosphere Pad (Poly Sine)</option>
+              <option value="subBass">Acid Sub Bass (Square)</option>
+              <option value="bell">Digital FM Chime</option>
+            </select>
+          </div>
+          <div class="keys-info">Click or touch keys, or play connected MIDI keyboard</div>
+        </div>
+        <div class="piano-roll-container">
+          <div class="piano-keyboard" id="pianoKeyboard">
+            <!-- 2 Octaves generated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content 2: Drum Pads -->
+      <div class="tab-panel" id="tabDrumpads">
+        <div class="drum-pads-grid">
+          <button class="drum-pad" data-drum="kick">
+            <span class="pad-num">1</span>
+            <span class="pad-name">808 KICK</span>
+            <span class="pad-key">Key: Q / C1</span>
+          </button>
+          <button class="drum-pad" data-drum="snare">
+            <span class="pad-num">2</span>
+            <span class="pad-name">TRAP SNARE</span>
+            <span class="pad-key">Key: W / D1</span>
+          </button>
+          <button class="drum-pad" data-drum="closedHat">
+            <span class="pad-num">3</span>
+            <span class="pad-name">CLOSED HAT</span>
+            <span class="pad-key">Key: E / F#1</span>
+          </button>
+          <button class="drum-pad" data-drum="openHat">
+            <span class="pad-num">4</span>
+            <span class="pad-name">OPEN HAT</span>
+            <span class="pad-key">Key: R / A#1</span>
+          </button>
+          <button class="drum-pad" data-drum="clap">
+            <span class="pad-num">5</span>
+            <span class="pad-name">CRISP CLAP</span>
+            <span class="pad-key">Key: A / D#1</span>
+          </button>
+          <button class="drum-pad" data-drum="perc">
+            <span class="pad-num">6</span>
+            <span class="pad-name">METALLIC PERC</span>
+            <span class="pad-key">Key: S / E1</span>
+          </button>
+          <button class="drum-pad" data-drum="tom">
+            <span class="pad-num">7</span>
+            <span class="pad-name">LOW TOM</span>
+            <span class="pad-key">Key: D / G1</span>
+          </button>
+          <button class="drum-pad" data-drum="subBoom">
+            <span class="pad-num">8</span>
+            <span class="pad-name">SUB BOOM 808</span>
+            <span class="pad-key">Key: F / F1</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Content 3: Hardware & MIDI Hub -->
+      <div class="tab-panel" id="tabHardware">
+        <div class="hardware-hub-grid">
+          <div class="hub-card">
+            <h4>🎤 Microphone & Audio Interface</h4>
+            <p>Connect USB microphones, lightning mic adapters, or multi-channel audio interfaces for zero-latency recording.</p>
+            <div class="hub-field">
+              <label>Audio Input Device:</label>
+              <select id="audioDeviceSelect" class="select-dock">
+                <option value="default">Default System Microphone</option>
+              </select>
+            </div>
+            <div class="hub-field">
+              <label>Input Monitoring:</label>
+              <button id="toggleMonitoring" class="btn-dock-sm">Monitor: OFF</button>
+            </div>
+            <div class="hub-actions">
+              <button id="btnRequestMic" class="btn-dock-action">Authorize Audio Input</button>
+            </div>
+          </div>
+
+          <div class="hub-card">
+            <h4>🎹 External MIDI Controllers</h4>
+            <p>Standard USB/Bluetooth MIDI class-compliant keyboards, launchpads, and fader controllers are automatically routed.</p>
+            <div class="hub-field">
+              <label>Detected MIDI Inputs:</label>
+              <div id="midiDeviceList" class="device-list-box">
+                <span class="device-item empty">Click "Scan for MIDI Hardware" to discover</span>
+              </div>
+            </div>
+            <div class="hub-actions">
+              <button id="btnScanMidi" class="btn-dock-action">Scan for MIDI Hardware</button>
+            </div>
+          </div>
+
+          <div class="hub-card">
+            <h4>⚡ Engine Latency & DSP Diagnostics</h4>
+            <div class="diag-metric">
+              <span>Sample Rate:</span>
+              <strong id="diagSampleRate">48,000 Hz</strong>
+            </div>
+            <div class="diag-metric">
+              <span>Estimated Latency:</span>
+              <strong id="diagLatency">< 12 ms</strong>
+            </div>
+            <div class="diag-metric">
+              <span>Audio Context State:</span>
+              <strong id="diagContextState">suspended</strong>
+            </div>
+            <div class="diag-metric">
+              <span>Active Polyphony:</span>
+              <strong id="diagVoices">0 voices</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+            <!-- Tab Content: 16-Step Drum Sequencer Grid -->
+      <div class="tab-panel" id="tabSequencer">
+        <div class="seq-toolbar">
+          <div class="seq-controls">
+            <span class="seq-title">⚡ 16-STEP BEAT MATRIX (808 / TRAP / HIP-HOP)</span>
+            <button id="btnSeqClear" class="btn-dock-sm">Clear</button>
+            <button id="btnSeqPresetTrap" class="btn-dock-sm active">Preset: Trap 808</button>
+            <button id="btnSeqPresetBoom" class="btn-dock-sm">Preset: Boom-Bap</button>
+            <button id="btnSeqRandom" class="btn-dock-sm">🎲 Randomize</button>
+          </div>
+          <div class="seq-indicator">Step: <span id="seqStepDisplay">1 / 16</span></div>
+        </div>
+        <div class="seq-grid-container" id="seqGridContainer">
+          <!-- Dynamically populated 16 step rows for Kick, Snare, Cl Hat, Op Hat, Clap, Perc -->
+        </div>
+      </div>
+
+      <!-- Tab Content: Studio FX Rack -->
+      <div class="tab-panel" id="tabFx">
+        <div class="fx-rack-grid">
+          <!-- Parametric EQ -->
+          <div class="fx-unit">
+            <div class="fx-header">
+              <span class="fx-name">🎛️ 3-BAND PARAMETRIC EQ</span>
+              <span class="fx-badge active" id="badgeEq">ACTIVE</span>
+            </div>
+            <div class="fx-body">
+              <div class="fx-param">
+                <label>Low (100 Hz): <span id="valEqLow">0 dB</span></label>
+                <input type="range" id="eqLowGain" min="-12" max="12" step="0.5" value="0" class="fx-slider">
+              </div>
+              <div class="fx-param">
+                <label>Mid (1.2 kHz): <span id="valEqMid">0 dB</span></label>
+                <input type="range" id="eqMidGain" min="-12" max="12" step="0.5" value="0" class="fx-slider">
+              </div>
+              <div class="fx-param">
+                <label>High (8 kHz): <span id="valEqHigh">0 dB</span></label>
+                <input type="range" id="eqHighGain" min="-12" max="12" step="0.5" value="0" class="fx-slider">
+              </div>
+            </div>
+          </div>
+
+          <!-- Studio Dynamics Compressor -->
+          <div class="fx-unit">
+            <div class="fx-header">
+              <span class="fx-name">🗜️ MASTER COMPRESSOR</span>
+              <span class="fx-badge active" id="badgeComp">ACTIVE</span>
+            </div>
+            <div class="fx-body">
+              <div class="fx-param">
+                <label>Threshold: <span id="valCompThresh">-18 dB</span></label>
+                <input type="range" id="compThresh" min="-40" max="0" step="1" value="-18" class="fx-slider">
+              </div>
+              <div class="fx-param">
+                <label>Ratio: <span id="valCompRatio">4:1</span></label>
+                <input type="range" id="compRatio" min="1" max="20" step="0.5" value="4" class="fx-slider">
+              </div>
+              <div class="fx-param">
+                <label>Attack / Release: <span id="valCompSpeed">10ms / 250ms</span></label>
+                <input type="range" id="compAttack" min="0.001" max="0.1" step="0.005" value="0.01" class="fx-slider">
+              </div>
+            </div>
+          </div>
+
+          <!-- Algorithmic Reverb -->
+          <div class="fx-unit">
+            <div class="fx-header">
+              <span class="fx-name">🌌 ATMOSPHERIC REVERB</span>
+              <span class="fx-badge active" id="badgeReverb">ACTIVE</span>
+            </div>
+            <div class="fx-body">
+              <div class="fx-param">
+                <label>Wet / Dry Mix: <span id="valReverbMix">25%</span></label>
+                <input type="range" id="reverbMix" min="0" max="1" step="0.05" value="0.25" class="fx-slider">
+              </div>
+              <div class="fx-param">
+                <label>Room Size / Decay: <span id="valReverbDecay">Medium Plate</span></label>
+                <select id="reverbPreset" class="select-dock">
+                  <option value="room">Studio Room (1.2s)</option>
+                  <option value="plate" selected>Gold Plate Reverb (2.5s)</option>
+                  <option value="cathedral">Cathedral Hall (4.0s)</option>
+                </select>
+              </div>
+              <div class="fx-param">
+                <label>Master Limiter:</label>
+                <button id="toggleLimiter" class="btn-dock-sm" style="color:#22c55e; border-color:#22c55e;">Limiter: ENABLED (0 dBFS)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content 4: Oscilloscope & Spectrum -->
+      <div class="tab-panel" id="tabScope">
+        <div class="scope-container">
+          <canvas id="scopeCanvas" width="900" height="150" class="scope-canvas"></canvas>
+          <div class="scope-overlay">
+            <span class="scope-tag">Real-Time Waveform & FFT Spectrum Analyser</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+  <!-- Horizontal View Guidance for Mobile Screen -->
+  <div id="portraitHint" class="portrait-rotate-hint">
+    <div class="hint-card">
+      <div class="rotate-icon">📱 ➔ 📲</div>
+      <h3>ROTATE FOR HORIZONTAL STUDIO VIEW</h3>
+      <p>For the optimal Code Veinz Mobile Studio experience with full timeline and sequencer layout, turn your mobile device horizontally (Landscape).</p>
+      <button id="btnDismissHint" class="btn-dismiss-hint">Continue in Portrait</button>
+    </div>
+  </div>
+</body>
+</html>

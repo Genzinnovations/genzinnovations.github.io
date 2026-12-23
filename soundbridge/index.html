@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Sovereign Veil — Artist-Direct Music Distribution Platform</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sovereign Veil">
+  <meta name="theme-color" content="#080c14">
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    :root {
+      --bg: #05070c;
+      --card: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --primary: #d4af37;
+      --primary-glow: rgba(6, 182, 212, 0.3);
+      --accent: #e11d48;
+      --success: #10b981;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 100px;
+    }
+
+    header {
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.2) 0%, rgba(8, 12, 20, 0) 100%), #080c14;
+      padding: calc(env(safe-area-inset-top, 20px) + 16px) 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .brand-logo {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-logo span {
+      background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .admin-pill {
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid var(--accent);
+      color: #c4b5fd;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 20px; font-weight: 800; color: #fff; }
+    .kpi-lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+
+    main {
+      padding: 16px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* Main Navigation Tabs */
+    .tab-bar {
+      display: flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.25) 0%, rgba(139, 92, 246, 0.25) 100%);
+      color: #fff;
+      border: 1px solid rgba(6, 182, 212, 0.5);
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 16px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
+
+    /* Release Item */
+    .release-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .rel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .rel-title { font-size: 16px; font-weight: 800; color: #fff; }
+    .rel-artist { font-size: 12px; color: var(--primary); font-weight: 700; margin-bottom: 8px; }
+    .rel-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 12px; margin-bottom: 10px; }
+
+    .dsp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dsp-chip {
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #a5f3fc;
+    }
+
+    /* Form Inputs */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .btn-gradient {
+      width: 100%;
+      background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(6, 182, 212, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Split Sheet Table */
+    .split-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 40px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    /* Floating Add */
+    .fab {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 16px) + 20px);
+      right: 20px;
+      background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
+      color: white;
+      border: none;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      box-shadow: 0 8px 24px rgba(6, 182, 212, 0.4);
+      font-size: 30px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-end;
+      z-index: 1000;
+    }
+    .modal-sheet {
+      background: #0f172a;
+      border-top: 1px solid var(--primary);
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 24px 20px calc(env(safe-area-inset-bottom, 16px) + 20px);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .modal-title { font-size: 19px; font-weight: 900; color: #fff; }
+    .close-btn { background: none; border: none; font-size: 24px; color: var(--text-muted); cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="top-bar">
+      <div class="brand-logo">⚡ Sound<span>Bridge</span></div>
+      <button class="admin-pill" onclick="switchView('admin')">👑 Distributor HQ</button>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-val">$28,450</div>
+        <div class="kpi-lbl">100% Payouts</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" style="color: #6ee7b7;">6.2M</div>
+        <div class="kpi-lbl">Streams</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" style="color: #a5f3fc;">180+</div>
+        <div class="kpi-lbl">Countries</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Direct iOS Profile Download Button -->
+    <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%); border: 2px solid #10b981; border-radius: 16px; padding: 16px; margin-bottom: 18px; text-align: center;">
+      <div style="font-size: 15px; font-weight: 900; color: #fff; margin-bottom: 6px;">📲 DIRECT 1-TAP IPHONE INSTALL</div>
+      <p style="font-size: 12px; color: #a7f3d0; margin-bottom: 12px; line-height: 1.4;">
+        Tap below to download the official Apple WebClip profile directly to your iPhone Home Screen:
+      </p>
+      <a href="sovereign_veil.mobileconfig" style="display: block; background: #10b981; color: #080c14; font-size: 15px; font-weight: 900; padding: 14px; border-radius: 12px; text-decoration: none; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);">
+        📥 Tap Here to Install App on iPhone
+      </a>
+      <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+        (Or you can just use the full Beta below directly in your browser right now!)
+      </p>
+    </div>
+
+
+    <!-- Simple 2-Step Home Screen Banner -->
+    <div style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%); border: 1.5px solid #06b6d4; border-radius: 14px; padding: 14px; margin-bottom: 16px;">
+      <div style="font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+        📲 ADD APP TO IPHONE HOME SCREEN:
+      </div>
+      <div style="font-size: 13px; color: #a5f3fc; line-height: 1.5;">
+        <strong>Step 1:</strong> Tap the <strong>Share button</strong> at the bottom of your screen (square with arrow pointing up <span style="font-size:16px;">⎋</span>).<br>
+        <strong>Step 2:</strong> Scroll down and tap <strong>"Add to Home Screen"</strong> (with the <strong>+</strong> icon).<br>
+        <strong>Step 3:</strong> Tap <strong>"Add"</strong> in the top right. Done!
+      </div>
+    </div>
+
+    <!-- View Navigation -->
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tab-rel" onclick="switchView('releases')">🎵 Releases</button>
+      <button class="tab-btn" id="tab-split" onclick="switchView('splits')">⚖️ Split-Sheets</button>
+      <button class="tab-btn" id="tab-algo" onclick="switchView('launchpad')">🚀 Launchpad</button>
+      <button class="tab-btn" id="tab-prof" onclick="switchView('profile')">🎨 Spotify Studio</button>
+      <button class="tab-btn" id="tab-contract" onclick="switchView('contract')">📜 60/40 Contract</button>
+    </div>
+
+    <!-- 1. ACTIVE RELEASES VIEW -->
+    <section id="view-releases">
+      <div class="section-card">
+        <div class="card-head">
+          <div class="card-title">📦 Distributed Catalog (180+ Countries)</div>
+          <span style="font-size:11px; color:#10b981; font-weight:800;">LIVE ON DSPS</span>
+        </div>
+        <div id="catalog-list"></div>
+      </div>
+
+      <!-- Freedom Proposition -->
+      <div class="section-card" style="background: rgba(139, 92, 246, 0.08); border-color: rgba(139, 92, 246, 0.3);">
+        <div style="font-size:13px; font-weight:800; color:#c4b5fd; margin-bottom:6px;">⚡ Why Artists Choose Sovereign Veil:</div>
+        <div style="font-size:12px; color:var(--text-muted); line-height:1.6;">
+          • <strong>Zero Middleman Cuts:</strong> 100% of all master and mechanical royalties go directly to the artist.<br>
+          • <strong>Zero Label Debt:</strong> Never sign away your masters or get trapped in unrecouped label advances.<br>
+          • <strong>Built-In Algorithmic Velocity:</strong> Automated TikTok/Reels sound seeding on Day 1.
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. AUTOMATED SPLIT-SHEETS -->
+    <section id="view-splits" style="display:none;">
+      <div class="section-card">
+        <div class="card-head">
+          <div class="card-title">⚖️ Automated Collaborator Split-Sheets</div>
+          <span style="font-size:11px; color:#a5f3fc; font-weight:700;">100% Auto-Paid</span>
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">
+          Set payout percentages once. When streaming payouts land, Sovereign Veil automatically splits and deposits royalties into each collaborator's bank account:
+        </p>
+
+        <div style="background:#1e293b; padding:14px; border-radius:12px; margin-bottom:14px;">
+          <div style="font-size:14px; font-weight:800; color:#fff; margin-bottom:10px;">Track: "No Middle Man" (ISRC: US-SBR-26-00401)</div>
+          
+          <div class="split-row">
+            <input type="text" value="Augustine (Main Artist)" readonly>
+            <input type="text" value="70%" readonly style="color:#6ee7b7; font-weight:800; text-align:center;">
+            <span>✅</span>
+          </div>
+          <div class="split-row">
+            <input type="text" value="Metro Sound (Producer)" readonly>
+            <input type="text" value="20%" readonly style="color:#6ee7b7; font-weight:800; text-align:center;">
+            <span>✅</span>
+          </div>
+          <div class="split-row">
+            <input type="text" value="Sound Labs (Mix/Master)" readonly>
+            <input type="text" value="10%" readonly style="color:#6ee7b7; font-weight:800; text-align:center;">
+            <span>✅</span>
+          </div>
+        </div>
+
+        <button class="btn-gradient" onclick="alert('Digital split contract verified & locked on blockchain ledger!')">
+          📜 Lock Digital Split Contract
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. ALGORITHMIC SOCIAL LAUNCHPAD -->
+
+        <div style="background: rgba(6, 182, 212, 0.08); border: 1.5px solid rgba(6, 182, 212, 0.3); border-radius: 14px; padding: 16px; margin-top: 16px;">
+          <div style="font-size: 14px; font-weight: 900; color: #a5f3fc; margin-bottom: 8px;">🔥 THE 4-PHASE ALGORITHMIC EXPOSURE RECIPE</div>
+          <div style="font-size: 12px; color: #cbd5e1; line-height: 1.6;">
+            <strong>1. Pre-Release Velocity:</strong> 14-day Spotify editorial pitch + 500+ pre-saves activates automatic placement on Release Radar on Friday.<br>
+            <strong>2. 15-Sec Sound Seeder:</strong> Hook auto-registered in TikTok & Meta libraries to generate hundreds of user videos before release day.<br>
+            <strong>3. 72-Hour Zero-Skip Launch:</strong> 8-second Spotify Canvas video keeps eyes glued to the screen, maximizing completion rates.<br>
+            <strong>4. Discover Weekly Domino:</strong> High completion rate triggers Spotify's algorithm to auto-play your track to fans of major artists in your genre!
+          </div>
+        </div>
+
+    <section id="view-launchpad" style="display:none;">
+      <div class="section-card">
+        <div class="card-head">
+          <div class="card-title">⚡ Release Velocity &amp; Algorithm Score</div>
+          <span style="font-size:12px; font-weight:900; color:#10b981;">95% VELOCITY</span>
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          Optimizes pre-save momentum to trigger Spotify’s <strong>Release Radar</strong> and <strong>Discover Weekly</strong>:
+        </p>
+        <div style="background:#1e293b; height:12px; border-radius:10px; overflow:hidden; margin-bottom:12px;">
+          <div style="height:100%; width:95%; background:linear-gradient(90deg, #06b6d4, #10b981);"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:#6ee7b7; font-weight:700;">
+          <span>2,140 Pre-Saves Active</span>
+          <span>Editorial Pitch Queue: Active</span>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="card-title" style="margin-bottom:12px;">📱 TikTok &amp; Reels Sound Hook Seeder</div>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">
+          Auto-registers the 15-second viral hook directly into ByteDance &amp; Meta official audio libraries:
+        </p>
+        <div class="form-group">
+          <label>Selected Hook Timecode</label>
+          <input type="text" value="Chorus Hook (0:48 - 1:03)" readonly>
+        </div>
+        <button class="btn-gradient" onclick="alert('Audio hook registered to TikTok & Instagram Reels sound bank!')">
+          🔥 Seed Viral Sound to TikTok &amp; Reels
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. SPOTIFY PROFILE STUDIO -->
+    <section id="view-profile" style="display:none;">
+      <div class="section-card">
+        <div class="card-title" style="margin-bottom:14px;">🎨 Spotify for Artists Visual Control</div>
+        
+        <div style="border:1px dashed rgba(6,182,212,0.4); background:rgba(6,182,212,0.05); border-radius:14px; padding:16px; text-align:center; margin-bottom:14px;">
+          <span style="background:#1ed760; color:black; font-size:10px; font-weight:900; padding:3px 8px; border-radius:12px; display:inline-block; margin-bottom:6px;">8-SEC SPOTIFY CANVAS LOOP</span>
+          <div style="font-size:13px; font-weight:800; color:#fff;">9:16 Vertical Looping Video Background</div>
+          <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Upload looping video shown to Spotify mobile listeners</p>
+        </div>
+
+        <div class="form-group">
+          <label>Artist Display Name</label>
+          <input type="text" value="Augustine">
+        </div>
+        <div class="form-group">
+          <label>Artist Bio (Direct Push to Spotify &amp; Apple)</label>
+          <textarea rows="3">Independent artist taking back creative freedom. Stream now worldwide.</textarea>
+        </div>
+        <div class="form-group">
+          <label>Verified Merch Store URL</label>
+          <input type="url" value="https://augustinemusic.com/store">
+        </div>
+        <button class="btn-gradient" onclick="alert('Profile updates synced to Spotify & Apple Music API!')">
+          ✅ Sync Profile Updates Live
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. AUGUSTINE'S DISTRIBUTOR HQ (ADMIN VIEW) -->
+    <section id="view-admin" style="display:none;">
+      <div class="section-card" style="border-color: var(--accent);">
+        <div class="card-head">
+          <div class="card-title" style="color:#c4b5fd;">👑 Augustine's Master Distributor HQ</div>
+          <span style="font-size:11px; background:rgba(139,92,246,0.3); color:#c4b5fd; padding:3px 8px; border-radius:6px; font-weight:800;">ADMIN</span>
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">
+          Augustine's command view for managing all independent artists, release approvals, and global streaming payouts:
+        </p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
+          <div style="background:#1e293b; padding:12px; border-radius:10px; text-align:center;">
+            <div style="font-size:22px; font-weight:900; color:#fff;">24</div>
+            <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase;">Artists Onboarded</div>
+          </div>
+          <div style="background:#1e293b; padding:12px; border-radius:10px; text-align:center;">
+            <div style="font-size:22px; font-weight:900; color:#6ee7b7;">142</div>
+            <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase;">Tracks Distributed</div>
+          </div>
+        </div>
+
+        <div style="font-size:13px; font-weight:800; color:#fff; margin-bottom:8px;">Recent Releases Awaiting Global Dispatch:</div>
+        <div style="background:#1e293b; border-radius:10px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:14px; font-weight:800; color:#fff;">"Night Shift Anthem"</div>
+            <div style="font-size:11px; color:var(--primary);">Artist: Marcus King (Hip-Hop)</div>
+          </div>
+          <button style="border:none; background:#10b981; color:white; font-size:11px; font-weight:800; padding:6px 12px; border-radius:6px; cursor:pointer;" onclick="alert('Release dispatched to Spotify, Apple, and TikTok global feeds!')">Approve &amp; Push</button>
+        </div>
+      </div>
+    </section>
+  
+    <!-- 6. THE IRON-CLAD 60/40 ARTIST CONTRACT -->
+    <section id="view-contract" style="display:none;">
+      <!-- Mantra Hero Banner -->
+      <div style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.25) 0%, rgba(139, 92, 246, 0.25) 100%); border: 2px solid #06b6d4; border-radius: 18px; padding: 22px 18px; text-align: center; margin-bottom: 18px; box-shadow: 0 4px 25px rgba(6, 182, 212, 0.25);">
+        <div style="font-size: 11px; font-weight: 900; color: #a5f3fc; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px;">THE SOUNDBRIDGE MANTRA</div>
+        <div style="font-size: 20px; font-weight: 900; color: #ffffff; line-height: 1.35; margin-bottom: 6px;">
+          “Focus on your craft. Tell your story.<br><span style="color:#6ee7b7;">We take care of the rest.</span>”
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted);">The artist-first standard: 100% master ownership, zero debt, transparent 60/40 split.</p>
+      </div>
+
+      <!-- Contract Accordion Categories -->
+      <div class="section-card">
+        <div class="card-head">
+          <div class="card-title">📜 The Iron-Clad 60/40 Master Agreement</div>
+          <span style="font-size: 10px; background: rgba(16, 185, 129, 0.2); color: #6ee7b7; padding: 3px 8px; border-radius: 6px; font-weight: 800;">PLAIN ENGLISH • ZERO LOOPHOLES</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">
+          This agreement replaces the 50-page record label scam with 5 clear, unshakeable legal categories:
+        </p>
+
+        <!-- Category 1 -->
+        <div style="background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 10px; border-left: 4px solid #06b6d4;">
+          <div style="font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 4px;">1. 100% Master Ownership (Your Copyright)</div>
+          <p style="font-size: 12px; color: #cbd5e1; line-height: 1.5;">
+            <strong>Plain English:</strong> You own your masters, your songwriting, and your intellectual property 100%. Sovereign Veil never owns your music. You grant Sovereign Veil a non-exclusive license solely to distribute and collect royalties across DSPs worldwide.
+          </p>
+        </div>
+
+        <!-- Category 2 -->
+        <div style="background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 10px; border-left: 4px solid #10b981;">
+          <div style="font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 4px;">2. The 60/40 Revenue Split (Straight Math)</div>
+          <p style="font-size: 12px; color: #cbd5e1; line-height: 1.5;">
+            <strong>Plain English:</strong> Every dollar earned from streams, downloads, and sync licensing is split strictly: <strong>80% directly to you (the Artist)</strong> and <strong>20% to Sovereign Veil</strong>. There are ZERO hidden recoupment fees, zero manufacturing deductions, and zero marketing chargebacks.
+          </p>
+        </div>
+
+        <!-- Category 3 -->
+        <div style="background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 10px; border-left: 4px solid #8b5cf6;">
+          <div style="font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 4px;">3. Automated Payouts & Transparent Accounting</div>
+          <p style="font-size: 12px; color: #cbd5e1; line-height: 1.5;">
+            <strong>Plain English:</strong> Royalties are deposited directly into your bank account monthly as received from DSPs. You have 24/7 real-time telemetry access to every stream count and financial statement. No hidden ledgers.
+          </p>
+        </div>
+
+        <!-- Category 4 -->
+        <div style="background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 10px; border-left: 4px solid #f59e0b;">
+          <div style="font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 4px;">4. Total Freedom (30-Day Exit Clause)</div>
+          <p style="font-size: 12px; color: #cbd5e1; line-height: 1.5;">
+            <strong>Plain English:</strong> You are never locked in for life. If you ever choose to leave or switch distributors, you can terminate with a 30-day written notice. You take all your music and all your masters with you.
+          </p>
+        </div>
+
+        <!-- Category 5 -->
+        <div style="background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 16px; border-left: 4px solid #ef4444;">
+          <div style="font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 4px;">5. Iron-Clad Dispute Protection (No Frivolous Lawsuits)</div>
+          <p style="font-size: 12px; color: #cbd5e1; line-height: 1.5;">
+            <strong>Plain English:</strong> Both parties agree to resolve any dispute through binding neutral arbitration under California law. Severability protects the agreement: if one clause is challenged, the remaining terms remain 100% enforceable.
+          </p>
+        </div>
+
+        <!-- Digital Signature Form -->
+        <div style="background: #080c14; border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px;">
+          <div style="font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 10px;">✍️ 1-Click Digital Contract Execution</div>
+          
+          <div class="form-group">
+            <label>Artist Full Legal Name</label>
+            <input type="text" id="signer-name" placeholder="e.g. Augustine Poventud" value="Augustine">
+          </div>
+
+          <div class="form-group">
+            <label>Artist Stage / Performer Name</label>
+            <input type="text" id="signer-stage" placeholder="e.g. Augustine" value="Augustine">
+          </div>
+
+          <div class="form-group">
+            <label>Legal Entity / SSN / EIN (Last 4)</label>
+            <input type="text" id="signer-tax" placeholder="e.g. ***-**-1234">
+          </div>
+
+          <div style="display: flex; align-items: flex-start; gap: 10px; margin: 14px 0;">
+            <input type="checkbox" id="signer-agree" style="width: 20px; height: 20px; accent-color: #10b981; margin-top: 2px;">
+            <label for="signer-agree" style="font-size: 12px; color: #e2e8f0; line-height: 1.4; text-transform: none; font-weight: 600;">
+              I certify that I am the authorized owner of my music, I understand the plain-English 60/40 terms, and I intend this digital signature to be legally binding.
+            </label>
+          </div>
+
+          <button class="btn-gradient" onclick="openSureModal()">
+            ⚡ Sign &amp; Execute Iron-Clad 60/40 Agreement
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Add Button -->
+  <button class="fab" onclick="openAddModal()" title="Distribute New Track">+</button>
+
+  <!-- Modal: Release Wizard -->
+  <div class="modal-overlay" id="modal-add">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">🚀 Global Release Deployment</div>
+        <button class="close-btn" onclick="closeModal('modal-add')">&times;</button>
+      </div>
+
+      <form onsubmit="handleNewRelease(event)">
+        <div class="form-group">
+          <label>Artist Name *</label>
+          <input type="text" id="form-artist" value="Augustine" required>
+        </div>
+        <div class="form-group">
+          <label>Track / Album Title *</label>
+          <input type="text" id="form-title" placeholder="e.g. Midnight Horizon" required>
+        </div>
+        <div class="form-group">
+          <label>Primary Genre *</label>
+          <select id="form-genre">
+            <option value="Hip-Hop / Rap">Hip-Hop / Rap</option>
+            <option value="R&B / Soul">R&B / Soul</option>
+            <option value="Pop / Electronic">Pop / Electronic</option>
+            <option value="Latin / Reggaeton">Latin / Reggaeton</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Release Date</label>
+          <input type="date" id="form-date" required>
+        </div>
+        <div class="form-group">
+          <label>ISRC &amp; UPC Barcode</label>
+          <input type="text" value="AUTO-GENERATED (100% Free)" readonly style="color:#6ee7b7; font-weight:800;">
+        </div>
+        <button type="submit" class="btn-gradient">Deploy Worldwide (100% Royalties)</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const catalog = [
+      { id: 1, title: 'No Middle Man', artist: 'Augustine', genre: 'Hip-Hop', date: '2026-11-20', streams: '1.2M', royalties: '$5,240' },
+      { id: 2, title: 'Creative Freedom', artist: 'Augustine', genre: 'R&B / Soul', date: '2026-11-10', streams: '840K', royalties: '$3,680' },
+      { id: 3, title: 'Empire State Mind', artist: 'Augustine', genre: 'Hip-Hop', date: '2026-10-25', streams: '1.4M', royalties: '$5,900' }
+    ];
+
+    function renderCatalog() {
+      const el = document.getElementById('catalog-list');
+      el.innerHTML = catalog.map(c => `
+        <div class="release-item">
+          <div class="rel-top">
+            <span class="rel-title">${c.title}</span>
+            <span style="font-size:11px; color:#6ee7b7; font-weight:800;">${c.royalties} Payout</span>
+          </div>
+          <div class="rel-artist">🎤 ${c.artist} • ${c.genre}</div>
+          <div class="rel-meta">
+            <span>📅 ${c.date}</span>
+            <span>🎧 ${c.streams} Streams</span>
+          </div>
+          <div class="dsp-chips">
+            <span class="dsp-chip">Spotify</span>
+            <span class="dsp-chip">Apple Music</span>
+            <span class="dsp-chip">TikTok Sound</span>
+            <span class="dsp-chip">YouTube Music</span>
+            <span class="dsp-chip">Tidal</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function switchView(view) {
+      document.getElementById('view-releases').style.display = view === 'releases' ? 'block' : 'none';
+      document.getElementById('view-splits').style.display = view === 'splits' ? 'block' : 'none';
+      document.getElementById('view-launchpad').style.display = view === 'launchpad' ? 'block' : 'none';
+      document.getElementById('view-profile').style.display = view === 'profile' ? 'block' : 'none';
+      document.getElementById('view-admin').style.display = view === 'admin' ? 'block' : 'none';
+      if (document.getElementById('view-contract')) document.getElementById('view-contract').style.display = view === 'contract' ? 'block' : 'none';
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const activeTab = document.getElementById('tab-' + (view === 'releases' ? 'rel' : view === 'splits' ? 'split' : view === 'launchpad' ? 'algo' : 'prof'));
+      if (activeTab) activeTab.classList.add('active');
+    }
+
+    function openAddModal() {
+      document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('modal-add').style.display = 'flex';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function handleNewRelease(e) {
+      e.preventDefault();
+      const title = document.getElementById('form-title').value.trim();
+      const artist = document.getElementById('form-artist').value.trim();
+      const genre = document.getElementById('form-genre').value;
+      const date = document.getElementById('form-date').value;
+
+      catalog.unshift({
+        id: Date.now(),
+        title: title,
+        artist: artist,
+        genre: genre,
+        date: date,
+        streams: '0',
+        royalties: '$0.00'
+      });
+
+      
+    function openSureModal() {
+      const name = document.getElementById('signer-name').value.trim();
+      const agree = document.getElementById('signer-agree').checked;
+      if (!name) { alert('Please enter your full legal name.'); return; }
+      if (!agree) { alert('Please check the agreement box confirming you understand the 60/40 terms.'); return; }
+      document.getElementById('modal-sure').style.display = 'flex';
+    }
+
+    function closeSureModal() {
+      document.getElementById('modal-sure').style.display = 'none';
+    }
+
+    function confirmSignContract() {
+      closeSureModal();
+      const name = document.getElementById('signer-name').value.trim();
+      const stage = document.getElementById('signer-stage').value.trim() || name;
+      const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const hash = 'SVD-6040-' + Date.now().toString(16).toUpperCase() + '-VERIFIED';
+
+      document.getElementById('cert-summary').innerHTML = 
+        '<strong>' + name + ' (' + stage + ')</strong> has successfully signed the <strong>60/40 Iron-Clad Master Agreement</strong> on ' + date + '.';
+      document.getElementById('cert-hash').textContent = 'VERIFICATION HASH: ' + hash;
+
+      document.getElementById('modal-signed').style.display = 'flex';
+    }
+
+    function closeSignedModal() {
+      document.getElementById('modal-signed').style.display = 'none';
+      switchView('releases');
+    }
+
+    renderCatalog();
+      closeModal('modal-add');
+      alert('Track "' + title + '" by ' + artist + ' packaged! Pushing to global streaming servers across 180+ countries.');
+    }
+
+    window.onclick = function(e) {
+      if (e.target.classList.contains('modal-overlay')) {
+        e.target.style.display = 'none';
+      }
+    };
+
+    renderCatalog();
+  </script>
+
+  <!-- Are You Sure Modal -->
+  <div class="modal-overlay" id="modal-sure">
+    <div class="modal-box" style="border: 2px solid #f59e0b; background: #0f172a; text-align: left;">
+      <div style="text-align: center; font-size: 38px; margin-bottom: 10px;">⚖️</div>
+      <h3 style="color:#fff; font-size: 18px; font-weight: 900; text-align: center; margin-bottom: 8px;">Are You Absolutely Sure?</h3>
+      <p style="font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 14px; text-align: center;">
+        Once you execute this contract, you are entering an <strong>official, legally binding agreement</strong> under the Sovereign Veil 60/40 Artist-Direct terms.
+      </p>
+
+      <div style="background: #1e293b; padding: 12px; border-radius: 10px; font-size: 12px; color: #94a3b8; line-height: 1.5; margin-bottom: 16px;">
+        ✅ <strong>You keep:</strong> 100% Master Ownership.<br>
+        ✅ <strong>You receive:</strong> 80% of all gross streaming revenue.<br>
+        ✅ <strong>Sovereign Veil receives:</strong> 20% for distribution &amp; algorithms.<br>
+        ✅ <strong>Freedom:</strong> 30-day exit clause anytime.
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <button style="flex: 1; background: #334155; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer;" onclick="closeSureModal()">
+          Cancel / Review
+        </button>
+        <button style="flex: 1; background: #10b981; color: #080c14; border: none; padding: 12px; border-radius: 10px; font-weight: 900; cursor: pointer;" onclick="confirmSignContract()">
+          Yes, I Am Sure!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signed Contract Certificate Modal -->
+  <div class="modal-overlay" id="modal-signed">
+    <div class="modal-box" style="border: 2px solid #10b981; background: #0f172a; text-align: center;">
+      <div style="font-size: 42px; margin-bottom: 10px;">🎉</div>
+      <h3 style="color:#6ee7b7; font-size: 19px; font-weight: 900; margin-bottom: 6px;">Contract Legally Executed!</h3>
+      <p id="cert-summary" style="font-size: 13px; color: #e2e8f0; line-height: 1.5; margin-bottom: 14px;"></p>
+      
+      <div style="background: #1e293b; padding: 12px; border-radius: 10px; font-family: monospace; font-size: 11px; color: #a5f3fc; margin-bottom: 16px; word-break: break-all;" id="cert-hash">
+        CRYPTOGRAPHIC SIGNATURE: SVD-6040-VERIFIED-991A4B
+      </div>
+
+      <button class="btn-gradient" onclick="closeSignedModal()">
+        Done &amp; Return to Dashboard
+      </button>
+    </div>
+  </div>
+
+</body>
+</html>

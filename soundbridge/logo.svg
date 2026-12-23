@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Background Gradient -->
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#141a29"/>
+      <stop offset="40%" stop-color="#0a0e17"/>
+      <stop offset="100%" stop-color="#030508"/>
+    </radialGradient>
+
+    <!-- Gold Metallic Gradients -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="25%" stop-color="#d4af37"/>
+      <stop offset="50%" stop-color="#aa7c11"/>
+      <stop offset="75%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#855806"/>
+    </linearGradient>
+
+    <linearGradient id="darkGold" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#593b04"/>
+      <stop offset="50%" stop-color="#996515"/>
+      <stop offset="100%" stop-color="#d4af37"/>
+    </linearGradient>
+
+    <!-- Crimson Rebellious Glow -->
+    <linearGradient id="crimsonGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#be123c" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#881337" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Obsidian Blade Gradient -->
+    <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+
+    <!-- Glow Filter -->
+    <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <filter id="crimsonAura" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="35" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Deep Obsidian Canvas -->
+  <rect width="1024" height="1024" fill="url(#bgGrad)"/>
+
+  <!-- Ethereal Crimson Nebula Behind Emblem -->
+  <circle cx="512" cy="420" r="260" fill="url(#crimsonGlow)" filter="url(#crimsonAura)"/>
+
+  <!-- Outer Geometric Seal / Broken Compass Circle -->
+  <circle cx="512" cy="420" r="280" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-dasharray="14 8" opacity="0.4"/>
+  <circle cx="512" cy="420" r="300" fill="none" stroke="#be123c" stroke-width="1.5" stroke-dasharray="40 180 80 40" opacity="0.6"/>
+
+  <!-- Audio Waveform Blades Piercing Through The Center -->
+  <g opacity="0.5">
+    <line x1="212" y1="420" x2="332" y2="420" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round"/>
+    <line x1="692" y1="420" x2="812" y2="420" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round"/>
+    <!-- Frequency Stems -->
+    <line x1="272" y1="380" x2="272" y2="460" stroke="#f43f5e" stroke-width="2"/>
+    <line x1="292" y1="360" x2="292" y2="480" stroke="url(#goldGrad)" stroke-width="2.5"/>
+    <line x1="312" y1="390" x2="312" y2="450" stroke="#f43f5e" stroke-width="2"/>
+    <line x1="712" y1="390" x2="712" y2="450" stroke="#f43f5e" stroke-width="2"/>
+    <line x1="732" y1="360" x2="732" y2="480" stroke="url(#goldGrad)" stroke-width="2.5"/>
+    <line x1="752" y1="380" x2="752" y2="460" stroke="#f43f5e" stroke-width="2"/>
+  </g>
+
+  <!-- The Central Emblem: The Sovereign Crown Shrouded in the Geometric Veil -->
+  <g transform="translate(0, 0)">
+    <!-- THE DRAPED VEIL (Fractured Triangular Shadows) -->
+    <!-- Left Wing of Veil -->
+    <path d="M 512 210 L 320 460 L 440 480 L 512 400 Z" fill="url(#bladeGrad)" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.9"/>
+    <!-- Right Wing of Veil -->
+    <path d="M 512 210 L 704 460 L 584 480 L 512 400 Z" fill="url(#bladeGrad)" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.9"/>
+    
+    <!-- Outer Deep Drape -->
+    <path d="M 320 460 L 260 560 L 400 520 L 440 480 Z" fill="#020617" stroke="rgba(212, 175, 55, 0.4)" stroke-width="1"/>
+    <path d="M 704 460 L 764 560 L 624 520 L 584 480 Z" fill="#020617" stroke="rgba(212, 175, 55, 0.4)" stroke-width="1"/>
+
+    <!-- Downward Dagger / Center Chasm of the Veil -->
+    <path d="M 512 370 L 460 520 L 512 620 L 564 520 Z" fill="url(#bladeGrad)" stroke="#f43f5e" stroke-width="2"/>
+    <line x1="512" y1="370" x2="512" y2="620" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- THE SOVEREIGN CROWN (Sharp, Rebellious Spikes Piercing the Top) -->
+    <!-- Center Grand Spike -->
+    <polygon points="512,140 535,270 512,250 489,270" fill="url(#goldGrad)" filter="url(#goldGlow)"/>
+    <!-- Inner Left Spike -->
+    <polygon points="432,185 465,280 435,265 415,275" fill="url(#goldGrad)"/>
+    <!-- Inner Right Spike -->
+    <polygon points="592,185 609,275 589,265 559,280" fill="url(#goldGrad)"/>
+    <!-- Outer Left Spike (Rebellious Dagger) -->
+    <polygon points="360,240 405,310 375,295 345,300" fill="url(#darkGold)"/>
+    <!-- Outer Right Spike (Rebellious Dagger) -->
+    <polygon points="664,240 679,300 649,295 619,310" fill="url(#darkGold)"/>
+
+    <!-- Central Diamond Gem of Royalty -->
+    <polygon points="512,280 534,310 512,340 490,310" fill="#f43f5e" stroke="url(#goldGrad)" stroke-width="2" filter="url(#goldGlow)"/>
+    <polygon points="512,295 522,310 512,325 502,310" fill="#ffffff" opacity="0.8"/>
+
+    <!-- Broken Chain Links (Symbolizing 100% Artist Freedom from Industry Debt) -->
+    <g stroke="url(#goldGrad)" stroke-width="3.5" fill="none">
+      <!-- Left Broken Link -->
+      <path d="M 370 550 C 350 570, 360 600, 390 600 C 410 600, 420 580, 410 560" stroke-linecap="round"/>
+      <line x1="330" y1="585" x2="355" y2="570" stroke="#f43f5e" stroke-width="3"/>
+      <!-- Right Broken Link -->
+      <path d="M 654 550 C 674 570, 664 600, 634 600 C 614 600, 604 580, 614 560" stroke-linecap="round"/>
+      <line x1="694" y1="585" x2="669" y2="570" stroke="#f43f5e" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- TYPOGRAPHY / CINEMATIC WORDMARK -->
+  <g text-anchor="middle">
+    <!-- Brand Title -->
+    <text x="512" y="735" font-family="-apple-system, 'Cinzel', 'Times New Roman', serif" font-size="46" font-weight="900" fill="url(#goldGrad)" letter-spacing="14" filter="url(#goldGlow)">
+      SOVEREIGN VEIL
+    </text>
+
+    <!-- Subtitle Category -->
+    <text x="512" y="785" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif" font-size="16" font-weight="800" fill="#f43f5e" letter-spacing="18" opacity="0.95">
+      DISTRIBUTION
+    </text>
+
+    <!-- Subtle Mantra Line -->
+    <text x="512" y="830" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#94a3b8" letter-spacing="4" opacity="0.7">
+      OWN YOUR CRAFT • RULE YOUR MASTERS
+    </text>
+
+    <!-- Divider Blade -->
+    <line x1="380" y1="860" x2="644" y2="860" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.5"/>
+    <polygon points="512,856 518,860 512,864 506,860" fill="url(#goldGrad)"/>
+  </g>
+</svg>
