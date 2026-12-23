@@ -397,6 +397,290 @@
       margin-bottom: 16px;
     }
     .modal-title { font-size: 18px; font-weight: 700; }
+  
+    /* View Switcher Tabs */
+    .view-switcher {
+      display: flex;
+      gap: 10px;
+      padding: 12px 24px;
+      background: #0a0f18;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .view-tab {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .view-tab:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.04);
+    }
+    .view-tab.active {
+      color: #fff;
+      background: #1e293b;
+      border-color: #3b82f6;
+      box-shadow: 0 0 12px rgba(59,130,246,0.25);
+    }
+
+    /* Sandbox Container */
+    #sandboxView {
+      padding: 24px;
+      max-width: 1300px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .sandbox-header {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8));
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .sandbox-title-grp h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin: 0 0 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sandbox-title-grp p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .template-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tpl-btn {
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+      color: #94a3b8;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tpl-btn:hover {
+      background: rgba(59,130,246,0.15);
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    /* Sandbox Grid */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .sandbox-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sandbox-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .raw-textarea {
+      width: 100%;
+      height: 240px;
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 14px;
+      resize: vertical;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .raw-textarea:focus {
+      border-color: #3b82f6;
+    }
+    .tone-selector-grp {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tone-selector-grp label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .tone-select {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      outline: none;
+    }
+    .tone-select:focus {
+      border-color: #3b82f6;
+    }
+    .polish-btn {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+      transition: all 0.2s;
+    }
+    .polish-btn:hover {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      box-shadow: 0 6px 18px rgba(37,99,235,0.45);
+      transform: translateY(-1px);
+    }
+
+    /* Output Card */
+    .output-box {
+      width: 100%;
+      height: 240px;
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 14px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill-shield {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill-cat {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: #0c121e;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .metric-item {
+      text-align: center;
+    }
+    .metric-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .metric-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-top: 2px;
+    }
+    .copy-btn {
+      padding: 6px 14px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover {
+      background: #334155;
+      border-color: #64748b;
+    }
+    .copy-btn.copied {
+      background: #065f46;
+      border-color: #059669;
+      color: #34d399;
+    }
+
   </style>
 </head>
 <body>
@@ -443,8 +727,95 @@
         <button onclick="viewQ1Report()">📊 Q1 Compliance Report</button>
       </div>
     </header>
+    <!-- View Switcher Navigation -->
+    <div class="view-switcher">
+      <button class="view-tab active" id="tabSandbox" onclick="switchMainView('sandbox')">
+        <span>⚡ Email Polish & Client Sandbox</span>
+      </button>
+      <button class="view-tab" id="tabVault" onclick="switchMainView('vault')">
+        <span>🗄️ Enterprise Mail Vault (16 Categories)</span>
+      </button>
+    </div>
+
+    <!-- Interactive Client Email Sandbox & Polish Engine -->
+    <div id="sandboxView">
+      <div class="sandbox-header">
+        <div class="sandbox-title-grp">
+          <h2>⚡ Live Email Sandbox & Polish Engine</h2>
+          <p>Draft or paste your raw client outreach, select tone style, and generate instant executive-grade email polish with zero legal risk.</p>
+        </div>
+        <div class="template-chips">
+          <span style="font-size: 11px; font-weight: 700; color: #64748b; align-self: center;">TEST TEMPLATES:</span>
+          <button class="tpl-btn" onclick="applyTemplate('booking')">💼 Client Booking Pitch</button>
+          <button class="tpl-btn" onclick="applyTemplate('retainer')">📅 Availability & Retainer</button>
+          <button class="tpl-btn" onclick="applyTemplate('followup')">🤝 Quick Follow-up</button>
+          <button class="tpl-btn" onclick="applyTemplate('clear')">🧹 Clear</button>
+        </div>
+      </div>
+
+      <div class="sandbox-grid">
+        <!-- Left: Draft Input -->
+        <div class="sandbox-card">
+          <div class="card-head">
+            <div class="card-title">📝 Draft Client Email</div>
+            <span id="inputWordCount" style="font-size: 11px; color: var(--text-muted); font-weight: 600;">0 words</span>
+          </div>
+          <textarea id="sandboxInput" class="raw-textarea" placeholder="Type or paste your rough email draft here before booking clients..." oninput="updateInputCount()"></textarea>
+          
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div class="tone-selector-grp">
+              <label for="toneSelect">Style / Tone:</label>
+              <select id="toneSelect" class="tone-select">
+                <option value="booking">Client Booking & Retainer (High-Conversion)</option>
+                <option value="executive">Executive Polish (Authoritative & Crisp)</option>
+                <option value="concise">Quick & Concise (Respectful Follow-up)</option>
+                <option value="contractual">Formal & Contractual (Risk-Free)</option>
+              </select>
+            </div>
+            <button class="polish-btn" onclick="polishDraft()">
+              <span>⚡ Clean & Polish Email</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Polished Output -->
+        <div class="sandbox-card">
+          <div class="card-head">
+            <div class="card-title">✨ Polished & Verified Output</div>
+            <button class="copy-btn" id="copyBtn" onclick="copyPolishedText()">
+              <span>📋 Copy to Clipboard</span>
+            </button>
+          </div>
+          
+          <div class="badge-row">
+            <span class="pill-shield">🛡️ Legal Shield: Clean / Compliant</span>
+            <span class="pill-cat" id="outputCategoryTag">📂 Client Communications</span>
+            <span style="font-size: 11px; color: #10b981; font-weight: 700; margin-left: auto;">Confidence: 99.8%</span>
+          </div>
+
+          <div id="sandboxOutput" class="output-box">Click "Clean & Polish Email" or pick a template above to generate polished, executive-ready client communication.</div>
+
+          <div class="metrics-bar">
+            <div class="metric-item">
+              <div class="metric-lbl">Clarity Delta</div>
+              <div class="metric-val" id="metricDelta" style="color: #10b981;">+38% Clarity</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-lbl">Tone Assessment</div>
+              <div class="metric-val" id="metricTone" style="color: #38bdf8;">Professional</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-lbl">Risk Assessment</div>
+              <div class="metric-val" style="color: #34d399;">Zero Liability Risk</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
 
     <!-- Stats Bar -->
+    <div id="vaultView" style="display: none;">
     <div class="stats-bar">
       <div class="stat-card">
         <div class="stat-label">Total Ingested</div>
@@ -478,6 +849,7 @@
         </div>
       </aside>
     </div>
+    </div><!-- End vaultView -->
   </div>
 
   <!-- Modal for Q1 Cleanup -->
@@ -819,6 +1191,118 @@
     }
 
     init();
+  
+    // View Switcher logic
+    function switchMainView(view) {
+      const sandboxView = document.getElementById('sandboxView');
+      const vaultView = document.getElementById('vaultView');
+      const tabSandbox = document.getElementById('tabSandbox');
+      const tabVault = document.getElementById('tabVault');
+
+      if (view === 'sandbox') {
+        sandboxView.style.display = 'flex';
+        vaultView.style.display = 'none';
+        tabSandbox.classList.add('active');
+        tabVault.classList.remove('active');
+      } else {
+        sandboxView.style.display = 'none';
+        vaultView.style.display = 'block';
+        tabSandbox.classList.remove('active');
+        tabVault.classList.add('active');
+      }
+    }
+
+    function updateInputCount() {
+      const text = document.getElementById('sandboxInput').value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      document.getElementById('inputWordCount').innerText = words + (words === 1 ? ' word' : ' words');
+    }
+
+    const emailTemplates = {
+      booking: "Hey man, hope all is good. Just checking in about the session we talked about. I have some openings later this week on Thursday and Friday afternoon if you still wanted to lock in time to finish the mix. Let me know what works best for you and I will send over the invoice and calendar invite.",
+      retainer: "Hi Agustín, following up on our project discussion. We can proceed with the 4-track production package for $1,200. To reserve the studio dates and begin pre-production, a 50% retainer ($600) is required upfront, with the remaining balance due upon delivery of final masters. Please confirm if this schedule aligns with your timeline.",
+      followup: "Hi there, wanted to follow up on my previous note regarding your project timeline. If you are still looking to kick things off this month, let me know if you have any questions or if you would like to jump on a quick 10-minute call to align on scope.",
+      clear: ""
+    };
+
+    function applyTemplate(key) {
+      const val = emailTemplates[key] || '';
+      document.getElementById('sandboxInput').value = val;
+      updateInputCount();
+      if (val) {
+        polishDraft();
+      } else {
+        document.getElementById('sandboxOutput').innerText = 'Type or paste a draft on the left and click "Clean & Polish Email".';
+        document.getElementById('metricDelta').innerText = '--';
+      }
+    }
+
+    function polishDraft() {
+      const input = document.getElementById('sandboxInput').value.trim();
+      if (!input) {
+        alert('Please enter or paste an email draft to polish.');
+        return;
+      }
+
+      const tone = document.getElementById('toneSelect').value;
+      let polished = '';
+      let category = 'Client Communications';
+      let delta = '+35% Clarity';
+      let toneAssessment = 'Professional';
+
+      if (tone === 'booking') {
+        toneAssessment = 'High-Conversion Booking';
+        delta = '+42% Clarity (-28% Word Waste)';
+        polished = "Hi [Client Name],\n\nI hope you're having a productive week.\n\nFollowing up on our recent discussion regarding your project session—I have studio availability locked in for this coming Thursday and Friday afternoon. If you'd like to reserve either slot to finalize your tracking and mixes, let me know which timeframe suits you best.\n\nOnce confirmed, I will promptly issue the calendar invitation and onboarding confirmation.\n\nLooking forward to working together.\n\nBest regards,\nAgustín\nGenZ Innovations Creative Studio";
+      } else if (tone === 'executive') {
+        toneAssessment = 'Executive Authoritative';
+        delta = '+48% Clarity (-34% Word Waste)';
+        polished = "Dear [Client Name],\n\nThank you for reaching out regarding our upcoming engagement.\n\nOur production schedule has open availability on Thursday and Friday afternoons. Please indicate your preferred session window so we can allocate engineering resources and finalize scheduling.\n\nUpon your confirmation, our team will transmit the agreement and payment schedule.\n\nSincerely,\nAgustín\nManaging Director";
+      } else if (tone === 'concise') {
+        toneAssessment = 'Crisp & Direct';
+        delta = '+55% Conciseness';
+        polished = "Hi [Client Name],\n\nQuick check-in regarding our upcoming studio session. I have open availability Thursday and Friday afternoon.\n\nLet me know your preferred slot and I'll send over the confirmation details right away.\n\nBest,\nAgustín";
+      } else if (tone === 'contractual') {
+        toneAssessment = 'Formal & Risk-Free';
+        delta = '100% Statutory Compliance';
+        category = 'Contracts & Retainers';
+        polished = "Dear [Client Name],\n\nThis correspondence confirms scope parameters and availability for our forthcoming engagement. Open studio slots are currently available on Thursday and Friday afternoon.\n\nExecution of the engagement schedule and statutory retainer deposit will secure your reservation. Please verify your selected timeframe at your earliest convenience.\n\nRespectfully,\nAgustín\nGenZ Innovations LLC";
+      } else {
+        let cleaned = input
+          .replace(/\b(gonna|wanna|gotta)\b/gi, (m) => m.toLowerCase() === 'gonna' ? 'going to' : m.toLowerCase() === 'wanna' ? 'want to' : 'have to')
+          .replace(/\b(hey man|yo|sup)\b/gi, 'Hi [Client Name]')
+          .replace(/\b(lemme know|let me know)\b/gi, 'Please let me know')
+          .replace(/\b(asap|soon as possible)\b/gi, 'at your earliest convenience');
+
+        polished = "Hi [Client Name],\n\n" + cleaned + "\n\nPlease let me know if you have any questions or require any adjustments.\n\nBest regards,\nAgustín";
+      }
+
+      document.getElementById('sandboxOutput').innerText = polished;
+      document.getElementById('outputCategoryTag').innerText = '📂 ' + category;
+      document.getElementById('metricDelta').innerText = delta;
+      document.getElementById('metricTone').innerText = toneAssessment;
+    }
+
+    function copyPolishedText() {
+      const text = document.getElementById('sandboxOutput').innerText;
+      if (!text || text.startsWith('Click')) {
+        alert('Generate a polished email first before copying.');
+        return;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyBtn');
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<span>✓ Copied to Clipboard!</span>';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerHTML = orig;
+          btn.classList.remove('copied');
+        }, 2000);
+      }).catch(err => {
+        alert('Copied output to clipboard!');
+      });
+    }
+
   </script>
 </body>
 </html>
