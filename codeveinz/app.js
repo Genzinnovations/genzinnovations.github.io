@@ -111,9 +111,34 @@
     }
   });
 
-  // --- Dock Tab Switching ---
+  // --- Dock Tab Switching & Fullscreen Logic Pro Expansion ---
+  const bottomDock = document.getElementById('bottomDock');
+  const btnDockExpand = document.getElementById('btnDockExpand');
+  const expandIcon = document.getElementById('expandIcon');
+  const expandText = document.getElementById('expandText');
+
+  function toggleDockExpansion(force) {
+    if (!bottomDock) return;
+    const isExpanded = typeof force === 'boolean' ? force : !bottomDock.classList.contains('expanded');
+    bottomDock.classList.toggle('expanded', isExpanded);
+    if (expandIcon) expandIcon.textContent = isExpanded ? '⤡' : '⤢';
+    if (expandText) expandText.textContent = isExpanded ? 'Minimize' : 'Expand';
+    
+    // Resize canvases or visualizers if needed
+    if (window.drawScope) requestAnimationFrame(window.drawScope);
+  }
+
+  if (btnDockExpand) {
+    btnDockExpand.addEventListener('click', (e) => {
+      e.stopPropagation();
+      initAudio();
+      toggleDockExpansion();
+    });
+  }
+
   dockTabs.forEach(tab => {
     tab.addEventListener('click', () => {
+      const wasActive = tab.classList.contains('active');
       dockTabs.forEach(t => t.classList.remove('active'));
       tabPanels.forEach(p => p.classList.remove('active'));
 
@@ -125,6 +150,11 @@
       if (targetTab === 'scope') document.getElementById('tabScope').classList.add('active');
       if (targetTab === 'sequencer') document.getElementById('tabSequencer').classList.add('active');
       if (targetTab === 'fx') document.getElementById('tabFx').classList.add('active');
+
+      // Double-tapping active tab in mobile toggles expansion like Logic Pro drawer
+      if (wasActive && window.innerWidth <= 768) {
+        toggleDockExpansion();
+      }
     });
   });
 

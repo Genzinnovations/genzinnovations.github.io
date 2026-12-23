@@ -665,15 +665,81 @@ body {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  transition: height 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s ease;
+  position: relative;
+  z-index: 50;
+}
+
+/* Logic Pro iOS Style Full-Screen Drawer */
+.bottom-dock.expanded {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 1000;
+  border-top: none;
+  background: var(--bg-primary);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .dock-tabs {
-  height: 38px;
+  min-height: 42px;
   display: flex;
+  justify-content: space-between;
+  align-items: center;
   background: var(--bg-primary);
   border-bottom: 1px solid var(--border-color);
-  padding: 0 12px;
+  padding: 0 8px 0 12px;
+  gap: 8px;
+}
+
+.dock-tabs-scroll {
+  display: flex;
+  align-items: center;
   gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+}
+
+.dock-tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.dock-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.dock-expand-btn {
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  transition: all 0.2s ease;
+}
+
+.dock-expand-btn:hover {
+  background: rgba(0, 240, 255, 0.2);
+  border-color: var(--accent);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+}
+
+.dock-expand-btn .expand-icon {
+  font-size: 1rem;
+  line-height: 1;
 }
 
 .dock-tab {
@@ -683,12 +749,15 @@ body {
   color: var(--text-muted);
   font-size: 0.8rem;
   font-weight: 600;
-  padding: 0 14px;
+  padding: 8px 14px;
+  min-height: 40px;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
   transition: all 0.15s ease;
+  touch-action: manipulation;
 }
 
 .dock-tab:hover {
@@ -705,12 +774,48 @@ body {
   flex: 1;
   display: none;
   padding: 12px 16px;
-  overflow: hidden;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tab-panel.active {
   display: flex;
   flex-direction: column;
+}
+
+/* Expanded component-level optimizations */
+.bottom-dock.expanded .tab-panel {
+  padding: 16px 20px;
+}
+
+.bottom-dock.expanded .keys-container {
+  flex: 1;
+  min-height: 220px;
+}
+
+.bottom-dock.expanded .piano-keys {
+  height: 100% !important;
+  min-height: 200px;
+}
+
+.bottom-dock.expanded .drum-grid {
+  flex: 1;
+  grid-template-rows: repeat(4, minmax(64px, 1fr));
+  gap: 12px;
+}
+
+.bottom-dock.expanded .drum-pad {
+  min-height: 64px;
+  font-size: 1rem;
+}
+
+.bottom-dock.expanded .seq-grid-container {
+  flex: 1;
+  max-height: none;
+}
+
+.bottom-dock.expanded .fx-rack-grid {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
 /* Piano Keyboard */
@@ -1211,22 +1316,114 @@ body {
   height: 4px;
 }
 
-/* Landscape Mobile Tweaks */
-@media screen and (orientation: landscape) and (max-height: 500px) {
-  .app-header {
-    height: 44px;
-    padding: 0 10px;
+/* iPhone 16 Pro Max & Mobile Responsive Rules (Logic Pro iOS Mode) */
+@media screen and (max-width: 480px) {
+  body {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
-  .brand-title {
+
+  .app-header {
+    height: 48px;
+    padding: 0 12px;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .header-btn {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+
+  /* Dock full-screen expand mode on mobile */
+  .bottom-dock {
+    height: 250px;
+  }
+
+  .dock-tabs {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+
+  .dock-tab {
+    padding: 10px 12px;
+    font-size: 0.75rem;
+    min-height: 42px;
+  }
+
+  .dock-expand-btn {
+    padding: 6px 10px;
+    font-size: 0.7rem;
+  }
+
+  .piano-keys {
+    min-height: 140px;
+  }
+
+  .key-white {
+    width: 38px;
+  }
+
+  .drum-grid {
+    gap: 8px;
+  }
+
+  .drum-pad {
+    min-height: 48px;
     font-size: 0.85rem;
   }
+}
+
+/* Landscape Mobile Tweaks (iPhone 16 Pro Max 956x440) */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  body {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  .app-header {
+    height: 40px;
+    padding: 0 12px;
+  }
+
+  .brand-title {
+    font-size: 0.8rem;
+  }
+
   .track-lanes {
-    max-height: 180px;
+    max-height: 150px;
   }
+
   .bottom-dock {
-    height: 220px;
+    height: 200px;
   }
+
+  .bottom-dock.expanded {
+    height: 100vh;
+    height: 100dvh;
+  }
+
   .seq-step {
     height: 22px;
+  }
+
+  .dock-tabs {
+    min-height: 38px;
+  }
+
+  .dock-tab {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+
+  .keys-container {
+    height: 100%;
+  }
+
+  .piano-keys {
+    height: 130px;
   }
 }

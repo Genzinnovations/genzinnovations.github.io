@@ -284,27 +284,35 @@
     </main>
 
     <!-- Bottom Dock / Performance Hub -->
-    <footer class="bottom-dock">
+    <footer class="bottom-dock" id="bottomDock">
       <!-- Tab Navigation -->
       <div class="dock-tabs">
-        <button class="dock-tab active" data-tab="keyboard">
-          <span>🎹 Piano Roll / Keys</span>
-        </button>
-        <button class="dock-tab" data-tab="drumpads">
-          <span>🥁 Drum Pads</span>
-        </button>
-        <button class="dock-tab" data-tab="hardware">
-          <span>🔌 Hardware & MIDI</span>
-        </button>
-        <button class="dock-tab" data-tab="sequencer">
-          <span>🎛️ 16-Step Beat Grid</span>
-        </button>
-        <button class="dock-tab" data-tab="fx">
-          <span>🎚️ Studio FX Rack</span>
-        </button>
-        <button class="dock-tab" data-tab="scope">
-          <span>📈 Oscilloscope</span>
-        </button>
+        <div class="dock-tabs-scroll">
+          <button class="dock-tab active" data-tab="keyboard">
+            <span>🎹 Piano Roll / Keys</span>
+          </button>
+          <button class="dock-tab" data-tab="drumpads">
+            <span>🥁 Drum Pads</span>
+          </button>
+          <button class="dock-tab" data-tab="hardware">
+            <span>🔌 Hardware & MIDI</span>
+          </button>
+          <button class="dock-tab" data-tab="sequencer">
+            <span>🎛️ 16-Step Beat Grid</span>
+          </button>
+          <button class="dock-tab" data-tab="fx">
+            <span>🎚️ Studio FX Rack</span>
+          </button>
+          <button class="dock-tab" data-tab="scope">
+            <span>📈 Oscilloscope</span>
+          </button>
+        </div>
+        <div class="dock-actions">
+          <button id="btnDockExpand" class="dock-expand-btn" title="Toggle Logic Pro Style Fullscreen View" aria-label="Toggle Fullscreen View">
+            <span class="expand-icon" id="expandIcon">⤢</span>
+            <span class="expand-text" id="expandText">Expand</span>
+          </button>
+        </div>
       </div>
 
       <!-- Tab Content 1: Keyboard -->
