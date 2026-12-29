@@ -2,234 +2,376 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GC & Subcontractor Bid Engine™ | Professional Estimator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Contractor Bid Grid™ | Institutional Construction Estimator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --steel: #ffffff;
-      --steel-dark: #f8fafc;
-      --steel-light: #f1f5f9;
-      --steel-border: #e2e8f0;
-      --amber: #d97706;
-      --amber-glow: rgba(217, 119, 6, 0.12);
-      --green: #059669;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --border-dark: #cbd5e1;
       --text: #0f172a;
       --text-muted: #64748b;
-      --font: 'Plus Jakarta Sans', sans-serif;
+      --amber: #d97706;
+      --amber-dark: #b45309;
+      --emerald: #059669;
+      --rose: #e11d48;
+      --indigo: #4f46e5;
+      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: var(--steel-dark);
+      background-color: var(--bg);
       color: var(--text);
       font-family: var(--font);
       min-height: 100vh;
-      padding: 32px 20px;
+      padding: 32px 16px;
       line-height: 1.5;
     }
-    .container { max-width: 1050px; margin: 0 auto; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    
     header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
       padding-bottom: 24px;
-      border-bottom: 1px solid var(--steel-border);
-      margin-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
     .brand-icon {
-      width: 42px; height: 42px;
-      background: linear-gradient(135deg, var(--amber), #b45309);
-      border-radius: 8px;
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--amber), var(--amber-dark));
+      border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 22px; font-weight: 800; color: #fff;
+      font-size: 22px; color: #fff; box-shadow: 0 4px 10px rgba(217, 119, 6, 0.2);
     }
-    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+    .brand-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
     .brand-subtitle { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); }
+    
     .card {
-      background: var(--steel);
-      border: 1px solid var(--steel-border);
-      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 24px;
       margin-bottom: 24px;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+      box-shadow: 0 4px 15px -3px rgba(15, 23, 42, 0.04);
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .grid:last-child { margin-bottom: 0; }
+    
     label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 0.5px; }
-    input[type="text"], input[type="number"], select {
+    input[type="text"], input[type="number"], select, textarea {
       width: 100%;
-      background: var(--steel-dark);
-      border: 1px solid var(--steel-border);
-      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
       padding: 10px 14px;
       color: var(--text);
       font-family: var(--font);
       font-size: 14px;
       font-weight: 600;
       outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
     }
-    input:focus, select:focus { border-color: var(--amber); }
-    .trade-row {
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--amber);
+      background-color: #ffffff;
+    }
+    
+    .trade-table-header {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1.2fr auto;
-      gap: 12px;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--steel-border);
+      grid-template-columns: 2.2fr 1fr 1fr 1fr 1.2fr 44px;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 10px;
     }
-    .trade-row:last-child { border-bottom: none; }
+    .trade-row-item {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr 1fr 1fr 1.2fr 44px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .trade-row-notes {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .trade-subtotal {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+    
     .summary-box {
       background: #0f172a;
       color: #fff;
-      border-radius: 12px;
-      padding: 24px;
+      border-radius: 14px;
+      padding: 26px;
       margin-top: 24px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.2);
     }
-    .summary-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px; color: #94a3b8; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #94a3b8;
+    }
     .summary-row.total {
       border-top: 1px solid #334155;
-      padding-top: 16px;
-      margin-top: 16px;
+      padding-top: 18px;
+      margin-top: 18px;
       margin-bottom: 0;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 800;
-      color: #fff;
+      color: #ffffff;
     }
-    .summary-row.total span:last-child { color: #10b981; font-family: var(--font-mono); }
+    .summary-row.total span:last-child {
+      color: #10b981;
+      font-family: var(--font-mono);
+    }
+    
     .btn {
-      background: linear-gradient(135deg, var(--amber), #b45309);
+      background: linear-gradient(135deg, var(--amber), var(--amber-dark));
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 14px 24px;
+      padding: 12px 20px;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
-      width: 100%;
-      margin-top: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       transition: all 0.2s;
     }
     .btn:hover { opacity: 0.95; transform: translateY(-1px); }
     .btn-outline {
-      background: transparent;
+      background: #ffffff;
       color: var(--text);
-      border: 1px solid var(--steel-border);
+      border: 1px solid var(--border);
     }
-    .btn-outline:hover { background: #f1f5f9; }
+    .btn-outline:hover { background: #f1f5f9; border-color: var(--border-dark); }
     .btn-del {
+      width: 36px; height: 36px;
       background: #fee2e2;
       color: #dc2626;
       border: none;
-      padding: 8px 12px;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
-      font-weight: 700;
-      font-size: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
     }
     .btn-del:hover { background: #fecaca; }
+    
+    /* Milestone validation pill */
+    .milestone-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+    .milestone-status.balanced { background: #dcfce7; color: #166534; }
+    .milestone-status.unbalanced { background: #fee2e2; color: #991b1b; }
+    
+    /* Signature Pad Styling */
+    .sig-canvas-container {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      position: relative;
+      margin-top: 8px;
+    }
+    canvas.sig-canvas {
+      width: 100%;
+      height: 110px;
+      display: block;
+      cursor: crosshair;
+    }
+    .sig-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    
+    /* Auto-save notification pill */
+    #savePill {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    #savePill.visible { opacity: 1; }
+
     @media print {
-      body { background: #fff; color: #000; padding: 0; }
-      .no-print, .btn, .btn-del { display: none !important; }
-      .card { border: 1px solid #000; box-shadow: none; }
-      .summary-box { background: #fff; color: #000; border: 2px solid #000; }
-      .summary-row { color: #000; }
-      .summary-row.total { color: #000; border-top: 2px solid #000; }
-      .summary-row.total span:last-child { color: #000; }
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; font-size: 12px; }
+      .no-print, #savePill { display: none !important; }
+      .container { max-width: 100% !important; margin: 0 !important; }
+      .card { border: 1px solid #ccc !important; box-shadow: none !important; page-break-inside: avoid; margin-bottom: 16px; padding: 16px; }
+      .summary-box { background: #f8fafc !important; color: #000 !important; border: 2px solid #000 !important; box-shadow: none !important; }
+      .summary-row { color: #333 !important; }
+      .summary-row.total { color: #000 !important; border-top: 2px solid #000 !important; }
+      .summary-row.total span:last-child { color: #000 !important; }
+      .trade-table-header { border-bottom: 2px solid #000 !important; }
+      input, select, textarea { border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; }
     }
   </style>
 </head>
 <body>
+
+  <!-- Live Auto-Save Pill -->
+  <div id="savePill">
+    <span style="color:#10b981;">●</span>
+    <span id="savePillText">Draft auto-saved to device</span>
+  </div>
+
   <div class="container">
     <header>
       <div class="brand">
         <div class="brand-icon">🔨</div>
         <div>
-          <div class="brand-title">GC &amp; Subcontractor Bid Engine™</div>
-          <div class="brand-subtitle">CSI MasterFormat Standard Cost-Coding System</div>
+          <div class="brand-title">Contractor Bid Grid™</div>
+          <div class="brand-subtitle">CSI MasterFormat Standard Estimating Appliance</div>
         </div>
       </div>
       <div class="no-print" style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="saveDraft()">💾 Save Draft</button>
-        <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="resetForm()">🔄 Reset</button>
-        <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="exportCsv()">📊 Export CSV</button>
-        <button type="button" class="btn btn-outline" style="width:auto; padding:8px 14px; margin:0; font-size:12px;" onclick="openMasterList()">📋 Master Rate Sheet</button>
-        <button type="button" class="btn" style="width:auto; padding:8px 16px; margin:0; font-size:12px;" onclick="window.print()">🖨️ Print Proposal</button>
+        <button type="button" class="btn btn-outline" onclick="manualSaveDraft()">💾 Save Draft</button>
+        <button type="button" class="btn btn-outline" onclick="resetToCleanTemplate()">🔄 New Project</button>
+        <button type="button" class="btn btn-outline" onclick="exportCsv()">📊 Export CSV</button>
+        <button type="button" class="btn btn-outline" onclick="openMasterList()">📋 CSI Rates</button>
+        <button type="button" class="btn" onclick="printProposal()">🖨️ Print / Save PDF</button>
       </div>
     </header>
 
-    <form id="bidForm">
+    <form id="bidForm" onsubmit="event.preventDefault();">
+      
+      <!-- 1. Project & Contractor Specifications -->
       <div class="card">
-        <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">1. Project &amp; Contractor Specifications</h2>
+        <div class="card-title">
+          <span>1. Project &amp; Contractor Specifications</span>
+          <span style="font-size:11px; font-weight:600; color:var(--text-muted); text-transform:none;">Binding Commercial Terms</span>
+        </div>
         
         <div class="grid">
           <div>
-            <label>Project Title / Identifier</label>
-            <input type="text" id="projTitle" value="Montville Commercial Remodel Phase 1" />
+            <label>Project Title / Identifier *</label>
+            <input type="text" id="projTitle" placeholder="e.g. West Main Plaza Remodel" oninput="scheduleAutoSave()" />
           </div>
           <div>
-            <label>Job Site Address (Mandatory)</label>
-            <input type="text" id="siteAddress" value="4820 Medina Rd, Medina, OH 44256" placeholder="Full Job Site Street Address, City, State, ZIP" />
-          </div>
-        </div>
-
-        <div class="grid">
-          <div>
-            <label>General Contractor / Company Name</label>
-            <input type="text" id="contractorName" value="Apex Contracting LLC" />
-          </div>
-          <div>
-            <label>Contractor License # / State ID</label>
-            <input type="text" id="licenseNum" value="OH-GC-448201 (Licensed &amp; Insured)" />
+            <label>Job Site Address (Mandatory) *</label>
+            <input type="text" id="siteAddress" placeholder="Full Street Address, City, State, ZIP" oninput="scheduleAutoSave()" />
           </div>
         </div>
 
         <div class="grid">
           <div>
-            <label>Property Owner / Client Name</label>
-            <input type="text" id="clientName" value="Medina Holdings Corp." />
+            <label>General Contractor / Company Name *</label>
+            <input type="text" id="contractorName" placeholder="Your Construction Company LLC" oninput="syncSignatures(); scheduleAutoSave();" />
           </div>
           <div>
-            <label>Client Contact Phone &amp; Email</label>
-            <input type="text" id="clientContact" value="(330) 555-0192 • bids@medinaholdings.com" />
+            <label>Contractor License # / State ID *</label>
+            <input type="text" id="licenseNum" placeholder="e.g. OH-GC-884920 (Licensed &amp; Bonded)" oninput="scheduleAutoSave()" />
           </div>
         </div>
 
         <div class="grid">
           <div>
-            <label>Proposal Date &amp; 30-Day Expiration</label>
-            <input type="text" id="bidDate" value="December 18, 2026 (Valid through Jan 17, 2027)" />
+            <label>Property Owner / Client Entity *</label>
+            <input type="text" id="clientName" placeholder="Client Name / Property Corp" oninput="syncSignatures(); scheduleAutoSave();" />
           </div>
           <div>
-            <label>Target True Gross Margin (%)</label>
-            <input type="number" id="margin" value="28.5" min="0" max="95" step="0.5" oninput="calculateEstimate()" />
+            <label>Client Contact Phone &amp; Email *</label>
+            <input type="text" id="clientContact" placeholder="(555) 000-0000 • client@email.com" oninput="scheduleAutoSave()" />
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label>Proposal Date &amp; Expiration *</label>
+            <input type="text" id="bidDate" oninput="scheduleAutoSave()" />
+          </div>
+          <div>
+            <label>Target Gross Margin (%) &bull; Cost / (1 - Margin)</label>
+            <input type="number" id="margin" value="28.5" min="0" max="90" step="0.5" oninput="calculateEstimate(); scheduleAutoSave();" />
           </div>
           <div>
             <label>Material &amp; Inflation Contingency (%)</label>
-            <input type="number" id="contingencyPct" value="10.0" min="0" max="50" step="0.5" oninput="calculateEstimate()" />
+            <input type="number" id="contingencyPct" value="10.0" min="0" max="50" step="0.5" oninput="calculateEstimate(); scheduleAutoSave();" />
           </div>
         </div>
       </div>
 
+      <!-- 2. CSI Trade Line Items Table -->
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-          <div>
-            <h2 style="font-size:16px; font-weight:800; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">2. 2026 CSI Trade Divisions (Fully Customizable)</h2>
-            <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Select trade from dropdown to auto-fill rates, or adjust rates &amp; quantities directly.</p>
-          </div>
+        <div class="card-title">
+          <span>2. CSI Trade Line Items (Material &amp; Labor Takeoff)</span>
           <div class="no-print">
-            <button type="button" class="btn btn-outline" style="width:auto; padding:6px 14px; font-size:12px; margin:0;" onclick="addTradeRow()">+ Add Trade Line Item</button>
+            <button type="button" class="btn btn-outline" style="padding:6px 14px; font-size:12px; margin:0;" onclick="addTradeRow()">+ Add Trade Line</button>
           </div>
         </div>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">
+          Select trade division, enter labor &amp; material unit costs, and specify unit of measurement (<code style="font-family:var(--font-mono); font-size:11px;">SQFT</code>, <code style="font-family:var(--font-mono); font-size:11px;">HRS</code>, <code style="font-family:var(--font-mono); font-size:11px;">CY</code>, <code style="font-family:var(--font-mono); font-size:11px;">LNFT</code>, <code style="font-family:var(--font-mono); font-size:11px;">LS</code>).
+        </p>
 
-        <div class="trade-row" style="font-weight:700; color:var(--text-muted); font-size:11px; text-transform:uppercase; border-bottom:2px solid var(--steel-border);">
-          <div>Trade Category (Select Below)</div>
-          <div>Unit / Hourly Rate</div>
-          <div>Quantity / Hours</div>
+        <div class="trade-table-header">
+          <div>CSI Trade Category</div>
+          <div>Unit Type</div>
+          <div>Rate ($/Unit)</div>
+          <div>Quantity</div>
           <div style="text-align:right;">Subtotal</div>
-          <div class="no-print" style="width:40px;"></div>
+          <div></div>
         </div>
 
         <div id="trade-rows-container">
@@ -237,171 +379,203 @@
         </div>
       </div>
 
-      
-      <!-- 3. Project Timelines & Milestone Payment Schedule -->
+      <!-- 3. Project Timeline & Milestone Payment Schedule -->
       <div class="card">
-        <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">3. Project Timeline &amp; Milestone Schedule</h2>
+        <div class="card-title">
+          <span>3. Project Timeline &amp; Milestone Payment Schedule</span>
+          <div id="milestonePill" class="milestone-status balanced">100% Balanced</div>
+        </div>
+
         <div class="grid">
           <div>
-            <label>Estimated Project Start Date</label>
-            <input type="text" id="startDate" value="Within 10 Days of Contract Execution" />
+            <label>Estimated Project Start</label>
+            <input type="text" id="startDate" value="Within 10 days of contract execution" oninput="scheduleAutoSave()" />
           </div>
           <div>
-            <label>Estimated Completion Duration</label>
-            <input type="text" id="duration" value="4 to 6 Weeks (Weather Permitting)" />
+            <label>Estimated Project Duration</label>
+            <input type="text" id="duration" value="4 to 6 Weeks (Substantial Completion)" oninput="scheduleAutoSave()" />
           </div>
           <div>
-            <label>Working Hours Schedule</label>
-            <input type="text" id="workHours" value="Monday – Friday: 7:30 AM – 4:30 PM" />
+            <label>On-Site Working Hours</label>
+            <input type="text" id="workHours" value="Monday – Friday: 7:30 AM – 4:30 PM" oninput="scheduleAutoSave()" />
           </div>
           <div>
-            <label>Permit Acquisition Authority</label>
-            <input type="text" id="permitAuthority" value="City / County Building Department (Contractor Handled)" />
+            <label>Permit &amp; Municipal Responsibility</label>
+            <input type="text" id="permitAuthority" value="General Contractor Handled (Included)" oninput="scheduleAutoSave()" />
           </div>
         </div>
 
-        <div style="margin-top: 16px; background: var(--steel-light); border-radius: 8px; padding: 16px;">
-          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;">Milestone Payment Structure</div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 13px;">
-            <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--steel-border);">
-              <strong>1. Mobilization Deposit:</strong><br>
-              <div style="display:flex; align-items:center; gap:6px; margin:4px 0;">
-                <input type="number" id="depPct" value="30" min="0" max="100" style="width:65px; padding:4px 8px; font-size:12px;" oninput="calculateEstimate()" />
-                <span style="font-size:12px; font-weight:700;">% =</span>
-                <span id="depositAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary); font-size:14px;">$0.00</span>
+        <div style="margin-top: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--text-muted);">Contract Draw Milestones (Must Total 100%)</span>
+            <span id="milestoneSumText" style="font-size:12px; font-family:var(--font-mono); font-weight:700;">Sum: 100%</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+            <div style="background:#fff; padding:14px; border-radius:8px; border:1px solid var(--border);">
+              <strong>1. Mobilization Deposit:</strong>
+              <div style="display:flex; align-items:center; gap:6px; margin:6px 0;">
+                <input type="number" id="depPct" value="30" min="0" max="100" style="width:70px; padding:6px 8px; font-size:13px;" oninput="calculateEstimate(); scheduleAutoSave();" />
+                <span style="font-weight:700; font-size:13px;">% =</span>
+                <span id="depositAmt" style="font-family:var(--font-mono); font-weight:800; color:var(--indigo); font-size:14px;">$0.00</span>
               </div>
-              <span style="font-size:11px; color:var(--text-muted);">Due upon contract signing</span>
+              <span style="font-size:11px; color:var(--text-muted);">Due upon signing to order long-lead materials</span>
             </div>
-            <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--steel-border);">
-              <strong>2. Rough-In Milestone:</strong><br>
-              <div style="display:flex; align-items:center; gap:6px; margin:4px 0;">
-                <input type="number" id="roughPct" value="40" min="0" max="100" style="width:65px; padding:4px 8px; font-size:12px;" oninput="calculateEstimate()" />
-                <span style="font-size:12px; font-weight:700;">% =</span>
-                <span id="roughAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary); font-size:14px;">$0.00</span>
+
+            <div style="background:#fff; padding:14px; border-radius:8px; border:1px solid var(--border);">
+              <strong>2. Rough-In Milestone:</strong>
+              <div style="display:flex; align-items:center; gap:6px; margin:6px 0;">
+                <input type="number" id="roughPct" value="40" min="0" max="100" style="width:70px; padding:6px 8px; font-size:13px;" oninput="calculateEstimate(); scheduleAutoSave();" />
+                <span style="font-weight:700; font-size:13px;">% =</span>
+                <span id="roughAmt" style="font-family:var(--font-mono); font-weight:800; color:var(--indigo); font-size:14px;">$0.00</span>
               </div>
-              <span style="font-size:11px; color:var(--text-muted);">Due upon framing inspection</span>
+              <span style="font-size:11px; color:var(--text-muted);">Due upon framing &amp; mechanical rough inspection</span>
             </div>
-            <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--steel-border);">
-              <strong>3. Final Retainage:</strong><br>
-              <div style="display:flex; align-items:center; gap:6px; margin:4px 0;">
-                <input type="number" id="finalPct" value="30" min="0" max="100" style="width:65px; padding:4px 8px; font-size:12px;" oninput="calculateEstimate()" />
-                <span style="font-size:12px; font-weight:700;">% =</span>
-                <span id="finalAmt" style="font-family:var(--font-mono); font-weight:700; color:var(--primary); font-size:14px;">$0.00</span>
+
+            <div style="background:#fff; padding:14px; border-radius:8px; border:1px solid var(--border);">
+              <strong>3. Substantial Completion / Retainage:</strong>
+              <div style="display:flex; align-items:center; gap:6px; margin:6px 0;">
+                <input type="number" id="finalPct" value="30" min="0" max="100" style="width:70px; padding:6px 8px; font-size:13px;" oninput="calculateEstimate(); scheduleAutoSave();" />
+                <span style="font-weight:700; font-size:13px;">% =</span>
+                <span id="finalAmt" style="font-family:var(--font-mono); font-weight:800; color:var(--indigo); font-size:14px;">$0.00</span>
               </div>
-              <span style="font-size:11px; color:var(--text-muted);">Due upon final punch-list</span>
+              <span style="font-size:11px; color:var(--text-muted);">Due upon final municipality inspection &amp; punch list</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 4. Contractor Wrap-Up Notes & Scope Inclusions -->
+      <!-- 4. Contractor Wrap-Up Notes & Scope Boundaries -->
       <div class="card">
-        <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">4. Contractor Wrap-Up Notes &amp; Scope Inclusions</h2>
+        <div class="card-title">4. Scope Inclusions, Exclusions &amp; Warranty</div>
         
         <div style="margin-bottom: 16px;">
-          <label>Contractor Executive Summary &amp; Wrap-Up Notes to Customer</label>
-          <textarea id="wrapUpNotes" rows="4" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:12px; font-family:var(--font); font-size:13px; line-height:1.6; outline:none; color:var(--text);">Thank you for the opportunity to estimate your project. Our proposal covers complete turnkey delivery under 2026 CSI MasterFormat trade standards. All work is performed by licensed tradesmen and backed by our written 2-year structural workmanship warranty. Daily jobsite cleanup and debris hauling are included in full. We look forward to building for you.</textarea>
+          <label>Executive Proposal Summary</label>
+          <textarea id="wrapUpNotes" rows="3" oninput="scheduleAutoSave()">Thank you for the opportunity to estimate your project. Our proposal covers complete turnkey delivery under CSI MasterFormat specifications. All trade labor is executed by licensed personnel with daily jobsite cleanup and written 2-year structural workmanship warranty.</textarea>
         </div>
 
         <div class="grid">
           <div>
-            <label>Standard Scope Inclusions</label>
-            <textarea id="inclusions" rows="3" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:10px; font-family:var(--font); font-size:12px; outline:none; color:var(--text);">• Complete building permit acquisition and municipality filings
-• On-site waste dumpster, daily magnetic sweep, and final debris disposal
-• All architectural blueprints and municipal inspection coordination</textarea>
+            <label>Specific Inclusions (Turnkey)</label>
+            <textarea id="inclusions" rows="4" oninput="scheduleAutoSave()">• Building permits, structural drawings, and municipal filings
+• On-site waste dumpster, magnetic nail sweep, and debris hauling
+• All rough and finish materials specified in CSI schedule</textarea>
           </div>
           <div>
             <label>Standard Scope Exclusions</label>
-            <textarea id="exclusions" rows="3" style="width:100%; background:var(--steel-dark); border:1px solid var(--steel-border); border-radius:6px; padding:10px; font-family:var(--font); font-size:12px; outline:none; color:var(--text);">• Concealed sub-surface bedrock or underground utility relocation
-• Unforeseen water damage/rot remediation behind existing walls (requires Change Order)
-• Owner-supplied decorative fixtures and appliances</textarea>
+            <textarea id="exclusions" rows="4" oninput="scheduleAutoSave()">• Concealed sub-surface bedrock or underground utility rerouting
+• Unforeseen hidden mold/structural rot remediation behind existing finishes
+• Owner-supplied decorative light fixtures or appliances</textarea>
           </div>
         </div>
       </div>
 
+      <!-- Financial Calculation Summary Box -->
       <div class="summary-box">
         <div class="summary-row">
-          <span>Total Direct Trade Costs:</span>
+          <span>Direct Trade Costs (Labor &amp; Materials):</span>
           <span id="directCosts" style="font-family:var(--font-mono); font-weight:700;">$0.00</span>
         </div>
         <div class="summary-row">
-          <span>10% Material &amp; Inflation Contingency:</span>
+          <span>Material &amp; Inflation Contingency (<span id="contingencyLabel">10.0%</span>):</span>
           <span id="contingencyCost" style="font-family:var(--font-mono); font-weight:700;">$0.00</span>
         </div>
         <div class="summary-row">
-          <span>Target Contractor Gross Margin (<span id="marginLabel">28.5%</span>):</span>
+          <span>Total Base Project Cost:</span>
+          <span id="baseCost" style="font-family:var(--font-mono); font-weight:700;">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Contractor Gross Margin (<span id="marginLabel">28.5%</span> &bull; True Margin Math):</span>
           <span id="marginAmount" style="font-family:var(--font-mono); font-weight:700;">$0.00</span>
         </div>
         <div class="summary-row total">
-          <span>Grand Total Binding Proposal:</span>
+          <span>Binding Proposal Total:</span>
           <span id="grandTotal">$0.00</span>
         </div>
       </div>
 
-      <div class="card" style="margin-top:24px; font-size:13px; color:var(--text-muted); line-height:1.6;">
-        <strong>LEGAL STATUTORY PROPOSAL CLAUSE:</strong> This proposal is valid for thirty (30) days from the issue date. All trade allowances reflect 2026 regional supplier pricing. Any alterations involving extra costs will be executed only upon signed written change orders prior to work commencement.
+      <!-- Legal Statutory Clause -->
+      <div class="card" style="margin-top:24px; font-size:12px; color:var(--text-muted); line-height:1.6;">
+        <strong>LEGAL STATUTORY PROPOSAL &amp; CHANGE ORDER CLAUSE:</strong> This proposal is valid for thirty (30) days from the issue date. All trade allowances reflect current regional supplier material and labor baselines. Any alterations, concealed defects, or modifications involving extra labor and material costs will be executed only upon formal, written, and signed Change Orders prior to work commencement.
       </div>
 
-      
-      <!-- 5. Formal Client Acceptance & Execution Signatures -->
+      <!-- 5. Interactive Digital Signature Pad -->
       <div class="card" style="margin-top:24px;">
-        <h2 style="font-size:16px; font-weight:800; margin-bottom:16px; color:var(--amber); text-transform:uppercase; letter-spacing:0.5px;">5. Binding Proposal Acceptance &amp; Signatures</h2>
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:20px;">By signing below, Client accepts the specifications, scope inclusions, timeline, and milestone payment schedule as a binding contract.</p>
+        <div class="card-title">5. Binding Proposal Acceptance &amp; Signatures</div>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">
+          Draw signature using mouse or touchscreen below, or type confirmation to execute binding proposal acceptance.
+        </p>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px; padding-top:12px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:24px;">
+          
+          <!-- Contractor Signature -->
           <div>
-            <div style="border-bottom:1px solid #000; height:40px; margin-bottom:8px;"></div>
-            <div style="font-size:12px; font-weight:700; text-transform:uppercase;">Contractor Authorized Signature</div>
-            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;"><span id="sigContractorName">Apex Contracting LLC</span> • Date: ______________</div>
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase; margin-bottom:4px;">
+              Contractor Authorized Signature: <span id="sigContractorLabel" style="color:var(--indigo);">[Contractor]</span>
+            </div>
+            <div class="sig-canvas-container">
+              <canvas id="sigCanvasContractor" class="sig-canvas"></canvas>
+              <div class="sig-controls">
+                <span>Draw signature above</span>
+                <button type="button" class="btn btn-outline" style="padding:2px 8px; font-size:10px; margin:0;" onclick="clearSignature('Contractor')">Clear</button>
+              </div>
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:6px; font-family:var(--font-mono);" id="sigContractorTimestamp">
+              Date: <span class="currentDateText"></span>
+            </div>
           </div>
+
+          <!-- Client Signature -->
           <div>
-            <div style="border-bottom:1px solid #000; height:40px; margin-bottom:8px;"></div>
-            <div style="font-size:12px; font-weight:700; text-transform:uppercase;">Client / Property Owner Acceptance</div>
-            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;"><span id="sigClientName">Medina Holdings Corp.</span> • Date: ______________</div>
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase; margin-bottom:4px;">
+              Client / Owner Acceptance: <span id="sigClientLabel" style="color:var(--indigo);">[Client]</span>
+            </div>
+            <div class="sig-canvas-container">
+              <canvas id="sigCanvasClient" class="sig-canvas"></canvas>
+              <div class="sig-controls">
+                <span>Draw signature above</span>
+                <button type="button" class="btn btn-outline" style="padding:2px 8px; font-size:10px; margin:0;" onclick="clearSignature('Client')">Clear</button>
+              </div>
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:6px; font-family:var(--font-mono);" id="sigClientTimestamp">
+              Date: <span class="currentDateText"></span>
+            </div>
           </div>
+
         </div>
       </div>
 
-      <div class="no-print">
-        <button type="button" class="btn" onclick="window.print()">📄 Generate Client PDF Proposal</button>
+      <div class="no-print" style="margin-top:24px;">
+        <button type="button" class="btn" style="width:100%; padding:16px; font-size:15px;" onclick="printProposal()">
+          📄 Print Official Proposal / Save to PDF
+        </button>
       </div>
+
     </form>
   </div>
 
   <!-- Master CSI Rate Sheet Modal -->
-  <div id="master-modal" class="no-print" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; padding:20px;">
-    <div style="background:#fff; border-radius:16px; max-width:800px; width:100%; max-height:85vh; overflow-y:auto; padding:28px; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+  <div id="master-modal" class="no-print" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#fff; border-radius:16px; max-width:850px; width:100%; max-height:85vh; overflow-y:auto; padding:28px; box-shadow:0 25px 50px rgba(0,0,0,0.3);">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:16px; margin-bottom:20px;">
         <div>
-          <h3 style="font-size:18px; font-weight:800; color:#0f172a;">2026 CSI MasterFormat Rate Schedule</h3>
-          <p style="font-size:12px; color:#64748b;">National &amp; Regional Supplier Baselines (100% Customizable in Calculator)</p>
+          <h3 style="font-size:18px; font-weight:800; color:#0f172a;">2026 CSI MasterFormat Rate Baselines</h3>
+          <p style="font-size:12px; color:#64748b;">National Commercial Baselines (All rates fully customizable in estimate)</p>
         </div>
-        <button type="button" style="background:#f1f5f9; border:none; padding:8px 14px; border-radius:8px; font-weight:700; cursor:pointer;" onclick="closeMasterList()">✕ Close</button>
+        <button type="button" class="btn btn-outline" style="padding:6px 14px; font-weight:700;" onclick="closeMasterList()">✕ Close</button>
       </div>
 
       <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
         <thead>
           <tr style="border-bottom:2px solid #e2e8f0; color:#64748b; font-size:11px; text-transform:uppercase;">
             <th style="padding:10px 8px;">CSI Division</th>
-            <th style="padding:10px 8px;">Trade Description</th>
-            <th style="padding:10px 8px;">Unit / Material Rate</th>
-            <th style="padding:10px 8px;">Crew Labor Rate</th>
+            <th style="padding:10px 8px;">Standard Scope Description</th>
+            <th style="padding:10px 8px;">Unit</th>
+            <th style="padding:10px 8px;">Baseline Rate</th>
           </tr>
         </thead>
-        <tbody>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 01</strong></td><td style="padding:8px;">General Conditions / Mobilization</td><td style="padding:8px;">$1,200 / job</td><td style="padding:8px;">$65.00 / hr</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 02</strong></td><td style="padding:8px;">Demolition &amp; Site Clearing</td><td style="padding:8px;">$2.50 / sq ft</td><td style="padding:8px;">$55.00 / hr</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 03</strong></td><td style="padding:8px;">Cast-in-Place Concrete &amp; Rebar</td><td style="padding:8px;">$8.75 / sq ft</td><td style="padding:8px;">$75.00 / hr</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 04</strong></td><td style="padding:8px;">Masonry &amp; Brick Veneer</td><td style="padding:8px;">$12.50 / sq ft</td><td style="padding:8px;">$80.00 / hr</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 05</strong></td><td style="padding:8px;">Structural Steel &amp; Ironwork</td><td style="padding:8px;">$18.00 / sq ft</td><td style="padding:8px;">$95.00 / hr</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 06</strong></td><td style="padding:8px;">Rough Carpentry &amp; Framing</td><td style="padding:8px;">$14.50 / sq ft</td><td style="padding:8px;">$65.00 / hr</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 07</strong></td><td style="padding:8px;">Roofing &amp; Waterproofing</td><td style="padding:8px;">$6.25 / sq ft</td><td style="padding:8px;">$68.00 / hr</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 08</strong></td><td style="padding:8px;">Doors, Windows &amp; Glazing</td><td style="padding:8px;">$18.00 / sq ft</td><td style="padding:8px;">$72.00 / hr</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 09</strong></td><td style="padding:8px;">Drywall, Acoustical &amp; Paint</td><td style="padding:8px;">$3.85 / sq ft</td><td style="padding:8px;">$58.00 / hr</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 21</strong></td><td style="padding:8px;">Fire Suppression &amp; Sprinklers</td><td style="padding:8px;">$7.50 / sq ft</td><td style="padding:8px;">$92.00 / hr</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 22</strong></td><td style="padding:8px;">Plumbing Rough &amp; Fixtures</td><td style="padding:8px;">$9.50 / sq ft</td><td style="padding:8px;">$85.00 / hr</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 23</strong></td><td style="padding:8px;">HVAC Mechanical &amp; Ductwork</td><td style="padding:8px;">$11.20 / sq ft</td><td style="padding:8px;">$88.00 / hr</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;"><strong>Div 26</strong></td><td style="padding:8px;">Electrical &amp; Panels</td><td style="padding:8px;">$8.90 / sq ft</td><td style="padding:8px;">$90.00 / hr</td></tr>
+        <tbody id="masterTableBody">
+          <!-- Populated from MASTER_TRADES -->
         </tbody>
       </table>
     </div>
@@ -409,207 +583,470 @@
 
   <script>
     const MASTER_TRADES = {
-      "div_01": { name: "Div 01: General Conditions", rate: 1200.00, defaultQty: 1 },
-      "div_02": { name: "Div 02: Demolition & Site Prep", rate: 650.00, defaultQty: 4 },
-      "div_03": { name: "Div 03: Concrete & Foundation", rate: 185.00, defaultQty: 35 },
-      "div_04": { name: "Div 04: Masonry & Brick Veneer", rate: 12.50, defaultQty: 250 },
-      "div_05": { name: "Div 05: Structural Steel & Iron", rate: 95.00, defaultQty: 15 },
-      "div_06": { name: "Div 06: Rough Framing & Drywall", rate: 18.50, defaultQty: 420 },
-      "div_07": { name: "Div 07: Roofing & Waterproofing", rate: 68.00, defaultQty: 25 },
-      "div_08": { name: "Div 08: Doors, Windows & Glazing", rate: 72.00, defaultQty: 12 },
-      "div_09": { name: "Div 09: Painting & Finishes", rate: 58.00, defaultQty: 30 },
-      "div_21": { name: "Div 21: Fire Suppression / Sprinklers", rate: 92.00, defaultQty: 18 },
-      "div_22": { name: "Div 22: Commercial Plumbing", rate: 92.00, defaultQty: 45 },
-      "div_23": { name: "Div 23: HVAC & Mechanical", rate: 88.00, defaultQty: 35 },
-      "div_26": { name: "Div 26: Electrical & Subpanels", rate: 145.00, defaultQty: 60 }
+      "div_01": { name: "Div 01: General Conditions & Mobilization", unit: "LS", rate: 1500.00, defaultQty: 1 },
+      "div_02": { name: "Div 02: Demolition & Site Preparation", unit: "HRS", rate: 65.00, defaultQty: 40 },
+      "div_03": { name: "Div 03: Concrete Slab & Footings", unit: "CY", rate: 215.00, defaultQty: 35 },
+      "div_04": { name: "Div 04: Masonry & Brick Veneer", unit: "SQFT", rate: 14.50, defaultQty: 350 },
+      "div_05": { name: "Div 05: Structural Steel & Iron", unit: "LNFT", rate: 85.00, defaultQty: 45 },
+      "div_06": { name: "Div 06: Rough Framing & Sheathing", unit: "LNFT", rate: 18.50, defaultQty: 480 },
+      "div_07": { name: "Div 07: Roofing & Waterproofing Membrane", unit: "SQFT", rate: 7.25, defaultQty: 600 },
+      "div_08": { name: "Div 08: Commercial Doors & Storefront Glazing", unit: "EA", rate: 850.00, defaultQty: 4 },
+      "div_09": { name: "Div 09: Drywall, Taping & Interior Finishes", unit: "SQFT", rate: 4.25, defaultQty: 1200 },
+      "div_21": { name: "Div 21: Fire Suppression & Sprinkler Heads", unit: "EA", rate: 145.00, defaultQty: 24 },
+      "div_22": { name: "Div 22: Commercial Plumbing & Fixtures", unit: "HRS", rate: 95.00, defaultQty: 50 },
+      "div_23": { name: "Div 23: HVAC Mechanical & Ductwork", unit: "HRS", rate: 92.00, defaultQty: 45 },
+      "div_26": { name: "Div 26: Electrical, Subpanels & Lighting", unit: "HRS", rate: 98.00, defaultQty: 65 }
     };
 
+    const UNIT_TYPES = ["SQFT", "HRS", "LNFT", "CY", "TON", "LS", "EA"];
+
     let tradeRows = [
-      { trade: "div_02", rate: 650.00, qty: 4 },
-      { trade: "div_03", rate: 185.00, qty: 35 },
-      { trade: "div_06", rate: 18.50, qty: 420 },
-      { trade: "div_22", rate: 92.00, qty: 45 },
-      { trade: "div_26", rate: 145.00, qty: 60 }
+      { trade: "div_01", unit: "LS", rate: 1500.00, qty: 1, notes: "Dumpster, site fencing, portable restrooms, permit filings" },
+      { trade: "div_02", unit: "HRS", rate: 65.00, qty: 40, notes: "Interior partition demo and flooring removal" },
+      { trade: "div_06", unit: "LNFT", rate: 18.50, qty: 480, notes: "Non-bearing 20ga steel stud framing at 16in OC" },
+      { trade: "div_22", unit: "HRS", rate: 95.00, qty: 45, notes: "Rough-in commercial ADA rest rooms" },
+      { trade: "div_26", unit: "HRS", rate: 98.00, qty: 60, notes: "200A 3-phase panel distribution and LED troffers" }
     ];
 
+    let autoSaveTimer = null;
+
+    // --- Dynamic Date Initialization ---
+    function initDynamicDates() {
+      const today = new Date();
+      const expDate = new Date();
+      expDate.setDate(today.getDate() + 30);
+
+      const options = { month: 'long', day: 'numeric', year: 'numeric' };
+      const todayStr = today.toLocaleDateString('en-US', options);
+      const expStr = expDate.toLocaleDateString('en-US', options);
+
+      const dateField = document.getElementById('bidDate');
+      if (dateField && (!dateField.value || dateField.value.includes('December 18, 2026'))) {
+        dateField.value = todayStr + " (Binding 30-Day Expiration: " + expStr + ")";
+      }
+
+      document.querySelectorAll('.currentDateText').forEach(el => {
+        el.textContent = todayStr;
+      });
+    }
+
+    // --- Signature Synchronization ---
+    function syncSignatures() {
+      const c = document.getElementById('contractorName')?.value || '[Your Company Name]';
+      const cl = document.getElementById('clientName')?.value || '[Client Name]';
+      const sigC = document.getElementById('sigContractorLabel');
+      const sigCl = document.getElementById('sigClientLabel');
+      if (sigC) sigC.textContent = c;
+      if (sigCl) sigCl.textContent = cl;
+    }
+
+    // --- Render Trade Rows ---
     function renderRows() {
       const container = document.getElementById('trade-rows-container');
+      if (!container) return;
       container.innerHTML = '';
-      
-      tradeRows.forEach((row, idx) => {
-        const div = document.createElement('div');
-        div.className = 'trade-row';
 
-        let options = '';
+      tradeRows.forEach((row, idx) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'trade-row-item';
+
+        let tradeOptions = '';
         for (const [k, v] of Object.entries(MASTER_TRADES)) {
-          options += `<option value="${k}" ${row.trade === k ? 'selected' : ''}>${v.name}</option>`;
+          tradeOptions += '<option value="' + k + '" ' + (row.trade === k ? 'selected' : '') + '>' + v.name + '</option>';
         }
 
-        const subtotal = (row.rate * row.qty).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        let unitOptions = '';
+        UNIT_TYPES.forEach(u => {
+          unitOptions += '<option value="' + u + '" ' + (row.unit === u ? 'selected' : '') + '>' + u + '</option>';
+        });
 
-        div.innerHTML = `
-          <div style="grid-column: 1 / -1; display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr auto; gap: 12px; align-items: center;">
-            <div>
-              <select onchange="onTradeChange(${idx}, this.value)">${options}</select>
-            </div>
-            <div>
-              <input type="number" step="0.5" value="${row.rate}" oninput="onRateChange(${idx}, this.value)" />
-            </div>
-            <div>
-              <input type="number" step="1" value="${row.qty}" oninput="onQtyChange(${idx}, this.value)" />
-            </div>
-            <div style="text-align:right; font-family:var(--font-mono); font-weight:700;">$${subtotal}</div>
-            <div class="no-print">
-              <button type="button" class="btn-del" onclick="removeTradeRow(${idx})" title="Remove Trade">✕</button>
-            </div>
+        const subtotalNum = (row.rate * row.qty) || 0;
+        const subtotalStr = subtotalNum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        itemDiv.innerHTML = `
+          <div>
+            <select onchange="onTradeChange(${idx}, this.value)">${tradeOptions}</select>
           </div>
-          <div style="grid-column: 1 / -1; margin-top: -4px; margin-bottom: 6px;">
-            <input type="text" style="font-size: 12px; font-weight: 500; color: #475569; background: #fff; padding: 6px 12px; border: 1px dashed #cbd5e1;" placeholder="📝 Item notes / specs (e.g. 4000 PSI mix with fibermesh; includes pump truck; excludes patio)" value="${row.notes || ''}" oninput="onNotesChange(${idx}, this.value)" />
+          <div>
+            <select onchange="onUnitChange(${idx}, this.value)">${unitOptions}</select>
+          </div>
+          <div>
+            <input type="number" step="0.25" min="0" value="${row.rate}" oninput="onRateChange(${idx}, this.value)" />
+          </div>
+          <div>
+            <input type="number" step="0.5" min="0" value="${row.qty}" oninput="onQtyChange(${idx}, this.value)" />
+          </div>
+          <div class="trade-subtotal">$${subtotalStr}</div>
+          <div class="no-print">
+            <button type="button" class="btn-del" onclick="removeTradeRow(${idx})" title="Remove Trade Line">✕</button>
           </div>
         `;
-        container.appendChild(div);
+
+        const notesDiv = document.createElement('div');
+        notesDiv.className = 'trade-row-notes';
+        notesDiv.innerHTML = `
+          <input type="text" style="font-size:12px; font-weight:500; color:#475569; background:#fff; padding:6px 12px; border:1px dashed #cbd5e1;" placeholder="📝 Scope notes (e.g. 4000 PSI pump mix, spec sheet attached, excludes owner fixtures)" value="${row.notes || ''}" oninput="onNotesChange(${idx}, this.value)" />
+        `;
+
+        container.appendChild(itemDiv);
+        container.appendChild(notesDiv);
       });
 
       calculateEstimate();
     }
 
-    function onTradeChange(idx, newTradeKey) {
-      tradeRows[idx].trade = newTradeKey;
-      tradeRows[idx].rate = MASTER_TRADES[newTradeKey].rate;
+    function onTradeChange(idx, newKey) {
+      tradeRows[idx].trade = newKey;
+      if (MASTER_TRADES[newKey]) {
+        tradeRows[idx].rate = MASTER_TRADES[newKey].rate;
+        tradeRows[idx].unit = MASTER_TRADES[newKey].unit;
+      }
       renderRows();
+      scheduleAutoSave();
+    }
+
+    function onUnitChange(idx, val) {
+      tradeRows[idx].unit = val;
+      scheduleAutoSave();
     }
 
     function onRateChange(idx, val) {
       tradeRows[idx].rate = Math.max(0, parseFloat(val) || 0);
-      renderRows();
-    }
-
-    
-    function onNotesChange(idx, val) {
-      tradeRows[idx].notes = val;
+      calculateEstimate();
+      scheduleAutoSave();
     }
 
     function onQtyChange(idx, val) {
       tradeRows[idx].qty = Math.max(0, parseFloat(val) || 0);
-      renderRows();
+      calculateEstimate();
+      scheduleAutoSave();
+    }
+
+    function onNotesChange(idx, val) {
+      tradeRows[idx].notes = val;
+      scheduleAutoSave();
     }
 
     function addTradeRow() {
-      tradeRows.push({ trade: "div_09", rate: 58.00, qty: 20 });
+      tradeRows.push({ trade: "div_09", unit: "SQFT", rate: 4.25, qty: 100, notes: "" });
       renderRows();
+      scheduleAutoSave();
     }
 
     function removeTradeRow(idx) {
-      if (tradeRows.length <= 1) return;
+      if (tradeRows.length <= 1) {
+        alert("Estimate must retain at least one trade line item.");
+        return;
+      }
       tradeRows.splice(idx, 1);
       renderRows();
+      scheduleAutoSave();
     }
 
+    // --- Financial Gross Margin Math & Validation ---
     function calculateEstimate() {
       let directCents = 0;
       tradeRows.forEach(r => {
-        directCents += Math.round(r.rate * r.qty * 100);
+        directCents += Math.round((r.rate * r.qty) * 100);
       });
 
-      // Auditor Fix 3: Editable Contingency percentage
       const contPct = Math.max(0, parseFloat(document.getElementById('contingencyPct')?.value || 10)) / 100;
       const contingencyCents = Math.round(directCents * contPct);
       const totalBaseCostCents = directCents + contingencyCents;
 
-      // Auditor Fix 2: True Contractor Gross Margin Calculation: Total = Cost / (1 - Margin)
-      const marginPct = Math.max(0, Math.min(95, parseFloat(document.getElementById('margin').value) || 0));
-      document.getElementById('marginLabel').textContent = marginPct.toFixed(1) + '%';
-      
+      // True Gross Margin Formula: GrandTotal = BaseCost / (1 - Margin)
+      const marginInput = parseFloat(document.getElementById('margin')?.value || 28.5);
+      const marginPct = Math.max(0, Math.min(90, isNaN(marginInput) ? 0 : marginInput));
       const marginDecimal = marginPct / 100;
+
       let grandTotalCents = totalBaseCostCents;
       let marginCents = 0;
-      
-      if (marginDecimal < 0.99 && marginDecimal > 0) {
+
+      if (marginDecimal > 0 && marginDecimal < 0.99) {
         grandTotalCents = Math.round(totalBaseCostCents / (1 - marginDecimal));
         marginCents = grandTotalCents - totalBaseCostCents;
       }
 
-      // Auditor Fix 1: Dynamically sync Section 1 names to Section 5 signatures
-      const cName = document.getElementById('contractorName')?.value || 'Contractor';
-      const clName = document.getElementById('clientName')?.value || 'Client';
-      const sigC = document.getElementById('sigContractorName');
-      const sigCl = document.getElementById('sigClientName');
-      if (sigC) sigC.textContent = cName;
-      if (sigCl) sigCl.textContent = clName;
+      document.getElementById('contingencyLabel').textContent = (contPct * 100).toFixed(1) + '%';
+      document.getElementById('marginLabel').textContent = marginPct.toFixed(1) + '%';
 
       document.getElementById('directCosts').textContent = '$' + (directCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('contingencyCost').textContent = '$' + (contingencyCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('baseCost').textContent = '$' + (totalBaseCostCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('marginAmount').textContent = '$' + (marginCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('grandTotal').textContent = '$' + (grandTotalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-      // Dynamic milestone payment calculation from user-editable inputs
-      const depPct = Math.max(0, parseFloat(document.getElementById('depPct')?.value || 30)) / 100;
-      const roughPct = Math.max(0, parseFloat(document.getElementById('roughPct')?.value || 40)) / 100;
-      const finalPct = Math.max(0, parseFloat(document.getElementById('finalPct')?.value || 30)) / 100;
+      // Milestone Draw Allocation & Strict 100% Validation
+      const depPct = Math.max(0, parseFloat(document.getElementById('depPct')?.value || 0));
+      const roughPct = Math.max(0, parseFloat(document.getElementById('roughPct')?.value || 0));
+      const finalPct = Math.max(0, parseFloat(document.getElementById('finalPct')?.value || 0));
 
-      const depCents = Math.round(grandTotalCents * depPct);
-      const roughCents = Math.round(grandTotalCents * roughPct);
-      const finalCents = Math.round(grandTotalCents * finalPct);
-      
-      const depElem = document.getElementById('depositAmt');
-      const roughElem = document.getElementById('roughAmt');
-      const finalElem = document.getElementById('finalAmt');
-      if (depElem) depElem.textContent = '$' + (depCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      if (roughElem) roughElem.textContent = '$' + (roughCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      if (finalElem) finalElem.textContent = '$' + (finalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const sumPct = depPct + roughPct + finalPct;
+      const pill = document.getElementById('milestonePill');
+      const sumText = document.getElementById('milestoneSumText');
+
+      if (Math.abs(sumPct - 100) < 0.01) {
+        pill.className = 'milestone-status balanced';
+        pill.textContent = '✓ 100% Balanced';
+        sumText.style.color = 'var(--emerald)';
+        sumText.textContent = 'Sum: 100% (Valid)';
+      } else {
+        pill.className = 'milestone-status unbalanced';
+        pill.textContent = '⚠ ' + sumPct.toFixed(1) + '% Total (Must equal 100%)';
+        sumText.style.color = 'var(--rose)';
+        sumText.textContent = 'Warning: Draw schedule totals ' + sumPct.toFixed(1) + '%';
+      }
+
+      const depCents = Math.round(grandTotalCents * (depPct / 100));
+      const roughCents = Math.round(grandTotalCents * (roughPct / 100));
+      const finalCents = Math.round(grandTotalCents * (finalPct / 100));
+
+      document.getElementById('depositAmt').textContent = '$' + (depCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('roughAmt').textContent = '$' + (roughCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('finalAmt').textContent = '$' + (finalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      syncSignatures();
     }
 
-    function openMasterList() {
-      document.getElementById('master-modal').style.display = 'flex';
-    }
-    function closeMasterList() {
-      document.getElementById('master-modal').style.display = 'none';
+    // --- HTML5 Canvas Interactive Digital Signature Pad ---
+    function setupSignatureCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * 2;
+        canvas.height = rect.height * 2;
+        ctx.scale(2, 2);
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0f172a';
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function start(e) {
+        drawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        e.preventDefault();
+      }
+
+      function move(e) {
+        if (!drawing) return;
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        e.preventDefault();
+      }
+
+      function stop() {
+        if (drawing) {
+          drawing = false;
+          scheduleAutoSave();
+        }
+      }
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', stop);
+
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', stop);
     }
 
-    
-    // Auditor Fix 4: LocalStorage Auto-Save, Reset & CSV Export
-    function saveDraft() {
-      const data = {
-        projTitle: document.getElementById('projTitle').value,
-        siteAddress: document.getElementById('siteAddress').value,
-        contractorName: document.getElementById('contractorName').value,
-        licenseNum: document.getElementById('licenseNum').value,
-        clientName: document.getElementById('clientName').value,
-        clientContact: document.getElementById('clientContact').value,
-        margin: document.getElementById('margin').value,
-        contingencyPct: document.getElementById('contingencyPct').value,
-        tradeRows: tradeRows
-      };
-      localStorage.setItem('gc_bid_draft', JSON.stringify(data));
-      alert('✅ Bid proposal draft saved to browser storage!');
+    function clearSignature(role) {
+      const canvas = document.getElementById('sigCanvas' + role);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      scheduleAutoSave();
     }
 
-    function resetForm() {
-      if (confirm('Reset bid calculator to default sample values?')) {
-        localStorage.removeItem('gc_bid_draft');
+    // --- Robust Draft Persistence (Auto-Save & Restore) ---
+    function scheduleAutoSave() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(autoSaveDraft, 600);
+    }
+
+    function autoSaveDraft() {
+      try {
+        const data = {
+          projTitle: document.getElementById('projTitle')?.value || '',
+          siteAddress: document.getElementById('siteAddress')?.value || '',
+          contractorName: document.getElementById('contractorName')?.value || '',
+          licenseNum: document.getElementById('licenseNum')?.value || '',
+          clientName: document.getElementById('clientName')?.value || '',
+          clientContact: document.getElementById('clientContact')?.value || '',
+          bidDate: document.getElementById('bidDate')?.value || '',
+          margin: document.getElementById('margin')?.value || '28.5',
+          contingencyPct: document.getElementById('contingencyPct')?.value || '10.0',
+          startDate: document.getElementById('startDate')?.value || '',
+          duration: document.getElementById('duration')?.value || '',
+          workHours: document.getElementById('workHours')?.value || '',
+          permitAuthority: document.getElementById('permitAuthority')?.value || '',
+          depPct: document.getElementById('depPct')?.value || '30',
+          roughPct: document.getElementById('roughPct')?.value || '40',
+          finalPct: document.getElementById('finalPct')?.value || '30',
+          wrapUpNotes: document.getElementById('wrapUpNotes')?.value || '',
+          inclusions: document.getElementById('inclusions')?.value || '',
+          exclusions: document.getElementById('exclusions')?.value || '',
+          tradeRows: tradeRows,
+          savedAt: new Date().toISOString()
+        };
+        localStorage.setItem('gc_bid_grid_draft_v2', JSON.stringify(data));
+        showSavePill('Draft saved automatically');
+      } catch (e) {
+        console.error('Auto-save error', e);
+      }
+    }
+
+    function manualSaveDraft() {
+      autoSaveDraft();
+      alert('✅ Proposal draft, CSI line items, and parameters safely saved to your device.');
+    }
+
+    function loadSavedDraft() {
+      try {
+        const raw = localStorage.getItem('gc_bid_grid_draft_v2');
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') return false;
+
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el && v !== undefined) el.value = v;
+        };
+
+        setVal('projTitle', data.projTitle);
+        setVal('siteAddress', data.siteAddress);
+        setVal('contractorName', data.contractorName);
+        setVal('licenseNum', data.licenseNum);
+        setVal('clientName', data.clientName);
+        setVal('clientContact', data.clientContact);
+        setVal('bidDate', data.bidDate);
+        setVal('margin', data.margin);
+        setVal('contingencyPct', data.contingencyPct);
+        setVal('startDate', data.startDate);
+        setVal('duration', data.duration);
+        setVal('workHours', data.workHours);
+        setVal('permitAuthority', data.permitAuthority);
+        setVal('depPct', data.depPct);
+        setVal('roughPct', data.roughPct);
+        setVal('finalPct', data.finalPct);
+        setVal('wrapUpNotes', data.wrapUpNotes);
+        setVal('inclusions', data.inclusions);
+        setVal('exclusions', data.exclusions);
+
+        if (Array.isArray(data.tradeRows) && data.tradeRows.length > 0) {
+          tradeRows = data.tradeRows;
+        }
+
+        renderRows();
+        syncSignatures();
+        showSavePill('Restored saved draft');
+        return true;
+      } catch (e) {
+        console.error('Draft restore failed', e);
+        return false;
+      }
+    }
+
+    function resetToCleanTemplate() {
+      if (confirm('Start a new project? This will clear current fields and reset to clean baseline.')) {
+        localStorage.removeItem('gc_bid_grid_draft_v2');
         location.reload();
       }
     }
 
+    function showSavePill(text) {
+      const pill = document.getElementById('savePill');
+      const pillText = document.getElementById('savePillText');
+      if (!pill || !pillText) return;
+      pillText.textContent = text;
+      pill.classList.add('visible');
+      setTimeout(() => {
+        pill.classList.remove('visible');
+      }, 2000);
+    }
+
+    // --- CSV Export Engine ---
     function exportCsv() {
-      let csv = 'CSI Division,Trade Description,Rate ($),Quantity,Subtotal ($),Line Notes
+      let csv = 'CSI Division,Trade Name,Unit,Rate ($/Unit),Quantity,Subtotal ($),Scope Specifications
 ';
       tradeRows.forEach(r => {
         const t = MASTER_TRADES[r.trade] || {};
         const sub = (r.rate * r.qty).toFixed(2);
-        csv += `"${t.name || r.trade}","${r.rate}","${r.qty}","${sub}","${r.notes || ''}"
-`;
+        csv += '"' + (r.trade.toUpperCase()) + '","' + (t.name || r.trade).replace(/"/g, '""') + '","' + (r.unit || 'LS') + '","' + r.rate + '","' + r.qty + '","' + sub + '","' + (r.notes || '').replace(/"/g, '""') + '"
+';
       });
-      const blob = new Blob([csv], { type: 'text/csv' });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'bid_takeoff_estimate.csv';
+      const title = (document.getElementById('projTitle')?.value || 'Contractor_Bid').replace(/[^a-zA-Z0-9_-]/g, '_');
+      a.download = title + '_takeoff_estimate.csv';
       a.click();
+      URL.revokeObjectURL(url);
     }
 
-    // Initial render
-    renderRows();
+    // --- Print / PDF Validation ---
+    function printProposal() {
+      const dep = parseFloat(document.getElementById('depPct')?.value || 0);
+      const rough = parseFloat(document.getElementById('roughPct')?.value || 0);
+      const fin = parseFloat(document.getElementById('finalPct')?.value || 0);
+      if (Math.abs((dep + rough + fin) - 100) > 0.1) {
+        alert('Cannot generate proposal: Milestone draw schedule totals ' + (dep + rough + fin).toFixed(1) + '%. Please balance draws to exactly 100%.');
+        return;
+      }
+      window.print();
+    }
+
+    // --- Master CSI Modal Populate ---
+    function openMasterList() {
+      const tbody = document.getElementById('masterTableBody');
+      tbody.innerHTML = '';
+      for (const [k, v] of Object.entries(MASTER_TRADES)) {
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid #f1f5f9';
+        tr.innerHTML = `
+          <td style="padding:10px 8px; font-family:var(--font-mono); font-weight:700;">${k.toUpperCase().replace('_', ' ')}</td>
+          <td style="padding:10px 8px;">${v.name}</td>
+          <td style="padding:10px 8px; font-family:var(--font-mono); font-weight:600;">${v.unit}</td>
+          <td style="padding:10px 8px; font-family:var(--font-mono); font-weight:700; color:var(--emerald);">$${v.rate.toFixed(2)} / ${v.unit}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+      document.getElementById('master-modal').style.display = 'flex';
+    }
+
+    function closeMasterList() {
+      document.getElementById('master-modal').style.display = 'none';
+    }
+
+    // --- Window Initialization ---
+    window.addEventListener('DOMContentLoaded', () => {
+      initDynamicDates();
+      setupSignatureCanvas('sigCanvasContractor');
+      setupSignatureCanvas('sigCanvasClient');
+      
+      const restored = loadSavedDraft();
+      if (!restored) {
+        renderRows();
+      }
+    });
   </script>
 </body>
 </html>
