@@ -799,7 +799,11 @@
 
       const depCents = Math.round(grandTotalCents * (depPct / 100));
       const roughCents = Math.round(grandTotalCents * (roughPct / 100));
-      const finalCents = Math.round(grandTotalCents * (finalPct / 100));
+      // Penny-Rounding Drift Absorption (Guarantees sum equals grandTotal to the exact penny)
+      let finalCents = Math.round(grandTotalCents * (finalPct / 100));
+      if (Math.abs(sumPct - 100) < 0.01) {
+        finalCents = grandTotalCents - depCents - roughCents;
+      }
 
       document.getElementById('depositAmt').textContent = '$' + (depCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('roughAmt').textContent = '$' + (roughCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
