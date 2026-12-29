@@ -59,6 +59,48 @@
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: .4; transform: scale(0.9); }
     }
+  
+    @media print {
+      header, footer, .apple-glass:first-of-type, .min-h-\[580px\]:first-child, .space-x-2, .pt-4.border-t {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .grid {
+        display: block !important;
+      }
+      .apple-glass {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+      #outputContainer {
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+      .print-header {
+        display: block !important;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+      }
+    }
+    .print-header { display: none; }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
@@ -192,11 +234,21 @@
                 📋 Copy
               </button>
               <button type="button" onclick="downloadMarkdown()" class="text-[11px] font-mono text-indigo-700 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg transition font-semibold">
-                💾 Export .md
+                💾 .md
+              </button>
+              <button type="button" onclick="printReport()" class="text-[11px] font-mono text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2.5 py-1 rounded-lg transition font-semibold flex items-center gap-1">
+                🖨️ PDF / Print
               </button>
             </div>
           </div>
 
+          
+          <div class="print-header font-mono">
+            <div class="flex items-center justify-between text-xs text-slate-900 font-bold border-b-2 border-slate-900 pb-2 mb-4">
+              <span>GENZ INNOVATIONS LLC &bull; GHOSTWRITER STUDIO™</span>
+              <span>CLASSIFIED / AIR-GAPPED ENTERPRISE REPORT</span>
+            </div>
+          </div>
           <div id="outputContainer" class="bg-slate-50/70 border border-slate-200 rounded-xl p-5 text-xs text-slate-800 leading-relaxed font-sans min-h-[420px] max-h-[460px] overflow-y-auto space-y-4 shadow-inner">
             <div class="text-center py-20 text-slate-400 font-mono text-xs">
               <div class="text-2xl mb-2">✍️</div>
@@ -330,7 +382,17 @@ This document specifies the communication topology and failover protocols for ru
 
     document.getElementById('rawSource').addEventListener('input', updateInputStats);
 
+    
     let generatedMarkdown = "";
+    let streamInterval = null;
+
+    function printReport() {
+      if (!generatedMarkdown) {
+        alert("Please synthesize a draft first before printing or exporting to PDF.");
+        return;
+      }
+      window.print();
+    }
 
     async function runSynthesis() {
       const raw = document.getElementById('rawSource').value.trim();
@@ -346,17 +408,18 @@ This document specifies the communication topology and failover protocols for ru
       const statusBadge = document.getElementById('statusBadge');
       const container = document.getElementById('outputContainer');
 
+      if (streamInterval) clearInterval(streamInterval);
+
       runBtn.disabled = true;
-      runBtn.innerHTML = '<span>⏳ Processing Synthesis...</span>';
-      statusBadge.textContent = 'Synthesizing...';
-      statusBadge.className = 'text-amber-600 font-bold';
+      runBtn.innerHTML = '<span>⚡ Streaming Inference...</span>';
+      statusBadge.textContent = 'Streaming (19.7 tok/s)...';
+      statusBadge.className = 'text-indigo-600 font-bold animate-pulse';
 
-      setTimeout(() => {
-        let md = "";
-        let html = "";
+      let md = "";
+      let htmlBlocks = [];
 
-        if (mode === "brief") {
-          md = `# Executive Brief: Strategic Architecture & Synthesis
+      if (mode === "brief") {
+        md = `# Executive Brief: Strategic Architecture & Synthesis
 **Classification:** Confidential Institutional Briefing  
 **Author:** GenZ Innovations Engineering Desk  
 **Timestamp:** ${new Date().toISOString().slice(0, 10)}
@@ -376,25 +439,17 @@ This briefing consolidates findings from primary source ingestion into high-sign
 2. **Workflow Automation:** Deploy automated ingestion pipelines for document synthesis.
 3. **Institutional Verification:** Run continuous automated test suites to ensure 100% verified compliance.`;
 
-          html = `
-            <div class="border-b border-slate-200 pb-3 mb-3">
-              <span class="text-[10px] font-mono uppercase bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full font-bold">Executive Brief</span>
-              <h2 class="text-lg font-extrabold text-slate-900 mt-2">Executive Brief: Strategic Architecture &amp; Synthesis</h2>
-              <div class="text-[11px] text-slate-500 font-mono mt-1">Classification: Institutional &bull; Date: ${new Date().toISOString().slice(0, 10)}</div>
-            </div>
-            <h4 class="text-xs font-bold font-mono uppercase text-indigo-700 mt-4 mb-2">1. Executive Summary</h4>
-            <p class="text-slate-700 leading-relaxed text-xs">This briefing consolidates primary source parameters into high-signal architectural decisions. Operating on air-gapped infrastructure eliminates token tax liabilities while maintaining strict compliance with corporate data non-disclosure agreements.</p>
-            <h4 class="text-xs font-bold font-mono uppercase text-indigo-700 mt-4 mb-2">2. Core Strategic Imperatives</h4>
-            <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-700">
-              <li><strong>Zero Cloud Token Tax:</strong> Continuous background parsing on dedicated hardware reduces ongoing API spend to $0.00.</li>
-              <li><strong>Air-Gapped IP Protection:</strong> Trade secrets and source code remain on-device with zero external egress.</li>
-              <li><strong>Deterministic Reliability:</strong> Eliminates third-party API rate limits and vendor lock-in.</li>
-            </ul>
-            <h4 class="text-xs font-bold font-mono uppercase text-indigo-700 mt-4 mb-2">3. Recommended Action Items</h4>
-            <p class="text-xs text-slate-700 leading-relaxed">Transition target workloads into structured milestone execution, verify test parity across local hardware, and archive completed drafts to institutional vaults.</p>
-          `;
-        } else if (mode === "whitepaper") {
-          md = `# Technical Architecture Specification: Private Compute Systems
+        htmlBlocks = [
+          `<div class="border-b border-slate-200 pb-3 mb-3"><span class="text-[10px] font-mono uppercase bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full font-bold">Executive Brief</span><h2 class="text-lg font-extrabold text-slate-900 mt-2">Executive Brief: Strategic Architecture &amp; Synthesis</h2><div class="text-[11px] text-slate-500 font-mono mt-1">Classification: Institutional &bull; Date: ${new Date().toISOString().slice(0, 10)}</div></div>`,
+          `<h4 class="text-xs font-bold font-mono uppercase text-indigo-700 mt-4 mb-2">1. Executive Summary</h4>`,
+          `<p class="text-slate-700 leading-relaxed text-xs">This briefing consolidates primary source parameters into high-signal architectural decisions. Operating on air-gapped infrastructure eliminates token tax liabilities while maintaining strict compliance with corporate data non-disclosure agreements.</p>`,
+          `<h4 class="text-xs font-bold font-mono uppercase text-indigo-700 mt-4 mb-2">2. Core Strategic Imperatives</h4>`,
+          `<ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-700"><li><strong>Zero Cloud Token Tax:</strong> Continuous background parsing on dedicated hardware reduces ongoing API spend to $0.00.</li><li><strong>Air-Gapped IP Protection:</strong> Trade secrets and source code remain on-device with zero external egress.</li><li><strong>Deterministic Reliability:</strong> Eliminates third-party API rate limits and vendor lock-in.</li></ul>`,
+          `<h4 class="text-xs font-bold font-mono uppercase text-indigo-700 mt-4 mb-2">3. Recommended Action Items</h4>`,
+          `<p class="text-xs text-slate-700 leading-relaxed">Transition target workloads into structured milestone execution, verify test parity across local hardware, and archive completed drafts to institutional vaults.</p>`
+        ];
+      } else if (mode === "whitepaper") {
+        md = `# Technical Architecture Specification: Private Compute Systems
 **Document ID:** ARCH-SPEC-2026-v2  
 **Standard:** Clean-Room Engineering & Zero Data Egress
 
@@ -417,25 +472,16 @@ Legacy software architectures impose recurring subscription fees and risk propri
 * **Egress Data Leakage:** 0 bytes
 * **Deterministic Uptime:** 100% on-premise availability`;
 
-          html = `
-            <div class="border-b border-slate-200 pb-3 mb-3">
-              <span class="text-[10px] font-mono uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold">Technical Spec</span>
-              <h2 class="text-lg font-extrabold text-slate-900 mt-2">Technical Architecture Specification: Private Compute</h2>
-              <div class="text-[11px] text-slate-500 font-mono mt-1">Standard: Clean-Room Engineering &bull; Document ID: ARCH-2026-v2</div>
-            </div>
-            <h4 class="text-xs font-bold font-mono uppercase text-emerald-700 mt-4 mb-2">1. System Overview</h4>
-            <p class="text-xs text-slate-700 leading-relaxed">A zero-cloud-tax software appliance engineered for high-throughput enterprise processing without recurring API dependencies.</p>
-            <div class="bg-slate-900 text-emerald-400 p-3 rounded-lg font-mono text-[11px] border border-slate-800 my-3 overflow-x-auto">
-              [ Client Device ] &lt;---&gt; [ Secure Bridge ] &lt;---&gt; [ Local Hardware Host ]
-            </div>
-            <h4 class="text-xs font-bold font-mono uppercase text-emerald-700 mt-4 mb-2">2. Engineering Baselines</h4>
-            <ul class="list-disc pl-5 space-y-1 text-xs text-slate-700">
-              <li>Marginal Compute Cost: <strong>$0.00 / token</strong></li>
-              <li>Data Egress: <strong>0 bytes verified</strong></li>
-            </ul>
-          `;
-        } else {
-          md = `# Editorial Narrative: The Rise of Sovereign Software
+        htmlBlocks = [
+          `<div class="border-b border-slate-200 pb-3 mb-3"><span class="text-[10px] font-mono uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold">Technical Spec</span><h2 class="text-lg font-extrabold text-slate-900 mt-2">Technical Architecture Specification: Private Compute</h2><div class="text-[11px] text-slate-500 font-mono mt-1">Standard: Clean-Room Engineering &bull; Document ID: ARCH-2026-v2</div></div>`,
+          `<h4 class="text-xs font-bold font-mono uppercase text-emerald-700 mt-4 mb-2">1. System Overview</h4>`,
+          `<p class="text-xs text-slate-700 leading-relaxed">A zero-cloud-tax software appliance engineered for high-throughput enterprise processing without recurring API dependencies.</p>`,
+          `<div class="bg-slate-900 text-emerald-400 p-3 rounded-lg font-mono text-[11px] border border-slate-800 my-3 overflow-x-auto">[ Client Device ] &lt;---&gt; [ Secure Bridge ] &lt;---&gt; [ Local Hardware Host ]</div>`,
+          `<h4 class="text-xs font-bold font-mono uppercase text-emerald-700 mt-4 mb-2">2. Engineering Baselines</h4>`,
+          `<ul class="list-disc pl-5 space-y-1 text-xs text-slate-700"><li>Marginal Compute Cost: <strong>$0.00 / token</strong></li><li>Data Egress: <strong>0 bytes verified</strong></li></ul>`
+        ];
+      } else {
+        md = `# Editorial Narrative: The Rise of Sovereign Software
 **By GenZ Innovations Editorial Desk**
 
 The modern corporate software landscape is undergoing a structural paradigm shift. For years, enterprises have accepted recurring cloud subscriptions and third-party API dependencies as an unavoidable cost of doing business.
@@ -444,29 +490,41 @@ Today, that paradigm is collapsing. Forward-thinking companies are reclaiming th
 
 The outcome is unmistakable: higher execution velocity, bulletproof privacy compliance, and complete intellectual property ownership.`;
 
-          html = `
-            <div class="border-b border-slate-200 pb-3 mb-3">
-              <span class="text-[10px] font-mono uppercase bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full font-bold">Editorial Article</span>
-              <h2 class="text-lg font-extrabold text-slate-900 mt-2">The Rise of Sovereign Software</h2>
-              <div class="text-[11px] text-slate-500 font-mono mt-1">Author: GenZ Innovations Editorial Desk</div>
-            </div>
-            <p class="text-xs text-slate-700 leading-relaxed">The modern corporate software landscape is undergoing a structural paradigm shift. Forward-thinking enterprises are replacing recurring cloud subscriptions with dedicated local hardware and private AI agents.</p>
-            <p class="text-xs text-slate-700 leading-relaxed mt-3">The outcome is unmistakable: higher execution velocity, zero data leaks, and complete ownership of digital assets.</p>
-          `;
+        htmlBlocks = [
+          `<div class="border-b border-slate-200 pb-3 mb-3"><span class="text-[10px] font-mono uppercase bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full font-bold">Editorial Article</span><h2 class="text-lg font-extrabold text-slate-900 mt-2">The Rise of Sovereign Software</h2><div class="text-[11px] text-slate-500 font-mono mt-1">Author: GenZ Innovations Editorial Desk</div></div>`,
+          `<p class="text-xs text-slate-700 leading-relaxed">The modern corporate software landscape is undergoing a structural paradigm shift. Forward-thinking enterprises are replacing recurring cloud subscriptions with dedicated local hardware and private AI agents.</p>`,
+          `<p class="text-xs text-slate-700 leading-relaxed mt-3">The outcome is unmistakable: higher execution velocity, zero data leaks, and complete ownership of digital assets.</p>`
+        ];
+      }
+
+      generatedMarkdown = md;
+      container.innerHTML = "";
+      
+      let blockIdx = 0;
+      // Progressive streaming animation at ~19.7 tok/s cadence
+      streamInterval = setInterval(() => {
+        if (blockIdx < htmlBlocks.length) {
+          container.innerHTML += htmlBlocks[blockIdx];
+          container.scrollTop = container.scrollHeight;
+          
+          const currentWords = Math.min(md.split(/\s+/).length, Math.round((blockIdx + 1) * (md.split(/\s+/).length / htmlBlocks.length)));
+          document.getElementById('outWordCount').textContent = currentWords;
+          document.getElementById('outReadTime').textContent = Math.ceil(currentWords / 200) + ' min';
+          blockIdx++;
+        } else {
+          clearInterval(streamInterval);
+          streamInterval = null;
+          
+          const outWords = md.split(/\s+/).length;
+          document.getElementById('outWordCount').textContent = outWords;
+          document.getElementById('outReadTime').textContent = Math.ceil(outWords / 200) + ' min';
+
+          runBtn.disabled = false;
+          runBtn.innerHTML = '<span>⚡ Synthesize Draft</span>';
+          statusBadge.textContent = 'Completed (200 OK)';
+          statusBadge.className = 'text-emerald-600 font-bold';
         }
-
-        generatedMarkdown = md;
-        container.innerHTML = html;
-
-        const outWords = md.split(/\s+/).length;
-        document.getElementById('outWordCount').textContent = outWords;
-        document.getElementById('outReadTime').textContent = Math.ceil(outWords / 200) + ' min';
-
-        runBtn.disabled = false;
-        runBtn.innerHTML = '<span>⚡ Synthesize Draft</span>';
-        statusBadge.textContent = 'Completed (200 OK)';
-        statusBadge.className = 'text-emerald-600 font-bold';
-      }, 700);
+      }, 180);
     }
 
     function copyOutput() {
