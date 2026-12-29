@@ -255,6 +255,25 @@
     }
     #savePill.visible { opacity: 1; }
 
+    
+    @media (max-width: 768px) {
+      body { padding: 16px 8px; }
+      .container { max-width: 100%; }
+      .card { padding: 16px 12px; }
+      .trade-table-header { display: none; }
+      .trade-row-item {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        background: #f8fafc;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+      }
+      .trade-row-item > div:first-child { grid-column: 1 / -1; }
+      .trade-subtotal { grid-column: 1 / -1; text-align: left; margin: 4px 0; }
+      .btn-del { justify-self: end; }
+    }
+
     @media print {
       body { background: #fff !important; color: #000 !important; padding: 0 !important; font-size: 12px; }
       .no-print, #savePill { display: none !important; }
