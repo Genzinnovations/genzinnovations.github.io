@@ -75,11 +75,17 @@
         <!-- Density / Length -->
         <div>
           <label class="block text-xs font-mono uppercase text-slate-400 font-bold mb-1.5">3. Synthesis Density</label>
-          <select id="synthesisDensity" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white font-semibold outline-none focus:border-indigo-500">
-            <option value="balanced">Balanced (High Signal-to-Noise)</option>
-            <option value="concise">Ultra-Concise (1-Page Executive)</option>
-            <option value="deep">Comprehensive Deep Dive</option>
-          </select>
+          <div class="flex gap-2">
+            <select id="synthesisDensity" class="w-1/2 bg-slate-900 border border-slate-700 rounded-xl px-2 py-2.5 text-[11px] text-white font-semibold outline-none focus:border-indigo-500">
+              <option value="balanced">Balanced</option>
+              <option value="concise">Concise</option>
+              <option value="deep">Deep</option>
+            </select>
+            <select id="engineMode" class="w-1/2 bg-slate-900 border border-slate-700 rounded-xl px-2 py-2.5 text-[11px] text-emerald-400 font-mono font-semibold outline-none focus:border-indigo-500">
+              <option value="local">Ollama (127.0.0.1)</option>
+              <option value="instant">Instant Fast</option>
+            </select>
+          </div>
         </div>
 
         <!-- Action / Run -->
@@ -189,7 +195,8 @@ Key Topics Discussed:
 
     let generatedMarkdown = "";
 
-    function runSynthesis() {
+    async function runSynthesis() {
+      const engine = document.getElementById('engineMode')?.value || 'instant';
       const raw = document.getElementById('rawSource').value.trim();
       if (!raw) {
         alert("Please paste raw notes or click 'Load Sample Notes' first.");
