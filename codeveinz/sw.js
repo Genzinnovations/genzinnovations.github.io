@@ -1,21 +1,21 @@
-// Code Veinz Service Worker for iOS PWA Offline Caching
-const CACHE_NAME = 'codeveinz-v1';
+// Code Light / Code Veinz Service Worker for iOS PWA Offline Caching
+const CACHE_NAME = codelight-v2;
 const ASSETS = [
-  '/',
-  '/index.html',
-  '/styles.css',
-  '/app.js',
-  '/manifest.json'
+  ./,
+  ./index.html,
+  ./styles.css,
+  ./app.js,
+  ./manifest.json
 ];
 
-self.addEventListener('install', (e) => {
+self.addEventListener(install, (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', (e) => {
+self.addEventListener(activate, (e) => {
   e.waitUntil(
     caches.keys().then((keys) => Promise.all(
       keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
@@ -24,8 +24,8 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
-self.addEventListener('fetch', (e) => {
+self.addEventListener(fetch, (e) => {
   e.respondWith(
-    caches.match(e.request).then((res) => res || fetch(e.request))
+    caches.match(e.request).then((res) => res || fetch(e.request).catch(() => res))
   );
 });

@@ -1238,44 +1238,85 @@
     }
 
     function polishDraft() {
-      const input = document.getElementById('sandboxInput').value.trim();
-      if (!input) {
+      const rawInput = document.getElementById('sandboxInput').value.trim();
+      if (!rawInput) {
         alert('Please enter or paste an email draft to polish.');
         return;
       }
 
       const tone = document.getElementById('toneSelect').value;
-      let polished = '';
       let category = 'Client Communications';
       let delta = '+35% Clarity';
       let toneAssessment = 'Professional';
 
+      let text = rawInput;
+      let recipient = '[Client Name]';
+      const greetingMatch = text.match(/^(?:hi|hey|hello|dear)\s+([a-zA-Z0-9_.-]+)[,!]?/i);
+      if (greetingMatch && !['man', 'bro', 'there', 'team', 'all', 'everyone', 'guy', 'guys'].includes(greetingMatch[1].toLowerCase())) {
+        recipient = greetingMatch[1];
+        text = text.replace(/^(?:hi|hey|hello|dear)\s+[a-zA-Z0-9_.-]+[,!]?\s*/i, '');
+      } else {
+        text = text.replace(/^(?:hey man|yo|sup|hey bro|hey there|hello there)[,!]?\s*/i, '');
+      }
+
+      text = text.replace(/(?:thanks|thank you|best|cheers|sincerely|regards|peace),?\s*(?:[a-zA-Z0-9_.-]+)?$/i, '').trim();
+
+      text = text
+        .replace(/\b(gonna)\b/gi, 'going to')
+        .replace(/\b(wanna)\b/gi, 'want to')
+        .replace(/\b(gotta)\b/gi, 'need to')
+        .replace(/\b(lemme)\b/gi, 'let me')
+        .replace(/\b(asap)\b/gi, 'at your earliest convenience')
+        .replace(/\b(i'm)\b/g, "I am")
+        .replace(/\b(cant)\b/gi, "cannot")
+        .replace(/\b(dont)\b/gi, "do not")
+        .replace(/\b(wont)\b/gi, "will not")
+        .replace(/\b(pls|plz)\b/gi, "please")
+        .replace(/\b(u)\b/g, "you")
+        .replace(/\b(r)\b/g, "are")
+        .replace(/\s{2,}/g, ' ');
+
+      let sentences = text.split(/(?<=[.?!])\s+/).filter(s => s.trim().length > 0);
+      sentences = sentences.map(s => {
+        s = s.trim();
+        return s.charAt(0).toUpperCase() + s.slice(1);
+      });
+
+      let bodyParagraphs = [];
+      if (sentences.length > 2) {
+        bodyParagraphs.push(sentences.slice(0, 2).join(' '));
+        bodyParagraphs.push(sentences.slice(2).join(' '));
+      } else {
+        bodyParagraphs.push(sentences.join(' '));
+      }
+
+      let greeting = 'Hi ' + recipient + ',';
+      let closing = 'Best regards,\nAgustín\nGenZ Innovations Creative Studio';
+
       if (tone === 'booking') {
-        toneAssessment = 'High-Conversion Booking';
-        delta = '+42% Clarity (-28% Word Waste)';
-        polished = "Hi [Client Name],\n\nI hope you're having a productive week.\n\nFollowing up on our recent discussion regarding your project session—I have studio availability locked in for this coming Thursday and Friday afternoon. If you'd like to reserve either slot to finalize your tracking and mixes, let me know which timeframe suits you best.\n\nOnce confirmed, I will promptly issue the calendar invitation and onboarding confirmation.\n\nLooking forward to working together.\n\nBest regards,\nAgustín\nGenZ Innovations Creative Studio";
+        toneAssessment = 'High-Conversion Client Booking';
+        delta = '+44% Clarity & Conversion';
+        greeting = 'Hi ' + recipient + ',\n\nI hope you are having a productive week.';
+        closing = 'Please let me know if this aligns with your schedule, and I will promptly send over the calendar invite and details.\n\nBest regards,\nAgustín\nGenZ Innovations Creative Studio';
       } else if (tone === 'executive') {
-        toneAssessment = 'Executive Authoritative';
-        delta = '+48% Clarity (-34% Word Waste)';
-        polished = "Dear [Client Name],\n\nThank you for reaching out regarding our upcoming engagement.\n\nOur production schedule has open availability on Thursday and Friday afternoons. Please indicate your preferred session window so we can allocate engineering resources and finalize scheduling.\n\nUpon your confirmation, our team will transmit the agreement and payment schedule.\n\nSincerely,\nAgustín\nManaging Director";
+        toneAssessment = 'Executive & Authoritative';
+        delta = '+52% Executive Polish';
+        greeting = 'Dear ' + recipient + ',';
+        closing = 'Please confirm at your convenience so we can allocate resources and finalize arrangements.\n\nSincerely,\nAgustín\nManaging Director, GenZ Innovations LLC';
       } else if (tone === 'concise') {
-        toneAssessment = 'Crisp & Direct';
-        delta = '+55% Conciseness';
-        polished = "Hi [Client Name],\n\nQuick check-in regarding our upcoming studio session. I have open availability Thursday and Friday afternoon.\n\nLet me know your preferred slot and I'll send over the confirmation details right away.\n\nBest,\nAgustín";
+        toneAssessment = 'Crisp & Direct (Quick Read)';
+        delta = '+58% Conciseness';
+        greeting = 'Hi ' + recipient + ',';
+        closing = 'Let me know what works best for you and we will take care of the rest.\n\nBest,\nAgustín';
       } else if (tone === 'contractual') {
-        toneAssessment = 'Formal & Risk-Free';
+        toneAssessment = 'Formal & Contractual (Risk-Free)';
         delta = '100% Statutory Compliance';
         category = 'Contracts & Retainers';
-        polished = "Dear [Client Name],\n\nThis correspondence confirms scope parameters and availability for our forthcoming engagement. Open studio slots are currently available on Thursday and Friday afternoon.\n\nExecution of the engagement schedule and statutory retainer deposit will secure your reservation. Please verify your selected timeframe at your earliest convenience.\n\nRespectfully,\nAgustín\nGenZ Innovations LLC";
-      } else {
-        let cleaned = input
-          .replace(/\b(gonna|wanna|gotta)\b/gi, (m) => m.toLowerCase() === 'gonna' ? 'going to' : m.toLowerCase() === 'wanna' ? 'want to' : 'have to')
-          .replace(/\b(hey man|yo|sup)\b/gi, 'Hi [Client Name]')
-          .replace(/\b(lemme know|let me know)\b/gi, 'Please let me know')
-          .replace(/\b(asap|soon as possible)\b/gi, 'at your earliest convenience');
-
-        polished = "Hi [Client Name],\n\n" + cleaned + "\n\nPlease let me know if you have any questions or require any adjustments.\n\nBest regards,\nAgustín";
+        greeting = 'Dear ' + recipient + ',';
+        closing = 'Please review and verify the above terms at your earliest convenience.\n\nRespectfully,\nAgustín\nGenZ Innovations LLC';
       }
+
+      let polished = greeting + '\n\n' + bodyParagraphs.join('\n\n') + '\n\n' + closing;
 
       document.getElementById('sandboxOutput').innerText = polished;
       document.getElementById('outputCategoryTag').innerText = '📂 ' + category;
