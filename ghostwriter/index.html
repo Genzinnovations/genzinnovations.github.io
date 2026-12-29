@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ghostwriter Studio™ | Autonomous Editorial & Synthesis Engine</title>
   <meta name="description" content="Transform raw notes, meeting transcripts, and technical drafts into publication-ready executive briefs and long-form articles.">
+  <meta property="og:title" content="Ghostwriter Studio™ | Autonomous Editorial & Synthesis Engine">
+  <meta property="og:description" content="Transform raw notes, meeting transcripts, and technical drafts into publication-ready executive briefs, RFCs, and long-form articles.">
+  <meta property="og:url" content="https://genzinnovations.io/ghostwriter/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GenZ Innovations LLC">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ghostwriter Studio™ | Autonomous Editorial & Synthesis Engine">
+  <meta name="twitter:description" content="Transform raw notes, meeting transcripts, and technical drafts into publication-ready executive briefs, RFCs, and long-form articles.">
+
+  <meta name="description" content="Transform raw notes, meeting transcripts, and technical drafts into publication-ready executive briefs and long-form articles.">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,9 +120,17 @@
               <h3 class="text-sm font-extrabold text-white uppercase tracking-wider font-mono">Raw Source Ingestion</h3>
               <p class="text-[11px] text-slate-400">Paste transcripts, bulleted notes, code diffs, or architecture specs.</p>
             </div>
-            <button type="button" onclick="loadSampleSource()" class="text-[11px] font-mono text-indigo-400 hover:text-indigo-300 bg-indigo-950/60 border border-indigo-800 px-2.5 py-1 rounded-lg">
-              Load Sample Notes
-            </button>
+            <div class="flex items-center gap-2">
+              <label for="samplePreset" class="text-[11px] font-mono text-slate-400 hidden sm:inline">Preset:</label>
+              <select id="samplePreset" onchange="loadPreset(this.value)" class="bg-slate-900 border border-indigo-800/80 rounded-lg px-2.5 py-1 text-[11px] font-mono text-indigo-300 outline-none focus:border-indigo-500 cursor-pointer">
+                <option value="memo">Executive Board Memo</option>
+                <option value="launch">Product Launch Brief</option>
+                <option value="rfc">Technical Architecture RFC</option>
+              </select>
+              <button type="button" onclick="loadPreset(document.getElementById('samplePreset').value)" class="text-[11px] font-mono text-indigo-400 hover:text-indigo-300 bg-indigo-950/80 border border-indigo-700 px-2.5 py-1 rounded-lg transition-colors">
+                Load Preset
+              </button>
+            </div>
           </div>
 
           <textarea id="rawSource" rows="18" placeholder="Paste your raw notes, executive bullet points, or unstructured transcripts here..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-200 leading-relaxed outline-none focus:border-indigo-500 resize-none"></textarea>
@@ -183,7 +201,90 @@ Key Topics Discussed:
 - Verified Benchmarks: Local inference on dedicated hardware yielded 0.00 marginal cost per token and eliminated all external network egress.
 - Next Actions: Complete migration of background tasks, deploy Contractor Bid Grid, and launch Ghostwriter for automated technical brief production.`;
 
+    
+    const PRESETS = {
+      memo: {
+        mode: 'brief',
+        voice: 'boardroom',
+        density: 'executive',
+        text: `MEETING TRANSCRIPT & STRATEGY NOTES: Q4 INFRASTRUCTURE & CAPITAL EFFICIENCY
+Date: December 2026
+Attendees: Jaime Poventud (CEO), Technical Operations Lead
+
+Core Objective:
+- Transition corporate and customer AI workloads from external high-cost SaaS APIs to sovereign on-premise Apple Silicon compute.
+
+Operational Metrics:
+- Current Cloud LLM Run-Rate: $4,850/mo across commercial customer pipelines.
+- Projected Savings: 91% reduction in monthly API egress by deploying dual-node Apple Silicon M4 Pro/Max architecture.
+- Latency Benchmark: Sub-12ms initial token latency on local Llama 3.1 8B Q4 quant vs 480ms multi-hop cloud API.
+
+Key Deliverables:
+1. ARIA Platform v3.0 deployed to on-premise infrastructure with zero cloud data leakage.
+2. Contractor Bid Grid live with instant local client-side estimation.
+3. Ghostwriter Studio localized for zero-token-tax executive synthesis.
+
+Action Required:
+- Approve final hardware capex allocation for Node 2 cluster expansion and lock 24/7 caffeinate service.`
+      },
+      launch: {
+        mode: 'prfaq',
+        voice: 'authoritative',
+        density: 'balanced',
+        text: `PRODUCT LAUNCH INITIATIVE: GHOSTWRITER STUDIO™ ENTERPRISE
+Target Launch Date: Q1 2027
+Product Category: Sovereign Editorial & Synthesis Engine
+
+Problem Statement:
+- Enterprise communications and engineering teams waste 18+ hours per week synthesizing unstructured meeting notes, audio transcripts, and technical specifications into formal documentation.
+- Existing SaaS tools leak confidential IP to public cloud model providers.
+
+Solution Overview:
+- Ghostwriter Studio provides air-gapped, zero-leakage document transformation powered by local edge models.
+- Features real-time typewriter synthesis, multi-format output (Board Memo, Press Release PR/FAQ, Technical RFC, Narrative Op-Ed), and instant Markdown copy/export.
+
+Key Differentiators:
+- 100% Client/Edge Execution: No external API egress required.
+- Dual-Engine Support: Seamless switching between instant heuristic drafting and deep local Ollama reasoning.
+- Zero-Tax Pricing Model: Predictable license model without per-token charges.`
+      },
+      rfc: {
+        mode: 'rfc',
+        voice: 'architectural',
+        density: 'exhaustive',
+        text: `REQUEST FOR COMMENTS (RFC-104): MULTI-NODE DISTRIBUTED EDGE INFERENCE PIPELINE
+Status: Proposed
+Target Implementation: Node 1 (Host) & Node 2 (Flex @ 10.0.0.1 via 40Gbps Thunderbolt)
+
+1. Abstract:
+This document specifies the communication topology and failover protocols for running distributed Ollama model inference across a high-speed Thunderbolt network bridge between two Mac mini units.
+
+2. Architecture:
+- Primary Node (Node 1): Gateway, Web Ingress, Client Routing (192.168.12.6 / 10.0.0.1).
+- Secondary Node (Node 2 / Flex): Dedicated Model Inference Host (10.0.0.2:11434).
+- Transport Layer: 40Gbps Thunderbolt point-to-point connection delivering <0.2ms network latency.
+
+3. Resilience & Fallback:
+- Primary Node maintains an automated health-probe to Node 2 every 15 seconds.
+- In the event of secondary node hardware sleep or packet loss, request dispatcher immediately falls back to Node 1 local CPU/GPU inference with zero request drops.
+
+4. Security Considerations:
+- All RPC traffic bound strictly to private link-local Thunderbolt interface (10.0.0.0/24). External WAN exposure disabled.`
+      }
+    };
+
+    function loadPreset(key) {
+      const preset = PRESETS[key] || PRESETS.memo;
+      document.getElementById('rawSource').value = preset.text;
+      if (document.getElementById('synthesisMode')) document.getElementById('synthesisMode').value = preset.mode;
+      if (document.getElementById('editorialVoice')) document.getElementById('editorialVoice').value = preset.voice;
+      if (document.getElementById('synthesisDensity')) document.getElementById('synthesisDensity').value = preset.density;
+      updateInputStats();
+    }
+
     function loadSampleSource() {
+      loadPreset("memo");
+      return;
       document.getElementById('rawSource').value = SAMPLE_SOURCE;
       updateInputStats();
     }
